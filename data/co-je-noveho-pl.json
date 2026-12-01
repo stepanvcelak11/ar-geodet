@@ -2,6 +2,15 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 434,
+      "datum": "2026-12-01",
+      "nadpis": "Wysokość punktu z modelu terenu także w trybie prostym",
+      "body": [
+        "Punkt zmierzony w trybie prostym przyciskiem „Z GPS” bierze teraz wysokość z modelu terenu (w Czechach DMR 5G, ±0,3 m) zamiast z GPS telefonu (±1,5–4 m) — tak jak pełna aplikacja.",
+        "Gdy wysokość z GPS mocno różni się od terenu (nasyp, most, zasypka), zostaje GPS, a aplikacja daje wybór. Przełącznik: Ustawienia → Mapa i punkty → Wysokość punktu z modelu terenu."
+      ]
+    },
+    {
       "v": 433,
       "datum": "2026-12-01",
       "nadpis": "Pomiary w całej Europie: poprawki z dużej kontroli",

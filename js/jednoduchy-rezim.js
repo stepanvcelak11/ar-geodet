@@ -194,6 +194,7 @@
             + '      </div>'
             + '    </div>'
             + '    <div class="jr-vysledek" id="ag-jr-vysledek" hidden></div>'
+            + '    <div class="jr-vyska" id="ag-jr-vyska" hidden></div>'
             + '    <details class="jr-pole" id="ag-jr-pole"><summary>Místopis pro příští dohledání <small>(nepovinné)</small></summary>'
             + '      <div class="jr-pole-telo" id="ag-jr-pole-telo"></div>'
             + '    </details>'
@@ -1635,6 +1636,7 @@
         if (avgT) { dokonciMereni(); return; }             // druhé klepnutí = „stačilo"
         if (!maFix()) { vysledek('GPS zatím nemá polohu. Počkej pár vteřin venku pod nebem.', true); return; }
         novy = null;
+        var vb = root.querySelector('#ag-jr-vyska'); if (vb) { vb.innerHTML = ''; vb.hidden = true; }
         root.querySelector('#ag-jr-zruky').classList.remove('jr-vybrano');
         root.querySelector('#ag-jr-zgps').classList.add('jr-vybrano');
         root.querySelector('#ag-jr-rucne').hidden = true;
@@ -1662,6 +1664,7 @@
         Array.prototype.forEach.call(root.querySelectorAll('[data-doba]'), function (b) { var on = parseInt(b.getAttribute('data-doba'), 10) === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     }
     function zrusMereni() {
+        var vb = root && root.querySelector('#ag-jr-vyska'); if (vb) { vb.innerHTML = ''; vb.hidden = true; }
         if (avgT) { clearInterval(avgT); avgT = null; }
         avgVzorky = [];
         hlidejTik();
@@ -1691,12 +1694,58 @@
             try { if (typeof getGeoidUndulation === 'function') und = getGeoidUndulation(lat, lng) || 0; } catch (e) { swallow(e, 'dokonciMereni'); }
             vyska = (sAlt / nAlt) - und;
         }
-        novy = { lat: lat, lng: lng, acc: acc, vyska: (vyska != null && isFinite(vyska)) ? vyska : null, zpusob: 'gps-avg' };
+        var sigAlt = null;
+        if (nAlt >= 2) { var mA = sAlt / nAlt, vA = 0; for (i = 0; i < n; i++) if (avgVzorky[i].alt != null) vA += Math.pow(avgVzorky[i].alt - mA, 2); sigAlt = Math.sqrt(vA / (nAlt - 1)); }
+        novy = { lat: lat, lng: lng, acc: acc, vyska: (vyska != null && isFinite(vyska)) ? vyska : null, zpusob: 'gps-avg', zVyska: (vyska != null && isFinite(vyska)) ? 'gps' : null, sigAlt: sigAlt };
         avgVzorky = [];
         vysledek(T('Změřeno z GPS: {n} vzorků, rozptyl {r}', { n: '<b>' + n + '</b>', r: '<b>' + cislo(rozptyl, 2) + ' m</b>' })
             + (acc != null ? ', ' + T('přesnost ± {a}', { a: '<b>' + cislo(acc, 1) + ' m</b>' }) : '') + '.', false);
         vibruj(25);
         prepocitejUlozit();
+        vyskaZTerenu(novy);
+    }
+
+    // ---- VÝŠKA Z TERÉNNÍHO MODELU (1. 12. 2026, „tahá appka výšky z DMR? bude to přesnější") --
+    // Plná appka to dělá od 6. 10. (js/vyska-gps.js v okně Vložit bod), jednoduchý režim ukládal
+    // jen výšku z GPS (±1,5–4 m). Tady TOTÉŽ pravidlo: je-li v zemi přesný výškopis (DMR 5G,
+    // swissALTI3D, RGE ALTI) a rozdíl GPS − terén není podezřele velký, vezme se výška terénu
+    // (±0,3 m). Při velkém rozdílu (násep, most, čerstvý zásyp — DMR měří starý terén) zůstává
+    // GPS a člověk rozhodne. Vypínač je společný: Nastavení → Mapa a body → „Výška bodu z terénního modelu".
+    function terenAuto() { try { if (window.AGVyska && AGVyska.autoZap) return AGVyska.autoZap(); var o = JSON.parse(localStorage.getItem('agVyskaTeren_v1') || 'null'); return !(o && o.vyp); } catch (e) { return true; } }
+    function vyskaZTerenu(bod) {
+        var box = root.querySelector('#ag-jr-vyska'); if (box) { box.innerHTML = ''; box.hidden = true; }
+        if (!bod || typeof window.terrainElevAsync !== 'function') return;
+        var info = null; try { info = window.terrainElevInfo ? window.terrainElevInfo() : null; } catch (e) { info = null; }
+        if (!info || !info.presne) return;   // jen orientační výškopis (±5 m) — GPS nepřepisovat
+        window.terrainElevAsync(bod.lat, bod.lng).then(function (v) {
+            if (novy !== bod || v == null || !isFinite(v)) return;
+            bod.teren = v; bod.vyskaGps = bod.vyska;
+            var sig = info.sigma || 0.3, gs = bod.sigAlt != null ? bod.sigAlt : 2;
+            var d = (bod.vyska != null) ? bod.vyska - v : null;
+            var big = d != null && Math.abs(d) > Math.max(2.5, 2 * gs, 2 * sig);
+            if (bod.vyska == null || (!big && terenAuto())) { bod.vyska = v; bod.zVyska = 'dmr'; }
+            vyskaUkaz(bod, info, big);
+        });
+    }
+    function vyskaUkaz(bod, info, big) {
+        var box = root.querySelector('#ag-jr-vyska'); if (!box) return;
+        var zdroj = info.zdroj || 'DMR 5G', sig = info.sigma || 0.3;
+        var h;
+        if (bod.zVyska === 'dmr') {
+            h = '<div>' + ikona('i-check') + ' ' + T('Výška z terénu ({z}): {v} m ±{s} — přesnější než GPS z mobilu.', { z: esc(zdroj), v: '<b>' + cislo(bod.teren, 2) + '</b>', s: cislo(sig, 1) }) + '</div>'
+                + (bod.vyskaGps != null ? '<button type="button" class="jr-maly" data-jr-z="gps">' + T('Vrátit výšku z GPS') + ' (' + cislo(bod.vyskaGps, 2) + ')</button>' : '');
+        } else {
+            h = '<div>' + (big ? T('Výška z GPS se od terénu liší o {d} m — stojíš na náspu, mostě nebo zásypu? Terén z leteckého skenu tu může být starý.', { d: '<b>' + cislo(Math.abs(bod.vyskaGps - bod.teren), 1) + '</b>' })
+                : T('Zůstává výška z GPS.')) + '</div>'
+                + '<button type="button" class="jr-maly" data-jr-z="dmr">' + T('Vzít výšku terénu') + ' (' + cislo(bod.teren, 2) + ')</button>';
+        }
+        box.innerHTML = h; box.hidden = false;
+        var b = box.querySelector('[data-jr-z]');
+        if (b) b.addEventListener('click', function () {
+            if (b.getAttribute('data-jr-z') === 'gps') { bod.vyska = bod.vyskaGps; bod.zVyska = 'gps'; }
+            else { bod.vyska = bod.teren; bod.zVyska = 'dmr'; }
+            vibruj(10); vyskaUkaz(bod, info, big);
+        });
     }
 
     function uloz() {
@@ -1709,6 +1758,8 @@
             acc: (novy.acc != null) ? novy.acc : undefined,
             origin: novy.zpusob
         };
+        // odkud je výška (karta bodu ukáže „z terénu"; js/ref-calibration.js na ni nepřičte posun GPS)
+        if (novy.zpusob === 'gps-avg' && novy.vyska != null && novy.zVyska) zaznam.prov = { origin: 'gps-avg', ts: Date.now(), acc: (novy.acc != null ? novy.acc : null), z: novy.zVyska };
         var pridano = 0;
         try { pridano = window.addImportedPoints([zaznam]); } catch (e) { swallow(e, 'uloz'); }
         if (!pridano) { vysledek(T('Bod se neuložil — číslo „{n}" už na tomhle místě v zakázce je.', { n: esc(jm) }), true); return; }

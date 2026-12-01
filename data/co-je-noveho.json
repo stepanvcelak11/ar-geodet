@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 434,
+   "datum": "2026-12-01",
+   "nadpis": "Výška bodu z terénního modelu i v jednoduchém režimu",
+   "body": [
+    "Bod změřený v jednoduchém režimu „Z GPS“ si teď vezme výšku z terénního modelu (v Česku DMR 5G, ±0,3 m) místo výšky z GPS mobilu (±1,5–4 m) — stejně jako plná appka.",
+    "Když se výška z GPS od terénu liší moc (násep, most, zásyp), zůstane GPS a appka nabídne volbu. Vypínač je v Nastavení → Mapa a body → Výška bodu z terénního modelu."
+   ]
+  },
+  {
    "v": 433,
    "datum": "2026-12-01",
    "nadpis": "Měření po celé Evropě: opravy z velké kontroly",

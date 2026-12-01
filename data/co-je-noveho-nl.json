@@ -2,6 +2,15 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 434,
+      "datum": "2026-12-01",
+      "nadpis": "Punthoogte uit het terreinmodel ook in de eenvoudige modus",
+      "body": [
+        "Een punt gemeten in de eenvoudige modus met „Via gps” neemt nu de hoogte uit het terreinmodel (in Tsjechië DMR 5G, ±0,3 m) in plaats van de gps van de telefoon (±1,5–4 m), net als de volledige app.",
+        "Wijkt de gps-hoogte sterk af van het terrein (dijk, brug, aanvulling), dan blijft gps en laat de app je kiezen. De schakelaar staat bij Instellingen → Kaart en punten → Punthoogte uit terreinmodel."
+      ]
+    },
+    {
       "v": 433,
       "datum": "2026-12-01",
       "nadpis": "Meten in heel Europa: correcties uit een grote controle",

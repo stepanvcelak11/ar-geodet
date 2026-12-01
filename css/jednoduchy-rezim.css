@@ -820,3 +820,10 @@ body.ag-jr-pauza #ag-bgps-overlay .bgps-name { min-height: 52px; font-size: calc
 #ag-jr-hr .jr-mer-hlavni { font-size: calc(54px * var(--ag-font-scale, 1)); }
 #ag-jr-hr-mala[hidden] { display: none; }
 #ag-jr-hr-mala { margin: 0 0 8px; }
+
+/* výška z terénního modelu u bodu z GPS (1. 12. 2026) */
+.jr-vyska { margin-top: 8px; padding: 10px 12px; border-radius: var(--r-lg); border: 1px solid var(--glass-border-strong); background: var(--surface-1); font-size: var(--fs-md); line-height: 1.4; }
+.jr-vyska[hidden] { display: none; }
+.jr-vyska .icon { width: 18px; height: 18px; vertical-align: -3px; color: #10b981; }
+.jr-vyska b { font-variant-numeric: tabular-nums; }
+.jr-vyska .jr-maly { margin-top: 8px; }
