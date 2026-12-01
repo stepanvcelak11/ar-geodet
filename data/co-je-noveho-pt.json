@@ -2,6 +2,18 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 433,
+      "datum": "2026-12-01",
+      "nadpis": "Medir em toda a Europa: correções de uma verificação completa",
+      "body": [
+        "Roménia (Stereo 70): as coordenadas estavam desviadas 38 m por sinais invertidos na conversão; agora coincidem com o cálculo oficial.",
+        "O país é reconhecido corretamente também na costa (Split e Dubrovnik apareciam como Bósnia, Istambul como Grécia). Nas cidades fronteiriças a app já não salta entre países até estares mesmo no país vizinho.",
+        "A Irlanda do Norte usa a grelha irlandesa ITM em vez da britânica; a Madeira e os Açores usam UTM em vez do sistema português continental.",
+        "A altitude é precisa nas Canárias, Madeira, Açores, Svalbard e oeste da Islândia (antes até 2,5 m de erro).",
+        "As mensagens de erro do servidor (palavra-passe errada, conta bloqueada, Pro…) estão traduzidas para todas as línguas da app."
+      ]
+    },
+    {
       "v": 432,
       "datum": "2026-11-16",
       "nadpis": "Afinar o GPS diretamente no modo simples",

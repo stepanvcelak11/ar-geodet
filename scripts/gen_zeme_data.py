@@ -5,7 +5,8 @@ gen_zeme_data.py — vyrobí datové soubory pro měření mimo ČR (registr zem
 
 VÝSTUPY (commitují se, generují se jen při změně zdroje):
     data/egm2008.bin        undulace geoidu EGM2008: Evropa 5' (lat 34–72, lon −12–45)
-                            + celý svět 1°, int16 v centimetrech, little-endian.
+                            + celý svět 1° + malé 5' bloky DALSI (Kanáry, Madeira, Azory,
+                            západ Islandu, Svalbard), int16 v centimetrech, little-endian.
                             Hlavička = jeden řádek JSON zakončený \\n, pak bloky za sebou.
     data/zeme-hranice.json  obrysy evropských zemí (Natural Earth 50 m, zjednodušené
                             na ~1 km), klíč = ISO 3166-1 alpha-2. Slouží k určení země
@@ -35,6 +36,15 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.environ.get('LOCALAP
 
 # Evropský výřez v 5' mřížce. Hranice jsou násobky 5', aby řádky/sloupce seděly na uzly.
 EU = dict(lat0=72.0, lat1=34.0, lon0=-12.0, lon1=45.0, step=5.0 / 60.0)
+# Evropská území MIMO výřez EU (1. 12. 2026: na Kanárech dávala světová 1° mřížka výšku o 2,5 m
+# vedle) — malé 5' bloky, appka je zkouší po EU a před světem (hlavička 'dalsi').
+DALSI = [
+    dict(nazev='Kanárské ostrovy', lat0=29.5, lat1=27.5, lon0=-18.5, lon1=-13.0),
+    dict(nazev='Madeira', lat0=33.25, lat1=30.0, lon0=-17.5, lon1=-15.75),
+    dict(nazev='Azory', lat0=40.0, lat1=36.75, lon0=-31.5, lon1=-24.75),
+    dict(nazev='Island (západ)', lat0=67.0, lat1=63.0, lon0=-25.0, lon1=-12.0),
+    dict(nazev='Svalbard', lat0=81.0, lat1=74.0, lon0=9.0, lon1=34.0),
+]
 # Země, jejichž obrysy se ukládají (Evropa + sousedé, kde má smysl rozlišovat CRS).
 ZEME = ('CZ SK PL DE AT HU CH LI FR NL BE LU GB IE SI HR IT ES PT DK NO SE FI EE LV LT '
         'RO BG RS BA ME MK AL GR XK UA MD BY TR CY MT IS AD MC SM').split()
@@ -78,6 +88,15 @@ def egm():
             lon = EU['lon0'] + c * EU['step']
             col = int(round((lon % 360.0) * 12))
             eu.append(cm(N(row, col)))
+    dalsi, dalsi_hdr = [], []
+    for B in DALSI:
+        br = int(round((B['lat0'] - B['lat1']) * 12)) + 1
+        bc = int(round((B['lon1'] - B['lon0']) * 12)) + 1
+        for r in range(br):
+            row = int(round((90.0 - (B['lat0'] - r / 12.0)) * 12))
+            for c in range(bc):
+                dalsi.append(cm(N(row, int(round(((B['lon0'] + c / 12.0) % 360.0) * 12)))))
+        dalsi_hdr.append({'nazev': B['nazev'], 'lat0': B['lat0'], 'lon0': B['lon0'], 'step': EU['step'], 'rows': br, 'cols': bc})
     # Svět 1° — každý 12. uzel; sloupce 0..360 včetně (361), aby bilineár nemusel řešit přechod přes 360
     wr, wc = 181, 361
     world = []
@@ -88,11 +107,13 @@ def egm():
         'zdroj': 'EGM2008 (NGA), 5\' mřížka z GeographicLib; jednotky cm, int16 LE',
         'eu': {'lat0': EU['lat0'], 'lon0': EU['lon0'], 'step': EU['step'], 'rows': rows, 'cols': cols},
         'svet': {'lat0': 90.0, 'lon0': 0.0, 'step': 1.0, 'rows': wr, 'cols': wc},
+        'dalsi': dalsi_hdr,
     }
     out = io.BytesIO()
     out.write((json.dumps(hdr, separators=(',', ':')) + '\n').encode('ascii'))
     out.write(struct.pack('<%dh' % len(eu), *eu))
     out.write(struct.pack('<%dh' % len(world), *world))
+    out.write(struct.pack('<%dh' % len(dalsi), *dalsi))
     path = os.path.join(ROOT, 'data', 'egm2008.bin')
     with open(path, 'wb') as f:
         f.write(out.getvalue())

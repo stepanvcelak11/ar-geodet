@@ -57,12 +57,14 @@
     }
     function etrsUtm(z) { return { id: 'etrs' + z, epsg: 25800 + z, nazev: 'ETRS89 / UTM ' + z + 'N', osy: ['E', 'N'], vychod: 'y', def: '+proj=utm +zone=' + z + ' ' + GRS }; }
 
+    var ITM = { id: 'itm', epsg: 2157, nazev: 'IRENET95 / ITM', osy: ['E', 'N'], vychod: 'y', def: '+proj=tmerc +lat_0=53.5 +lon_0=-8 +k=0.99982 +x_0=600000 +y_0=750000 ' + GRS };
+
     var ZEME = {
         CZ: { nazev: 'Česko', bbox: [48.55, 12.09, 51.06, 18.87], crs: KROVAK, vyska: { nazev: 'Bpv', posun: 0.13 } },
         SK: { nazev: 'Slovensko', bbox: [47.73, 16.83, 49.61, 22.57], crs: JTSK03, dalsi: [KROVAK], vyska: { nazev: 'Bpv', posun: 0.14 } },
         PL: { nazev: 'Polsko', bbox: [49.0, 14.12, 54.84, 24.15], vyska: { nazev: 'PL-EVRF2007-NH', posun: 0 },
             crs: { id: 'pl2000', nazev: 'PL-2000', osy: ['X', 'Y'], vychod: 'x',
-                zona: function (lat, lng) { var p = lng < 16.5 ? 5 : lng < 19.5 ? 6 : lng < 22.5 ? 7 : 8; return { id: 'pl2000-' + p, epsg: 2171 + p, nazev: 'PL-2000 pásmo ' + p, osy: ['X', 'Y'], vychod: 'x', def: tm(p * 3, 0.999923, p * 1e6 + 500000, 0) }; } },
+                zona: function (lat, lng) { var p = lng < 16.5 ? 5 : lng < 19.5 ? 6 : lng < 22.5 ? 7 : 8; return { id: 'pl2000-' + p, epsg: 2171 + p, nazev: 'PL-2000 strefa ' + p, osy: ['X', 'Y'], vychod: 'x', def: tm(p * 3, 0.999923, p * 1e6 + 500000, 0) }; } },
             dalsi: [{ id: 'pl1992', epsg: 2180, nazev: 'PL-1992', osy: ['X', 'Y'], vychod: 'x', def: tm(19, 0.9993, 500000, -5300000) }] },
         DE: { nazev: 'Německo', bbox: [47.27, 5.87, 55.06, 15.04], vyska: { nazev: 'DHHN2016 (NHN)', posun: 0.01 },
             crs: { id: 'de-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(lng < 12 ? 32 : 33); } } },
@@ -83,9 +85,14 @@
         LU: { nazev: 'Lucembursko', bbox: [49.45, 5.73, 50.18, 6.53], vyska: { nazev: 'NG95', posun: 0, nejiste: true },
             crs: { id: 'luref', epsg: 2169, nazev: 'LUREF / Gauss', osy: ['E', 'N'], vychod: 'y', def: '+proj=tmerc +lat_0=49.83333333333334 +lon_0=6.166666666666667 +k=1 +x_0=80000 +y_0=100000 +ellps=intl +towgs84=-189.681,18.3463,-42.7695,-0.33746,-3.09264,2.53861,0.4598 +units=m +no_defs' } },
         GB: { nazev: 'Británie', bbox: [49.86, -8.65, 60.86, 1.77], vyska: { nazev: 'ODN (Newlyn)', posun: 0.05 },
-            crs: { id: 'osgb', epsg: 27700, nazev: 'OSGB36 / British National Grid', osy: ['E', 'N'], vychod: 'y', def: '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.06,0.15,0.247,0.842,-20.489 +units=m +no_defs' } },
+            // Severní Irsko NEMÁ britskou síť: OSNI používá Irish Transverse Mercator (jako Irsko).
+            // Hranice NI ↔ Skotsko jde mořem; Mull of Kintyre (55,29 / −5,80) zůstává Británii.
+            crs: { id: 'gb', nazev: 'OSGB36 / British National Grid', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) {
+                if (lng < -5.43 && lat > 54.0 && lat < 55.32 && !(lng > -6.0 && lat > 55.26)) return ITM;
+                return { id: 'osgb', epsg: 27700, nazev: 'OSGB36 / British National Grid', osy: ['E', 'N'], vychod: 'y', def: '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.06,0.15,0.247,0.842,-20.489 +units=m +no_defs' };
+            } } },
         IE: { nazev: 'Irsko', bbox: [51.42, -10.48, 55.39, -5.99], vyska: { nazev: 'Malin Head', posun: 0, nejiste: true },
-            crs: { id: 'itm', epsg: 2157, nazev: 'IRENET95 / ITM', osy: ['E', 'N'], vychod: 'y', def: '+proj=tmerc +lat_0=53.5 +lon_0=-8 +k=0.99982 +x_0=600000 +y_0=750000 ' + GRS } },
+            crs: ITM },
         SI: { nazev: 'Slovinsko', bbox: [45.42, 13.38, 46.88, 16.61], vyska: { nazev: 'SVS2010 (Koper)', posun: -0.39, nejiste: true },
             crs: { id: 'd96tm', epsg: 3794, nazev: 'D96/TM', osy: ['e', 'n'], vychod: 'y', def: tm(15, 0.9999, 500000, -5000000) } },
         HR: { nazev: 'Chorvatsko', bbox: [42.39, 13.49, 46.55, 19.45], vyska: { nazev: 'HVRS71', posun: -0.31 },
@@ -95,7 +102,11 @@
         ES: { nazev: 'Španělsko', bbox: [27.63, -18.17, 43.79, 4.33], vyska: { nazev: 'Alicante', posun: -0.49 },
             crs: { id: 'es-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(lng < -12 ? 28 : lng < -6 ? 29 : lng < 0 ? 30 : 31); } } },
         PT: { nazev: 'Portugalsko', bbox: [36.96, -9.53, 42.15, -6.19], vyska: { nazev: 'Cascais', posun: -0.25 },
-            crs: { id: 'pttm06', epsg: 3763, nazev: 'PT-TM06/ETRS89', osy: ['X', 'Y'], vychod: 'y', def: '+proj=tmerc +lat_0=39.66825833333333 +lon_0=-8.133108333333334 +k=1 +x_0=0 +y_0=0 ' + GRS } },
+            // PT-TM06 platí jen na pevnině; Madeira (PTRA08 / UTM 28N) a Azory (UTM 25/26N) mají UTM
+            crs: { id: 'pt', nazev: 'PT-TM06/ETRS89', osy: ['X', 'Y'], vychod: 'y', zona: function (lat, lng) {
+                if (lng < -12) return utmCrs(lat, lng);
+                return { id: 'pttm06', epsg: 3763, nazev: 'PT-TM06/ETRS89', osy: ['X', 'Y'], vychod: 'y', def: '+proj=tmerc +lat_0=39.66825833333333 +lon_0=-8.133108333333334 +k=1 +x_0=0 +y_0=0 ' + GRS };
+            } } },
         DK: { nazev: 'Dánsko', bbox: [54.56, 8.07, 57.75, 15.2], vyska: { nazev: 'DVR90', posun: 0 },
             crs: { id: 'dk-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(lng < 14.5 ? 32 : 33); } } },
         NO: { nazev: 'Norsko', bbox: [57.96, 4.65, 71.19, 31.08], vyska: { nazev: 'NN2000', posun: -0.01 },
@@ -110,8 +121,10 @@
             crs: { id: 'lks92', epsg: 3059, nazev: 'LKS92 / TM', osy: ['X', 'Y'], vychod: 'x', def: tm(24, 0.9996, 500000, -6000000) } },
         LT: { nazev: 'Litva', bbox: [53.9, 20.93, 56.45, 26.84], vyska: { nazev: 'LAS07', posun: 0 },
             crs: { id: 'lks94', epsg: 3346, nazev: 'LKS94 / TM', osy: ['X', 'Y'], vychod: 'x', def: tm(24, 0.9998, 500000, 0) } },
+        // RO: EPSG 1838/15993 udává rotace v konvenci „coordinate frame", proj4 +towgs84 je
+        // „position vector" → znaménka rotací obrácená (1. 12. 2026: s původními to ujíždělo o 38 m).
         RO: { nazev: 'Rumunsko', bbox: [43.62, 20.26, 48.27, 29.72], vyska: { nazev: 'Marea Neagră 1975', posun: 0.06 },
-            crs: { id: 'stereo70', epsg: 3844, nazev: 'Stereo 70', osy: ['X', 'Y'], vychod: 'x', def: '+proj=sterea +lat_0=46 +lon_0=25 +k=0.99975 +x_0=500000 +y_0=500000 +ellps=krass +towgs84=2.329,-147.042,-92.08,0.309,-0.325,-0.497,5.69 +units=m +no_defs' } },
+            crs: { id: 'stereo70', epsg: 3844, nazev: 'Stereo 70', osy: ['X', 'Y'], vychod: 'x', def: '+proj=sterea +lat_0=46 +lon_0=25 +k=0.99975 +x_0=500000 +y_0=500000 +ellps=krass +towgs84=2.329,-147.042,-92.08,-0.309,0.325,0.497,5.69 +units=m +no_defs' } },
         BG: { nazev: 'Bulharsko', bbox: [41.24, 22.36, 44.22, 28.61], vyska: { nazev: 'Balt 1957', posun: 0.23 },
             crs: { id: 'bgs2005', epsg: 7801, nazev: 'BGS2005 / CCS2005', osy: ['X', 'Y'], vychod: 'x', def: '+proj=lcc +lat_1=42 +lat_2=43.33333333333334 +lat_0=42.66787857 +lon_0=25.5 +x_0=500000 +y_0=4725824.3591 ' + GRS } },
         GR: { nazev: 'Řecko', bbox: [34.8, 19.37, 41.75, 29.65], vyska: { nazev: 'Pireus', posun: 0, nejiste: true },
@@ -184,11 +197,31 @@
     function urciZemi(lat, lng) {
         if (lat == null || lng == null || !isFinite(lat) || !isFinite(lng)) return null;
         if (_hranice) {
-            var kandidati = [_st.posledni].concat(Object.keys(_hranice));
+            // SETRVAČNOST U HRANICE: obrysy jsou zjednodušené na ~1 km a hraniční města (Český
+            // Těšín, Görlitz, Komárno) leží přímo na nich. Kdo byl dosud v zemi X a je do 2,5 km
+            // od jejího obrysu, zůstává v X — přepne se, až když je v sousední zemi hlouběji.
+            var pr = _hranice[_st.posledni];
+            if (pr) {
+                for (var q = 0; q < pr.length; q++) if (vPolygonu(pr[q], lat, lng)) return _st.posledni;
+                if (vzdalOdObrysu(pr, lat, lng) < 2500) return _st.posledni;
+            }
+            var kandidati = Object.keys(_hranice);
             for (var i = 0; i < kandidati.length; i++) {
                 var rings = _hranice[kandidati[i]]; if (!rings) continue;
                 for (var r = 0; r < rings.length; r++) if (vPolygonu(rings[r], lat, lng)) return kandidati[i];
             }
+        }
+        // Mimo všechny obrysy (pobřeží, přístav, ostrůvek — zjednodušený obrys ho mine): NEJBLIŽŠÍ
+        // obrys do 40 km. Dřív rozhodoval nejmenší bbox a Split i Dubrovník vyšly jako Bosna
+        // (její bbox je menší než chorvatský), Istanbul jako Řecko (1. 12. 2026).
+        if (_hranice) {
+            var nej = null, nejD = 40000;
+            Object.keys(_hranice).forEach(function (k) {
+                var z = ZEME[k]; if (z && z.bbox && !(lat >= z.bbox[0] - 0.5 && lat <= z.bbox[2] + 0.5 && lng >= z.bbox[1] - 0.7 && lng <= z.bbox[3] + 0.7)) return;
+                var d = vzdalOdObrysu(_hranice[k], lat, lng);
+                if (d < nejD) { nejD = d; nej = k; }
+            });
+            if (nej) return nej;
         }
         var best = null, bestA = Infinity;
         Object.keys(ZEME).forEach(function (k) {
@@ -196,6 +229,21 @@
             var a = (z.bbox[2] - z.bbox[0]) * (z.bbox[3] - z.bbox[1]);
             if (a < bestA) { bestA = a; best = k; }
         });
+        return best;
+    }
+    // nejkratší vzdálenost (m) bodu od hran obrysů země — rovinně v metrech kolem bodu
+    function vzdalOdObrysu(rings, lat, lng) {
+        var my = 111320, mx = 111320 * Math.cos(lat * Math.PI / 180), best = Infinity;
+        for (var r = 0; r < rings.length; r++) {
+            var ring = rings[r];
+            for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+                var ax = (ring[j][0] - lng) * mx, ay = (ring[j][1] - lat) * my, bx = (ring[i][0] - lng) * mx, by = (ring[i][1] - lat) * my;
+                var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+                var t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
+                var d = Math.hypot(ax + t * dx, ay + t * dy);
+                if (d < best) best = d;
+            }
+        }
         return best;
     }
     function aktivni() {

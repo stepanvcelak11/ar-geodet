@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 433,
+      "datum": "2026-12-01",
+      "nadpis": "Pomiary w całej Europie: poprawki z dużej kontroli",
+      "body": [
+        "Rumunia (Stereo 70): współrzędne były przesunięte o 38 m przez odwrócone znaki w przeliczeniu — teraz zgadzają się z oficjalnym obliczeniem.",
+        "Kraj jest rozpoznawany poprawnie także na wybrzeżu (Split i Dubrownik były Bośnią, Stambuł Grecją). W miastach przygranicznych aplikacja nie przeskakuje między krajami, dopóki nie jesteś naprawdę w sąsiednim kraju.",
+        "Irlandia Północna ma irlandzki układ ITM zamiast brytyjskiej siatki, Madera i Azory UTM zamiast portugalskiego układu kontynentalnego.",
+        "Wysokość nad poziomem morza na Wyspach Kanaryjskich, Maderze, Azorach, Svalbardzie i w zachodniej Islandii jest dokładna (wcześniej do 2,5 m błędu).",
+        "Komunikaty błędów serwera (złe hasło, zablokowane konto, Pro…) są przetłumaczone na wszystkie języki aplikacji."
+      ]
+    },
+    {
       "v": 432,
       "datum": "2026-11-16",
       "nadpis": "Doprecyzuj GPS bezpośrednio w trybie prostym",

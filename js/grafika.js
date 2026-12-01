@@ -166,7 +166,18 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         
         // DRONOVÉ ZÓNY: oficiální mapa omezení letového provozu ŘLP ČR (DronView).
         // Info pro létání s dronem na zakázce — otevírá se v prohlížeči (data ŘLP nejde vkládat do mapy).
-        function openDronView() { window.open('https://dronview.rlp.cz/', '_blank'); }
+        // DronView ŘLP pokrývá JEN české nebe (1. 12. 2026, audit Evropy): v Paříži nebo Vídni
+        // by ukázal Česko a člověk by si myslel, že tam zóny nejsou. Mimo ČR jen poradit, kde hledat.
+        function openDronView() {
+            var kod = 'CZ';
+            try { if (window.AGSour) kod = AGSour.kod(); } catch (e) { self.AG && AG.swallow(e, 'grafika:dronKod'); }
+            if (kod === 'CZ') { window.open('https://dronview.rlp.cz/', '_blank'); return; }
+            var t = function (x) { try { return window.AGJazyk ? AGJazyk.t(x) : x; } catch (e) { return x; } };
+            var zeme = ''; try { zeme = t(AGSour.aktivni().nazev); } catch (e) { zeme = ''; }
+            var msg = t('Mapa dronových zón ŘLP (DronView) pokrývá jen Česko. Zóny pro let dronem v zemi {zeme} najdeš na mapě UAS zón tamního úřadu pro civilní letectví.').replace('{zeme}', zeme || '—');
+            try { if (typeof window.agAlert === 'function') { window.agAlert({ title: t('Dronové zóny'), message: msg }); return; } } catch (e) { self.AG && AG.swallow(e, 'grafika:dronAlert'); }
+            try { if (typeof agInfo === 'function') agInfo(msg); } catch (e) { self.AG && AG.swallow(e, 'grafika:dronInfo'); }
+        }
         // KATASTR „KDE PRÁVĚ STOJÍM" — OKNO V APPCE, NE NOVÁ ZÁLOŽKA (13. 9. 2026).
         // Do té doby `window.open(url, '_blank')`: na iPhonu (PWA) se katastr otevřel
         // mimo appku a uživatel se neměl jak vrátit („u katastru není zpět"). Teď je to

@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 433,
+   "datum": "2026-12-01",
+   "nadpis": "Měření po celé Evropě: opravy z velké kontroly",
+   "body": [
+    "Rumunsko (Stereo 70): souřadnice byly o 38 m vedle kvůli obráceným znaménkům převodu — teď sedí s oficiálním výpočtem.",
+    "Země se pozná správně i na pobřeží (Split a Dubrovník byly Bosna, Istanbul Řecko). U hraničních měst appka nepřeskakuje mezi zeměmi, dokud nejsi v sousední zemi opravdu hlouběji.",
+    "Severní Irsko má irský systém ITM místo britské sítě, Madeira a Azory UTM místo pevninského portugalského systému.",
+    "Výška nad mořem na Kanárech, Madeiře, Azorech, Svalbardu a západě Islandu je přesná (dřív až 2,5 m vedle).",
+    "Chybové hlášky serveru (špatné heslo, zamčený účet, Pro…) jsou přeložené do všech jazyků appky."
+   ]
+  },
+  {
    "v": 432,
    "datum": "2026-11-16",
    "nadpis": "Zpřesnit GPS přímo v jednoduchém režimu",
