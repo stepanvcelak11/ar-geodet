@@ -2,6 +2,15 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 434,
+      "datum": "2026-12-01",
+      "nadpis": "Altitude do ponto a partir do modelo do terreno também no modo simples",
+      "body": [
+        "Um ponto medido no modo simples com «Do GPS» passa a usar a altitude do modelo do terreno (na Chéquia DMR 5G, ±0,3 m) em vez do GPS do telemóvel (±1,5–4 m), tal como a app completa.",
+        "Se a altitude GPS diferir muito do terreno (aterro, ponte, enchimento), fica o GPS e a app deixa-te escolher. O interruptor está em Definições → Mapa e pontos → Altitude do ponto a partir do modelo do terreno."
+      ]
+    },
+    {
       "v": 433,
       "datum": "2026-12-01",
       "nadpis": "Medir em toda a Europa: correções de uma verificação completa",
