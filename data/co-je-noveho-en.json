@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 433,
+      "datum": "2026-12-01",
+      "nadpis": "Measuring across Europe: fixes from a full check",
+      "body": [
+        "Romania (Stereo 70): coordinates were 38 m off due to reversed signs in the conversion — they now match the official calculation.",
+        "The country is detected correctly on the coast too (Split and Dubrovnik were Bosnia, Istanbul Greece). In border towns the app no longer jumps between countries until you are properly inside the neighbouring one.",
+        "Northern Ireland uses the Irish ITM grid instead of the British grid; Madeira and the Azores use UTM instead of the mainland Portuguese system.",
+        "Height above sea level is accurate on the Canary Islands, Madeira, the Azores, Svalbard and western Iceland (previously up to 2.5 m off).",
+        "Server error messages (wrong password, locked account, Pro…) are translated into all app languages."
+      ]
+    },
+    {
       "v": 432,
       "datum": "2026-11-16",
       "nadpis": "Refine GPS right in simple mode",

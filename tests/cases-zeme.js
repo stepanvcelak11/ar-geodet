@@ -38,7 +38,10 @@
             ['ES', 'Madrid', 40.4168, -3.7038, 440290.46, 4474257.38, 'E', 'N'],
             ['SE', 'Stockholm', 59.3293, 18.0686, 674571.87, 6580743.01, 'N', 'E'],
             ['FI', 'Helsinki', 60.1699, 24.9384, 385611.32, 6672118.38, 'N', 'E'],
-            ['RO', 'Bucuresti', 44.4268, 26.1025, 587904.32, 325824.39, 'X', 'Y', 40],   // PROJ tu bere jinou Helmertovu sadu (EPSG:1645) než epsg.io/proj4js (15995): ~28 m
+            // RO: do 1. 12. 2026 tu byla tolerance 40 m „kvůli jiné sadě v PROJ" — ve skutečnosti měla appka
+            // obrácená znaménka rotací (EPSG 15993 je coordinate frame, proj4 +towgs84 position vector)
+            ['RO', 'Bucuresti', 44.4268, 26.1025, 587904.32, 325824.39, 'X', 'Y'],
+            ['RO', 'Cluj', 46.7712, 23.6236, 395015.36, 586651.13, 'X', 'Y'],
             ['XX', 'New York', 40.7128, -74.0060, 583959.37, 4507351.00, 'E', 'N']
         ];
 
@@ -147,6 +150,52 @@
             assert(S.urciZemi(49.72, 18.81) === 'PL', 'Ustron: ' + S.urciZemi(49.72, 18.81));
             assert(S.urciZemi(59.3293, 18.0686) === 'SE', 'Stockholm (pobrezi -> bbox): ' + S.urciZemi(59.3293, 18.0686));
             assert(S.urciZemi(47.14, 9.52) === 'LI', 'Vaduz: ' + S.urciZemi(47.14, 9.52));
+            return 'ok';
+        });
+
+        t('pobrezi a ostrovy: Split, Dubrovnik HR (ne BA), Istanbul TR (ne GR), Kanary ES; Azory mimo registr', function () {
+            assert(S.maHranice(), 'obrysy nejsou nactene');
+            S.nastav('auto');
+            var chyby = [];
+            [['HR', 43.5081, 16.4402, 'Split'], ['HR', 42.6507, 18.0944, 'Dubrovnik'], ['TR', 41.0082, 28.9784, 'Istanbul'], ['ES', 28.1235, -15.4363, 'Las Palmas'],
+             ['SE', 59.3293, 18.0686, 'Stockholm'], ['IT', 40.8518, 14.2681, 'Napoli'], ['GR', 35.3387, 25.1442, 'Heraklion'], ['NO', 69.6492, 18.9553, 'Tromso']].forEach(function (r) {
+                var k = S.urciZemi(r[1], r[2]); if (k !== r[0]) chyby.push(r[3] + ' -> ' + k);
+            });
+            assert(!chyby.length, chyby.join(', '));
+            assert(S.urciZemi(37.7412, -25.6756) === null, 'Azory: ' + S.urciZemi(37.7412, -25.6756));
+            return 'ok';
+        });
+
+        t('setrvacnost u hranice: Cesky Tesin zustane CZ, kdo prisel z CZ; Cieszyn PL, kdo prisel z PL', function () {
+            S.nastav('auto');
+            S.poloha(49.70, 18.45, true); assert(S.kod() === 'CZ', 'vychozi CZ: ' + S.kod());
+            assert(S.urciZemi(49.7461, 18.6261) === 'CZ', 'Cesky Tesin: ' + S.urciZemi(49.7461, 18.6261));
+            S.poloha(49.80, 18.95, true); assert(S.kod() === 'PL', 'vychozi PL: ' + S.kod());
+            assert(S.urciZemi(49.7496, 18.6320) === 'PL', 'Cieszyn: ' + S.urciZemi(49.7496, 18.6320));
+            S.poloha(50.0875, 14.4213, true);
+            return 'ok';
+        });
+
+        t('Severni Irsko ITM (ne britska sit), Madeira UTM 28 (ne PT-TM06)', function () {
+            S.nastav('GB');
+            assert(S.crs(54.5973, -5.9301).epsg === 2157, 'Belfast: ' + S.crs(54.5973, -5.9301).nazev);
+            assert(S.crs(51.5074, -0.1278).epsg === 27700, 'London: ' + S.crs(51.5074, -0.1278).nazev);
+            assert(S.crs(55.29, -5.80).epsg === 27700, 'Mull of Kintyre: ' + S.crs(55.29, -5.80).nazev);
+            var m = S.doMistnich(54.5973, -5.9301); near(m.y, 733751.16, 0.05, 'Belfast E'); near(m.x, 874083.61, 0.05, 'Belfast N');
+            S.nastav('PT');
+            assert(S.crs(32.6669, -16.9241).epsg === 32628, 'Funchal: ' + S.crs(32.6669, -16.9241).nazev);
+            assert(S.crs(38.7223, -9.1393).epsg === 3763, 'Lisboa: ' + S.crs(38.7223, -9.1393).nazev);
+            m = S.doMistnich(32.6669, -16.9241); near(m.y, 319571.97, 0.05, 'Funchal E'); near(m.x, 3615996.02, 0.05, 'Funchal N');
+            S.nastav('auto');
+            return 'ok';
+        });
+
+        t('geoid na ostrovech mimo evropsky vyrez: Kanary, Madeira, Azory, Svalbard, Island (5\' bloky, ne 1° svet)', function () {
+            var N = env.AGGeoid.N;
+            // reference: PROJ s us_nga_egm08_25 (2,5'); 5' mřížka na strmých ostrovech ±0,1 m (světová 1° tu byla o 2,5 m vedle)
+            near(N(28.1235, -15.4363), 43.70, 0.15, 'Las Palmas'); near(N(32.6669, -16.9241), 49.62, 0.15, 'Funchal');
+            near(N(37.7412, -25.6756), 57.08, 0.15, 'Ponta Delgada'); near(N(78.2232, 15.6267), 32.36, 0.15, 'Longyearbyen');
+            near(N(66.0749, -23.1240), 64.60, 0.15, 'Isafjordur');
             return 'ok';
         });
 

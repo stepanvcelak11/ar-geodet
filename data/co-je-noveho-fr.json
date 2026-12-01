@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 433,
+      "datum": "2026-12-01",
+      "nadpis": "Mesurer dans toute l'Europe : corrections d'un contrôle complet",
+      "body": [
+        "Roumanie (Stéréo 70) : les coordonnées étaient décalées de 38 m à cause de signes inversés dans la conversion ; elles correspondent maintenant au calcul officiel.",
+        "Le pays est bien reconnu aussi sur la côte (Split et Dubrovnik étaient en Bosnie, Istanbul en Grèce). Dans les villes frontalières, l'appli ne saute plus d'un pays à l'autre tant que tu n'es pas vraiment dans le pays voisin.",
+        "L'Irlande du Nord utilise le quadrillage irlandais ITM au lieu du britannique ; Madère et les Açores utilisent l'UTM au lieu du système portugais continental.",
+        "L'altitude est précise aux Canaries, à Madère, aux Açores, au Svalbard et dans l'ouest de l'Islande (auparavant jusqu'à 2,5 m d'écart).",
+        "Les messages d'erreur du serveur (mauvais mot de passe, compte verrouillé, Pro…) sont traduits dans toutes les langues de l'appli."
+      ]
+    },
+    {
       "v": 432,
       "datum": "2026-11-16",
       "nadpis": "Affiner le GPS directement en mode simple",

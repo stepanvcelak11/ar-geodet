@@ -91,10 +91,28 @@
         }
         return d[0].f;
     }
+    // Území, která registr zemí nepozná (nemají tam vlastní souřadnicový systém → „jinde na
+    // světě", UTM), ale jejich mapa JE v souboru mateřské země: Azory a Madeira v pt.pmtiles,
+    // Svalbard a Jan Mayen v norských dílech. svet.pmtiles ve vydání není — bez tohohle tam
+    // zůstala mapa prázdná (1. 12. 2026).
+    var OSTROVY = [
+        { f: 'pt', bbox: [-31.6, 32.3, -24.6, 40.0] },     // Azory
+        { f: 'pt', bbox: [-17.6, 29.9, -15.7, 33.3] },     // Madeira + Selvagens
+        { f: 'no-2', bbox: [12.265, 74.0, 34.0, 81.0] },   // Svalbard (východ)
+        { f: 'no-1', bbox: [-9.2, 70.5, 12.265, 81.0] }    // Svalbard (západ), Jan Mayen
+    ];
+    function mimoRegistr() {
+        var p = poloha(); if (!p) return null;
+        for (var i = 0; i < OSTROVY.length; i++) {
+            var b = OSTROVY[i].bbox;
+            if (p.lng >= b[0] && p.lng <= b[2] && p.lat >= b[1] && p.lat <= b[3]) return OSTROVY[i].f + '.pmtiles';
+        }
+        return null;
+    }
     function soubor() {
         try {
             var k = (window.AGSour && AGSour.kod()) || 'CZ';
-            if (k === 'XX') return 'svet.pmtiles';
+            if (k === 'XX') return mimoRegistr() || 'svet.pmtiles';
             return (dil(k) || k.toLowerCase()) + '.pmtiles';
         } catch (e) { return 'cz.pmtiles'; }
     }

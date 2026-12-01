@@ -29,7 +29,7 @@
     function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } catch (e) { v = cs; } return o ? String(v).replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }) : v; }
 
     // ---- 1. GEOID EGM2008 -----------------------------------------------------------
-    var G = { hdr: null, eu: null, svet: null, stav: 'ne' };   // stav: ne | tahne | ok | chyba
+    var G = { hdr: null, eu: null, svet: null, dalsi: [], stav: 'ne' };   // stav: ne | tahne | ok | chyba
     function grid(b, lat, lng) {
         // bilineár v mřížce; řádek 0 = b.lat0 (sever), sloupec 0 = b.lon0; hodnoty v cm
         var fy = (b.lat0 - lat) / b.step, fx = (lng - b.lon0) / b.step;
@@ -42,6 +42,8 @@
     function N(lat, lng) {
         if (G.stav !== 'ok' || lat == null || lng == null || !isFinite(lat) || !isFinite(lng)) return null;
         var v = grid(G.eu, lat, lng);
+        // ostrovy mimo evropský výřez (Kanáry, Madeira, Azory, západ Islandu, Svalbard) — 5' bloky
+        for (var i = 0; v == null && i < G.dalsi.length; i++) v = grid(G.dalsi[i], lat, lng);
         if (v == null) { var l = ((lng % 360) + 360) % 360; v = grid(G.svet, lat, l); }
         return v;
     }
@@ -51,7 +53,9 @@
         var hdr = JSON.parse(String.fromCharCode.apply(null, u8.subarray(0, nl)));
         var off = nl + 1;
         function blok(h) { var n = h.rows * h.cols; var d = new Int16Array(n); var dv = new DataView(ab, off, n * 2); for (var i = 0; i < n; i++) d[i] = dv.getInt16(i * 2, true); off += n * 2; return { lat0: h.lat0, lon0: h.lon0, step: h.step, rows: h.rows, cols: h.cols, data: d }; }
-        G.eu = blok(hdr.eu); G.svet = blok(hdr.svet); G.hdr = hdr; G.stav = 'ok';
+        G.eu = blok(hdr.eu); G.svet = blok(hdr.svet);
+        G.dalsi = (hdr.dalsi || []).map(blok);   // v souboru až za světovou mřížkou
+        G.hdr = hdr; G.stav = 'ok';
         try { document.dispatchEvent(new CustomEvent('ag:geoid')); } catch (e) { swallow(e, 'event'); }
     }
     function tahni() {
