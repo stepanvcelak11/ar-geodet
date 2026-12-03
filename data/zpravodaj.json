@@ -1,6 +1,6 @@
 {
-  "vydani": "2026-12-02",
-  "uvodnik": "Vydání 2. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-03",
+  "uvodnik": "Vydání 3. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
       "rubrika": "Z domova",
@@ -13,6 +13,30 @@
       "zdroj": "ČÚZK",
       "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
       "datum": "2026-08-25"
+    },
+    {
+      "rubrika": "Ze světa",
+      "top": false,
+      "nadpis": "Hexagon Named Official Positioning Technology Partner of The Ocean Race",
+      "perex": "The global leader in measurement and positioning technologies will equip the fleet with centimetre-level accurate GNSS positioning technology across 35,000 nautical miles of open ocean racing Hexagon,…",
+      "telo": "The global leader in measurement and positioning technologies will equip the fleet with centimetre-level accurate GNSS positioning technology across 35,000 nautical miles of open ocean racing Hexagon, the global leader in measurement and positioning technologies, has been named the Official Positioning Technology Partner of The Ocean Race ahead of the 2027 edition of the iconic around-the-world race. The partnership showcases Hexagon’s combined positioning capabilities, building on the technology foundation of both NovAtel’s and Septentrio’s integrated positioning solutions. Hexagon has a reputation for delivering reliable data in critical moments. Over six months and approximately 35,000 na",
+      "body": [],
+      "proc": "",
+      "zdroj": "LiDAR Magazine",
+      "odkaz": "https://lidarmag.com/2026/12/01/hexagon-named-official-positioning-technology-partner-of-the-ocean-race/?utm_source=rss&utm_medium=rss&utm_campaign=hexagon-named-official-positioning-technology-partner-of-the-ocean-race",
+      "datum": "2026-12-02"
+    },
+    {
+      "rubrika": "Ze světa",
+      "top": false,
+      "nadpis": "Mapping Trends for 2027: New Technologies, Higher Expectations",
+      "perex": "As we look ahead to 2027, the mapping industry continues to evolve with increasingly sophisticated imaging technologies, larger datasets, and growing expectations for faster deliverables.",
+      "telo": "As we look ahead to 2027, the mapping industry continues to evolve with increasingly sophisticated imaging technologies, larger datasets, and growing expectations for faster deliverables. At SimActive, we believe these developments will create new opportunities for mapping professionals to improve efficiency while maintaining the accuracy and quality their projects demand. One of the most significant developments is the continued evolution of aerial imaging systems. Higher-resolution sensors, multi-camera configurations, and improved positioning technologies are expanding mapping capabilities across drones and manned aircraft. While these advances enable more demanding projects, they also in",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/01/mapping-trends-for-2027-new-technologies-higher-expectations/?utm_source=rss&utm_medium=rss&utm_campaign=mapping-trends-for-2027-new-technologies-higher-expectations",
+      "datum": "2026-12-02"
     },
     {
       "rubrika": "Přístroje",
@@ -73,30 +97,6 @@
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/11/10/https-amerisurv-com-2026-11-10-trimble-launches-new-ai-accelerated-scheduling-solution/?utm_source=rss&utm_medium=rss&utm_campaign=https-amerisurv-com-2026-11-10-trimble-launches-new-ai-accelerated-scheduling-solution",
       "datum": "2026-11-11"
-    },
-    {
-      "rubrika": "Z praxe",
-      "top": false,
-      "nadpis": "Leica Geosystems Introduces Leica DMC-5 Large-Format Camera",
-      "perex": "Capturing over 30% more data than previous generations, the new system increases coverage and gives operators the flexibility to adapt to a wide range of mapping requirements.",
-      "telo": "Capturing over 30% more data than previous generations, the new system increases coverage and gives operators the flexibility to adapt to a wide range of mapping requirements. Significant time and cost saving for customers: The Leica DMC-5 captures over 30% more data than previous generations, covering larger areas with fewer flight lines. Adaptable to different missions : Configurable field-of-view options enable operators to adapt coverage and ground resolution to different project and airspace requirements. Greater operational efficiency : Increased coverage and system flexibility help operators address a wider range of projects while optimising airborne operations. Heerbrugg, Switzerland",
-      "body": [],
-      "proc": "",
-      "zdroj": "LiDAR Magazine",
-      "odkaz": "https://lidarmag.com/2026/11/10/leica-geosystems-introduces-leica-dmc-5-large-format-camera/?utm_source=rss&utm_medium=rss&utm_campaign=leica-geosystems-introduces-leica-dmc-5-large-format-camera",
-      "datum": "2026-11-10"
-    },
-    {
-      "rubrika": "Přístroje",
-      "top": false,
-      "nadpis": "Trimble Introduces Next-Generation Trimble Earthworks Machine Control Hardware",
-      "perex": "New K2 positioning technology provides up to 15% improvement in uptime in challenging environments Las Vegas, Nov. 9, 2026 — Trimble today announced the release of the Trimble MP1087 machine positioni…",
-      "telo": "New K2 positioning technology provides up to 15% improvement in uptime in challenging environments Las Vegas, Nov. 9, 2026 — Trimble today announced the release of the Trimble MP1087 machine positioning solution, an “all-in-one” hardware solution has been shown in testing to deliver up to 15% improvement in uptime in challenging environments for the Trimble Earthworks grade control platform. The new Trimble MP1087 consolidates positioning and communication technologies into a single, compact unit that dramatically reduces installation complexity and provides unprecedented machine control performance, even in difficult terrain. This announcement was made during the Trimble Dimensions User Con",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/11/09/trimble-introduces-next-generation-trimble-earthworks-machine-control-hardware/?utm_source=rss&utm_medium=rss&utm_campaign=trimble-introduces-next-generation-trimble-earthworks-machine-control-hardware",
-      "datum": "2026-11-09"
     }
   ]
 }
