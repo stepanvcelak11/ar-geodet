@@ -242,14 +242,13 @@
             '<span class="agp-stav' + (pro ? ' open' : '') + '">' + (pro ? I.check : I.lock) + esc(pill) + '</span>' +
             '</div>' + (pro ? '' : akceBlok());
     }
-    // ZDARMA DO KONCE ROKU (13. 9. 2026, přání vlastníka: „do budoucna plánuji zpoplatnění —
-    // u nabídky Pro dej zprávu, že do konce roku je Pro zdarma, jen mi musí poslat žádost,
-    // a od příštího roku bude zpoplatněná předplatným"). Rok se bere z data, ať to
-    // s lednem nezestárne samo od sebe; text si pak vlastník stejně upraví.
+    // PRO ZDARMA NA ŽÁDOST (7. 12. 2026, rozhodnutí vlastníka před vydáním v celé Evropě:
+    // „zadarmo pro všechny, když požádají o to, abych jim to zapnul, teď nechci řešit placení").
+    // Dřív tu stálo „do konce roku {r} zdarma, od roku {r+1} za předplatné" (13. 9. 2026) — to
+    // už neplatí; text je bez data, aby nezestárl. Koupě (js/pro-koupe.js) se ukáže, jen když
+    // vlastník na serveru nastaví PRODEJ_IBAN, a v appce z Google Play nikdy (jeTwa).
     function akceBlok() {
-        var rok = new Date().getFullYear();
-        return '<div class="agp-akce">' + T('{b}Do konce roku {r} je Pro zdarma{_b} — stačí poslat žádost níž a autor ti ho zapne.', { b: '<b>', _b: '</b>', r: rok }) + ' ' +
-            T('Od roku {r} bude Pro za předplatné (měsíc nebo rok); kdo ho dostal letos, dozví se to v appce včas.', { r: rok + 1 }) + '</div>';
+        return '<div class="agp-akce">' + T('{b}Pro je zdarma{_b} — stačí poslat žádost níž a autor appky ti ho zapne.', { b: '<b>', _b: '</b>' }) + '</div>';
     }
     function skupiny(pro) {
         return '<div class="agp-lbl">' + (pro ? 'Máš k dispozici' : 'Co je ve verzi Pro') + '</div>' +
@@ -303,7 +302,7 @@
         box.innerHTML =
             '<div class="agp-hero"><div class="agp-badge">' + I.send + '</div>' +
             '<h2 class="agp-title">Požádat o Pro</h2>' +
-            '<p class="agp-sub">' + T('Pro se nezapíná samo — zapne ti ho autor appky. Napiš mu, kdo jsi a na co Pro potřebuješ; kód tvého účtu jde s žádostí. Do konce roku {r} je to zdarma.', { r: new Date().getFullYear() }) + '</p></div>' +
+            '<p class="agp-sub">' + T('Pro se nezapíná samo — zapne ti ho autor appky. Napiš mu, kdo jsi a na co Pro potřebuješ; kód tvého účtu jde s žádostí. Je to zdarma.') + '</p></div>' +
             '<div class="agp-form">' +
             '<label for="agp-z-jm">Jméno / firma</label>' +
             '<input id="agp-z-jm" type="text" maxlength="80" autocomplete="name" value="' + esc(u.name || '') + '">' +

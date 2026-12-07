@@ -62,7 +62,14 @@ PRO STUDENTY
 ZÁKLAD A PRO
 • Základ je zdarma napořád: hledání bodů, mapa, katastr, vlastní body, oměrné, vytyčení podle seznamu, kalkulačka a další
 • Pro přidává osu, rajón, geo-fotku, sdílené zakázky pro firmu a účty s rolemi
-• Do konce roku 2026 je Pro zdarma na žádost přímo z appky
+• Pro je zdarma — stačí o něj požádat přímo z appky
+
+KDE CO FUNGUJE
+• Celá Evropa: mapa (i offline), souřadnice v národním systému 45 zemí, výšky z geoidu, vlastní body, měření a vytyčování
+• Úřední body bodového pole: Česko, Slovensko, Rakousko, Švýcarsko, Nizozemsko, Francie, Španělsko a část Německa (Berlín, Meklenbursko-Přední Pomořansko, Bádensko-Württembersko)
+• Katastr: Česko, Slovensko, Polsko, Rakousko, Švýcarsko, Nizozemsko, Francie, Belgie (Vlámsko), Maďarsko, Slovinsko
+• Přesná výška terénu (laserový model): Česko, Švýcarsko, Francie
+• V každé zemi appka po prvním spuštění sama ukáže, co tam umí
 
 DATA A SOUKROMÍ
 Zdrojem bodů bodového pole a katastrálních podkladů jsou otevřená data ČÚZK (Český úřad zeměměřický a katastrální). K používání je potřeba účet (jméno a heslo, bez e-mailu). Poloha i obraz kamery se zpracovávají jen v telefonu; na server jdou údaje účtu, anonymní záznamy užívání a hlášení chyb. Žádná reklama. Účet jde kdykoli smazat přímo v appce. Podrobnosti v zásadách ochrany soukromí.
@@ -149,7 +156,7 @@ Typy dat (vše *shromažďováno*, nic *sdíleno s třetími stranami*, účel v
 | Poloha | Přesná poloha | **NE — nesbírá se** | zpracovává se jen v telefonu; do dotazů třetích stran (ČÚZK, mapy, počasí) jde jako parametr, ale server aplikace ji neukládá |
 
 - **Fotografie/kamera:** kamera se používá jen k živému obrazu, snímky se nikam neodesílají → nedeklaruje se
-- **Finanční info:** NE (v appce z Playe se nic nekupuje; Pro je do konce roku 2026 zdarma na žádost)
+- **Finanční info:** NE (v appce z Playe se nic nekupuje; Pro je zdarma na žádost — rozhodnuto 7. 12. 2026)
 
 ## Content rating (Hodnocení obsahu)
 
@@ -161,6 +168,6 @@ uživatelský obsah sdílený s cizími lidmi ani nákupy → vyjde **3+ / Every
 - Věková skupina: **18 a více** (pracovní nástroj)
 - Appka **necílí na děti**
 - Reklamy: **NE**
-- Nákupy v aplikaci: **NE** (viz Finanční info výše; kdyby se od 2027 prodávalo Pro přímo
+- Nákupy v aplikaci: **NE** (viz Finanční info výše; kdyby se někdy prodávalo Pro přímo
   v appce z Playe, muselo by to jít přes Google Play Billing — teď se v TWA nákup schovává,
   `js/pro-zamky.js` → `jeTwa()`)

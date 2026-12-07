@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 435,
+   "datum": "2026-12-07",
+   "nadpis": "Pro zdarma na žádost a přehled, co kde funguje",
+   "body": [
+    "Verze Pro je zdarma — stačí o ni požádat v kartě Pro a autor appky ti ji zapne. Žádné předplatné.",
+    "Karta „Měříš v zemi“ (ukáže se sama v cizině, nebo Nastavení → Země měření → Co tu appka umí) nově říká i to, jestli je tam přesná výška terénu (Česko, Švýcarsko, Francie), nebo jen orientační."
+   ]
+  },
+  {
    "v": 434,
    "datum": "2026-12-01",
    "nadpis": "Výška bodu z terénního modelu i v jednoduchém režimu",

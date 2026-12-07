@@ -252,6 +252,11 @@
             : esc(T('ne')) + '<br><span style="opacity:.8;font-size:.92em;">' + esc(T('Úřední body tu stát nezveřejňuje — v mapě jsou jen tvoje body (Nový bod, import, výkres).')) + '</span>', !!uz);
         h += row(T('Katastr'), kat ? esc(T('ano') + ' — ' + T(kat.nazev)) + (PARCELY[kod] ? '<br><span style="opacity:.8;font-size:.92em;">' + esc(T('klepnutím do mapy zjistíš číslo a hranici parcely')) + '</span>' : '') : esc(T('ne — parcely tu nemám')), !!kat);
         h += row(T('Ortofoto'), esc(T(orto.nazev)));
+        // výška terénu (7. 12. 2026, oznámení „kde co funguje" před vydáním v celé Evropě): přesný
+        // národní laserový model jen tam, kde ho js/dmr-terrain.js umí; jinde hrubý terén ±5 m
+        var TER = { CZ: 'DMR 5G (±0,3 m)', CH: 'swissALTI3D (±0,5 m)', FR: 'RGE ALTI (±0,5 m)' };
+        h += row(T('Výška terénu'), TER[kod] ? esc(TER[kod]) + '<br><span style="opacity:.8;font-size:.92em;">' + esc(T('nový bod z GPS si vezme výšku z terénu — přesnější než GPS z mobilu')) + '</span>'
+            : esc(T('jen orientačně (±5 m) — výška bodu zůstává z GPS')), !!TER[kod]);
         var rt = rtkPro(kod);
         if (rt) h += row(T('Korekce RTK'), esc(T(rt.n)) + (rt.zdarma ? ' <span style="opacity:.75;font-size:.9em;">' + esc(T('(pro geodety zdarma)')) + '</span>' : '') + '<br><a href="' + esc(rt.u) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:.92em;">' + esc(T(rt.p)) + ' ↗</a>', true);
         else h += row(T('Korekce RTK'), esc(T('síť neznám — zeptej se místního zeměměřického úřadu')));

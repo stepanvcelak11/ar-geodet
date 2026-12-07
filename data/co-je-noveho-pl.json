@@ -2,6 +2,15 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 435,
+      "datum": "2026-12-07",
+      "nadpis": "Pro za darmo na prośbę i przegląd, co gdzie działa",
+      "body": [
+        "Wersja Pro jest za darmo — wystarczy poprosić o nią w karcie Pro, a autor aplikacji ją włączy. Bez subskrypcji.",
+        "Karta „Mierzysz w kraju” (pokazuje się sama za granicą lub Ustawienia → Kraj pomiaru → Co tu aplikacja potrafi) mówi teraz też, czy jest tam dokładna wysokość terenu (Czechy, Szwajcaria, Francja), czy tylko orientacyjna."
+      ]
+    },
+    {
       "v": 434,
       "datum": "2026-12-01",
       "nadpis": "Wysokość punktu z modelu terenu także w trybie prostym",

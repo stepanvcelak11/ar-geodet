@@ -101,7 +101,14 @@ FOR STUDENTS
 BASICS AND PRO
 • Basics are free for good: finding points, map, cadastre, your own points, offsets, setting out from a list, calculator and more
 • Pro adds the axis, radial points, geo-photo, shared jobs for a company and accounts with roles
-• Until the end of 2026 Pro is free on request, straight from the app
+• Pro is free — just request it straight from the app
+
+WHAT WORKS WHERE
+• All of Europe: map (also offline), coordinates in the national grid of 45 countries, heights from the geoid, your own points, measuring and setting out
+• Official survey control points: Czechia, Slovakia, Austria, Switzerland, the Netherlands, France, Spain and three German states
+• Cadastre: Czechia, Slovakia, Poland, Austria, Switzerland, the Netherlands, France, Belgium (Flanders), Hungary, Slovenia
+• Precise terrain height (laser model): Czechia, Switzerland, France
+• In each country the app shows what it can do there the first time you start it
 
 DATA AND PRIVACY
 Survey points and cadastral data come from the open data of national mapping and cadastral agencies (e.g. ČÚZK in Czechia, BEV in Austria, swisstopo in Switzerland, IGN in France). The map is © OpenStreetMap contributors. You need an account to use the app (a name and a password, no e-mail). Your location and the camera image are processed only on the phone; the server receives account data, anonymous usage records, error reports and a backup of your points (can be turned off). No ads. You can delete your account at any time in the app. Details are in the privacy policy.
@@ -204,7 +211,7 @@ invite-only); no purchases in the Google Play app → expected rating **3+ / PEG
 ## Target audience and content
 
 - Target age group: **18 and over** (professional tool) · The app is **not** designed for children
-- Ads: **No** · In-app purchases: **No** (Pro is free on request until end of 2026; selling is hidden in the Play app)
+- Ads: **No** · In-app purchases: **No** (Pro is free on request; there is no purchase in the Play app)
 - News app: No · Government app: No · Health: No · Financial features: No
 - **Foreground service / special permissions:** none beyond camera, location and motion requested by the web app
 

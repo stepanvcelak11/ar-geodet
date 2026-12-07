@@ -2,6 +2,15 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 435,
+      "datum": "2026-12-07",
+      "nadpis": "Pro gratis op verzoek en overzicht wat waar werkt",
+      "body": [
+        "De Pro-versie is gratis — vraag erom in de Pro-kaart en de maker van de app zet hem voor je aan. Geen abonnement.",
+        "De kaart „Je meet in” (verschijnt vanzelf in het buitenland, of Instellingen → Meetland → Wat de app hier kan) zegt nu ook of er een nauwkeurige terreinhoogte is (Tsjechië, Zwitserland, Frankrijk) of alleen een indicatieve."
+      ]
+    },
+    {
       "v": 434,
       "datum": "2026-12-01",
       "nadpis": "Punthoogte uit het terreinmodel ook in de eenvoudige modus",
