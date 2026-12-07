@@ -1,6 +1,6 @@
 {
-  "vydani": "2026-12-06",
-  "uvodnik": "Vydání 6. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-07",
+  "uvodnik": "Vydání 7. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
       "rubrika": "Z domova",
@@ -13,6 +13,42 @@
       "zdroj": "ČÚZK",
       "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
       "datum": "2026-08-25"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "EAASI Launches the European LiDAR Atlas",
+      "perex": "An interactive resource brings together national LiDAR coverage, programmes and developments in 21 European countries How far has Europe progressed in mapping its territory with LiDAR?",
+      "telo": "An interactive resource brings together national LiDAR coverage, programmes and developments in 21 European countries How far has Europe progressed in mapping its territory with LiDAR? Where is national coverage complete, how have programmes developed over time, and what are the priorities for the years ahead? The European Association of Aerial Surveying Industries (EAASI) has launched the European LiDAR Atlas , an interactive way to explore these questions: https://lidar-atlas.eaasi.eu/ The Atlas brings together information from 21 European countries. It builds on four years of research conducted for the Elevations for the Nations series, published in LIDAR Magazine ( https://lidarmag.com/",
+      "body": [],
+      "proc": "",
+      "zdroj": "LiDAR Magazine",
+      "odkaz": "https://lidarmag.com/2026/12/06/eaasi-launches-the-european-lidar-atlas/?utm_source=rss&utm_medium=rss&utm_campaign=eaasi-launches-the-european-lidar-atlas",
+      "datum": "2026-12-06"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Allen & Company Surveying Welcomes the I.F. Rooks Team to Expand LiDAR and Photogrammetry Services",
+      "perex": "The restructuring brings assets, personnel, and FDOT 8.3 prequalification into Allen & Company to enhance its advanced technology offerings Winter Garden, Florida — December 4, 2026 — Allen & Company,…",
+      "telo": "The restructuring brings assets, personnel, and FDOT 8.3 prequalification into Allen & Company to enhance its advanced technology offerings Winter Garden, Florida — December 4, 2026 — Allen & Company, a surveying, mapping, and geospatial services company based in Central Florida, welcomes the I.F. Rooks team, who are becoming a part of its array of advanced technologies for surveying and mapping as part of a restructuring transition. The transition was announced by parent company Fremont-Wright, which aims to continue I.F. Rooks’ leadership in LiDAR, photogrammetry, and remote sensing services, with its personnel, expertise, and equipment becoming employees of Allen & Company effective immed",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/06/allen-company-surveying-welcomes-the-i-f-rooks-team-to-expand-lidar-and-photogrammetry-services/?utm_source=rss&utm_medium=rss&utm_campaign=allen-company-surveying-welcomes-the-i-f-rooks-team-to-expand-lidar-and-photogrammetry-services",
+      "datum": "2026-12-06"
+    },
+    {
+      "rubrika": "Z praxe",
+      "top": false,
+      "nadpis": "Bowman to Capture High-Resolution Imagery of the Entire State of Texas",
+      "perex": "267,000-square-mile project marks largest orthoimagery scope to date Reston, Va., Dec. 03, 2026 — Bowman Consulting Group Ltd., a national engineering services and program management firm, has been aw…",
+      "telo": "267,000-square-mile project marks largest orthoimagery scope to date Reston, Va., Dec. 03, 2026 — Bowman Consulting Group Ltd., a national engineering services and program management firm, has been awarded a $3.9 million contract by the Texas Water Development Board (TWDB) to acquire and deliver high-resolution orthoimagery for the 2026 Texas Orthoimagery Program. The assignment covers the entire state, approximately 267,000 square miles, and is Bowman’s largest statewide orthoimagery scope to date. The 2026 Texas Orthoimagery Program, administered by the TWDB for the Texas Geographic Information Office (TxGIO), is one of the largest and most technically demanding statewide geospatial initia",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/06/bowman-to-capture-high-resolution-imagery-of-the-entire-state-of-texas/?utm_source=rss&utm_medium=rss&utm_campaign=bowman-to-capture-high-resolution-imagery-of-the-entire-state-of-texas",
+      "datum": "2026-12-06"
     },
     {
       "rubrika": "Ze světa",
@@ -61,42 +97,6 @@
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/11/23/trimble-recognizes-startups-advancing-innovation-in-construction-technology/?utm_source=rss&utm_medium=rss&utm_campaign=trimble-recognizes-startups-advancing-innovation-in-construction-technology",
       "datum": "2026-11-23"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "Mapping in 2027: What’s Next?",
-      "perex": "As mapping technology continues to evolve, new opportunities are emerging through advanced sensors, innovative 3D technologies, and increasingly automated workflows.",
-      "telo": "As mapping technology continues to evolve, new opportunities are emerging through advanced sensors, innovative 3D technologies, and increasingly automated workflows. But which trends will have the greatest impact in 2027? Join our guest Miriam McNabb, Editor-in-Chief of DRONELIFE, as she shares her insights into four key trends shaping the mapping industry in 2027. Each topic will be followed by a practical demonstration in Correlator3D , showing how these developments are already transforming photogrammetric workflows. Register here: https://hubs.ly/Q04FNFY80 Key topics covered include: • Combining lidar and imagery for richer mapping deliverables • Exploring emerging 3D technologies and vi",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/11/20/mapping-in-2027-whats-next/?utm_source=rss&utm_medium=rss&utm_campaign=mapping-in-2027-whats-next",
-      "datum": "2026-11-20"
-    },
-    {
-      "rubrika": "Z praxe",
-      "top": false,
-      "nadpis": "Stonex: The Quiet Cost of Complexity",
-      "perex": "For more than two decades, the geospatial and construction technology markets have advanced by adding capability.",
-      "telo": "For more than two decades, the geospatial and construction technology markets have advanced by adding capability. Each generation of GNSS receivers, robotic total stations, scanners, and machine control systems has delivered real gains in accuracy, speed, and automation. But those gains have often come with a parallel cost that is harder to quantify: complexity. Image: Stonex Licensing models multiplied. Feature sets fractured into tiers. Proprietary ecosystems narrowed options. Lead times stretched. Support moved further from the field. What began as innovation gradually introduced friction—often invisible at purchase, but unavoidable in daily use. Today, the question facing surveyors, cont",
-      "body": [],
-      "proc": "",
-      "zdroj": "xyHt",
-      "odkaz": "https://www.xyht.com/magazine/magazine-magazine/stonex-the-quiet-cost-of-complexity/",
-      "datum": "2026-11-13"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "Trimble Expands Design and Constructability Workflows With New SketchUp Capabilities",
-      "perex": "Modeling and documentation advancements remove friction and accelerate iteration, while new SketchUp Importer for Revit reduces rework and accelerates workflows Las Vegas , Nov. 10, 2026 — Trimble ann…",
-      "telo": "Modeling and documentation advancements remove friction and accelerate iteration, while new SketchUp Importer for Revit reduces rework and accelerates workflows Las Vegas , Nov. 10, 2026 — Trimble announced several new capabilities for its Trimble ® SketchUp ® design and collaboration solution with the release of SketchUp 2027 and SketchUp Importer for Revit ® . The announcement was made at the Trimble Dimensions User Conference and 3D Basecamp. The enhancements remove friction from design workflows and enable professionals to work faster from concept to documentation without sacrificing creative exploration. Together, these advances close the loop on two of the most costly forms of rework i",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/11/10/https-amerisurv-com-2026-11-10-trimble-launches-new-ai-accelerated-scheduling-solution/?utm_source=rss&utm_medium=rss&utm_campaign=https-amerisurv-com-2026-11-10-trimble-launches-new-ai-accelerated-scheduling-solution",
-      "datum": "2026-11-11"
     }
   ]
 }
