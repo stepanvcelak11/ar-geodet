@@ -2,6 +2,15 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 435,
+      "datum": "2026-12-07",
+      "nadpis": "Pro gratis bajo solicitud y qué funciona dónde",
+      "body": [
+        "La versión Pro es gratis: basta con pedirla en la tarjeta Pro y el autor de la app te la activará. Sin suscripción.",
+        "La tarjeta «Mides en el país» (aparece sola en el extranjero, o Ajustes → País de medición → Qué puede hacer la app aquí) indica ahora también si allí hay altura del terreno precisa (Chequia, Suiza, Francia) o solo orientativa."
+      ]
+    },
+    {
       "v": 434,
       "datum": "2026-12-01",
       "nadpis": "Altura del punto desde el modelo del terreno también en el modo sencillo",

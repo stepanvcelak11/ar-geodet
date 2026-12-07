@@ -2,6 +2,15 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 435,
+      "datum": "2026-12-07",
+      "nadpis": "Pro kostenlos auf Anfrage und Überblick, was wo funktioniert",
+      "body": [
+        "Die Pro-Version ist kostenlos — frag einfach in der Pro-Karte danach, und der Autor der App schaltet sie dir frei. Kein Abo.",
+        "Die Karte „Du misst in“ (erscheint im Ausland von selbst, oder Einstellungen → Messland → Was die App hier kann) sagt jetzt auch, ob es dort eine genaue Geländehöhe gibt (Tschechien, Schweiz, Frankreich) oder nur eine ungefähre."
+      ]
+    },
+    {
       "v": 434,
       "datum": "2026-12-01",
       "nadpis": "Punkthöhe aus dem Geländemodell auch im einfachen Modus",

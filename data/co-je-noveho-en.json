@@ -2,6 +2,15 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 435,
+      "datum": "2026-12-07",
+      "nadpis": "Pro free on request, and what works where",
+      "body": [
+        "The Pro version is free — just request it in the Pro card and the app's author will switch it on for you. No subscription.",
+        "The “Measuring in country” card (shown automatically abroad, or Settings → Measuring country → What the app can do here) now also says whether precise terrain height is available there (Czechia, Switzerland, France) or only an approximate one."
+      ]
+    },
+    {
       "v": 434,
       "datum": "2026-12-01",
       "nadpis": "Point height from the terrain model in simple mode too",

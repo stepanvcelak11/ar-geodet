@@ -78,3 +78,15 @@ na vyžádání). Doporučeno jako další krok, ne blokující.
 - Cílové API Androidu v `.aab` (Play chce aktuální targetSdk) — balíček z PWABuilderu je mimo repo;
   při dalším nahrání vygenerovat nový v aktuálním PWABuilderu.
 - Katastr/ortofoto služby cizích států (WMS) — síť sandboxu je blokuje.
+
+## Rozhodnutí vlastníka (7. 12. 2026)
+
+| Bod | Rozhodnutí | Stav |
+|---|---|---|
+| 1 Platba za Pro | **Pro zdarma pro všechny na žádost**, placení se teď neřeší | Hotovo: karta Pro bez „od roku 2027 za předplatné"; koupě se ukáže jen s `PRODEJ_IBAN` na serveru a v appce z Playe nikdy (`jeTwa`) — **na serveru `PRODEJ_IBAN` nenastavovat** |
+| 2 Status obchodníka | odpadá s bodem 1 (nic se neprodává) | v Play Console vyplnit „nejsem obchodník" |
+| 3 Měna / QR | odpadá s bodem 1 | — |
+| 4 Podmínky anglicky | odpadá s bodem 1 | — |
+| 5 OSTN15 (Británie) | zatím ne | odchylka 1,8 m zůstává |
+| 6 Země | **vydat v celé Evropě s oznámením, co kde funguje** | Hotovo: karta „Měříš v zemi" (sama po startu v cizině, i v Nastavení → Země měření) má nově i řádek Výška terénu; oddíl „Kde co funguje" v dlouhém popisu Play (cs i en) |
+| 7 Nový balíček z PWABuilderu | bez odpovědi | na vlastníkovi při dalším nahrání |

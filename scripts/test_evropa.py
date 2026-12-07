@@ -7,6 +7,8 @@ u"""EVROPA PŘED GOOGLE PLAY (1. 12. 2026) — opravy z auditu „projdi celou a
   P  hlášky serveru (špatné heslo, zamčený účet…) se v cizím jazyce ukážou přeložené
   R  Rumunsko: Stereo 70 sedí s PROJ (dřív 38 m vedle — obrácená znaménka rotací)
   D  dronové zóny: mimo Česko neotevírat českou mapu ŘLP, poradit
+  K  karta „Měříš v zemi" ukazuje i výšku terénu (přesná / orientační)
+  F  karta Pro: zdarma na žádost, bez „od roku 2027 za předplatné"
   Z9 bez chyb stránky
 """
 import os
@@ -85,6 +87,29 @@ async def beh(url):
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click());
             return { otevreno, dlg }; }""")
         ok('D1 dronové zóny ve Francii neotevřou českou mapu ŘLP, ale poradí (německy)', d['otevreno'] is None and 'Tschechien' in d['dlg'] and 'Frankreich' in d['dlg'], d)
+        # ---- K karta „Měříš v zemi": i výška terénu (7. 12. 2026, oznámení před vydáním v celé Evropě)
+        await page.evaluate("() => new Promise(r => { if (window.AGZdroje) return r(); if (window.AGLazy && AGLazy.need) AGLazy.need('js/zdroje-zemi.js', r); else r(); })")
+        k = await page.evaluate("""() => { AGZdroje.uvod('FR', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
+            document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
+        ok('K1 karta Francie: řádek Geländehöhe s RGE ALTI', 'Geländehöhe' in k and 'RGE ALTI' in k, k[:300])
+        k = await page.evaluate("""() => { AGZdroje.uvod('PL', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
+            document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
+        ok('K2 karta Polska: výška terénu jen orientačně', 'Geländehöhe' in k and '±5' in k, k[:300])
+
+        # ---- F Pro zdarma na žádost (rozhodnutí 7. 12. 2026): žádné „od roku 2027 za předplatné"
+        ctx2 = await br.new_context(locale='de-DE', viewport={'width': 393, 'height': 852}, service_workers='block')
+        p2 = await ctx2.new_page()
+        p2.on('pageerror', lambda e: chyby.append(str(e)[:200]))
+        await p2.route('**/*', V.route_vse)
+        await p2.add_init_script(boot(tarif='zaklad') + "localStorage.setItem('agZemeUvod_v1','CZ'); localStorage.setItem('agJazyk_v1','de'); localStorage.setItem('agLang','de');")
+        await p2.goto(url, wait_until='domcontentloaded', timeout=90000)
+        await V.cekej(p2, "document.body.classList.contains('app-started') && !!window.AGProZamky", 60)
+        await p2.evaluate("() => AGProZamky.prehled()")
+        await V.cekej(p2, "!!document.querySelector('#ag-pro-modal.on .agp-akce')", 15)
+        await p2.wait_for_timeout(600)
+        a = await p2.evaluate("() => (document.querySelector('#ag-pro-modal .agp-akce') || {}).innerText || ''")
+        ok('F1 karta Pro: „Pro ist kostenlos", bez data a bez předplatného', 'Pro ist kostenlos' in a and '2027' not in a and 'Abo' not in a, a)
+        await ctx2.close()
         ok('Z9 bez chyb stránky', not chyby, chyby[:5])
         await br.close()
 
