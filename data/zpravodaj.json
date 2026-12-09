@@ -1,6 +1,6 @@
 {
-  "vydani": "2026-12-08",
-  "uvodnik": "Vydání 8. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-09",
+  "uvodnik": "Vydání 9. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
       "rubrika": "Z domova",
@@ -13,6 +13,54 @@
       "zdroj": "ČÚZK",
       "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
       "datum": "2026-08-25"
+    },
+    {
+      "rubrika": "Ze světa",
+      "top": false,
+      "nadpis": "In Passing: Don Wilson",
+      "perex": "https://www.brewittfuneralhome.com/obituaries/Donald-Alfred-Wilson?obId=50528819#/obituaryInfo The post In Passing: Don Wilson appeared first on The American Surveyor .",
+      "telo": "https://www.brewittfuneralhome.com/obituaries/Donald-Alfred-Wilson?obId=50528819#/obituaryInfo The post In Passing: Don Wilson appeared first on The American Surveyor .",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/08/in-passing-don-wilson/?utm_source=rss&utm_medium=rss&utm_campaign=in-passing-don-wilson",
+      "datum": "2026-12-09"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Carlson Takeoff R14 Introduces New Tools and Enhancements",
+      "perex": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material c…",
+      "telo": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material calculations, and construction project workflows. Version R14 includes the AutoCAD 2026 engine built-in, and includes Carlson Point Cloud features not found in other versions of Carlson Takeoff. One of the major additions in R14 is improved Surface Management through Custom Layer Targets, giving users more flexibility when organizing and calculating project quantities. Users can now define custom targets for non-surface design features, such as landscaping and lighting, as well as calculate volum",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/08/carlson-takeoff-r14-introduces-new-tools-and-enhancements/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-takeoff-r14-introduces-new-tools-and-enhancements",
+      "datum": "2026-12-09"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Carlson Survey OEM 2027 Delivers New Tools and Improved Efficiency for Surveyors",
+      "perex": "Maysville, Kentucky, USA (November 9, 2026) – Carlson Software announces the release of Carlson Survey OEM 2027 , the latest version of its industry-leading office software for land surveyors.",
+      "telo": "Maysville, Kentucky, USA (November 9, 2026) – Carlson Software announces the release of Carlson Survey OEM 2027 , the latest version of its industry-leading office software for land surveyors. Carlson Survey OEM 2027 includes the AutoCAD® 2026 engine built-in , allowing users who prefer to run on AutoCAD the option to do so without the need to sustain a separate AutoCAD subscription. The new release brings a variety of enhancements designed to streamline everyday surveying tasks, improve data processing, and give users greater flexibility and control over their projects. Multiple Point Spreadsheet Editor Among the highlights in Carlson Survey OEM 2027 is a new Multiple Point Spreadsheet Edit",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/08/carlson-survey-oem-2027-delivers-new-tools-and-improved-efficiency-for-surveyors/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-survey-oem-2027-delivers-new-tools-and-improved-efficiency-for-surveyors",
+      "datum": "2026-12-09"
+    },
+    {
+      "rubrika": "Z praxe",
+      "top": false,
+      "nadpis": "Call for Speakers Opens for GEO Business 2027",
+      "perex": "Have a fresh perspective, an exciting project or an insight the geospatial industry needs to hear?",
+      "telo": "Have a fresh perspective, an exciting project or an insight the geospatial industry needs to hear? GEO Business wants to hear from you. The call for speakers is officially open for GEO Business 2027 , inviting geospatial professionals, innovators, researchers and industry leaders to take to the stage at Excel London, 23-24 June . As the UK’s leading event for geospatial technology and innovation, GEO Business brings together thousands of professionals, leading technology providers and forward-thinking organisations. It’s where the industry connects, shares knowledge and explores what’s next. “We want to hear from people who are doing more than talking about the future of geospatial – they’re",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/08/call-for-speakers-opens-for-geo-business-2027/?utm_source=rss&utm_medium=rss&utm_campaign=call-for-speakers-opens-for-geo-business-2027",
+      "datum": "2026-12-08"
     },
     {
       "rubrika": "Přístroje",
@@ -49,54 +97,6 @@
       "zdroj": "LiDAR Magazine",
       "odkaz": "https://lidarmag.com/2026/12/06/eaasi-launches-the-european-lidar-atlas/?utm_source=rss&utm_medium=rss&utm_campaign=eaasi-launches-the-european-lidar-atlas",
       "datum": "2026-12-06"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "Allen & Company Surveying Welcomes the I.F. Rooks Team to Expand LiDAR and Photogrammetry Services",
-      "perex": "The restructuring brings assets, personnel, and FDOT 8.3 prequalification into Allen & Company to enhance its advanced technology offerings Winter Garden, Florida — December 4, 2026 — Allen & Company,…",
-      "telo": "The restructuring brings assets, personnel, and FDOT 8.3 prequalification into Allen & Company to enhance its advanced technology offerings Winter Garden, Florida — December 4, 2026 — Allen & Company, a surveying, mapping, and geospatial services company based in Central Florida, welcomes the I.F. Rooks team, who are becoming a part of its array of advanced technologies for surveying and mapping as part of a restructuring transition. The transition was announced by parent company Fremont-Wright, which aims to continue I.F. Rooks’ leadership in LiDAR, photogrammetry, and remote sensing services, with its personnel, expertise, and equipment becoming employees of Allen & Company effective immed",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/06/allen-company-surveying-welcomes-the-i-f-rooks-team-to-expand-lidar-and-photogrammetry-services/?utm_source=rss&utm_medium=rss&utm_campaign=allen-company-surveying-welcomes-the-i-f-rooks-team-to-expand-lidar-and-photogrammetry-services",
-      "datum": "2026-12-06"
-    },
-    {
-      "rubrika": "Z praxe",
-      "top": false,
-      "nadpis": "Bowman to Capture High-Resolution Imagery of the Entire State of Texas",
-      "perex": "267,000-square-mile project marks largest orthoimagery scope to date Reston, Va., Dec. 03, 2026 — Bowman Consulting Group Ltd., a national engineering services and program management firm, has been aw…",
-      "telo": "267,000-square-mile project marks largest orthoimagery scope to date Reston, Va., Dec. 03, 2026 — Bowman Consulting Group Ltd., a national engineering services and program management firm, has been awarded a $3.9 million contract by the Texas Water Development Board (TWDB) to acquire and deliver high-resolution orthoimagery for the 2026 Texas Orthoimagery Program. The assignment covers the entire state, approximately 267,000 square miles, and is Bowman’s largest statewide orthoimagery scope to date. The 2026 Texas Orthoimagery Program, administered by the TWDB for the Texas Geographic Information Office (TxGIO), is one of the largest and most technically demanding statewide geospatial initia",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/06/bowman-to-capture-high-resolution-imagery-of-the-entire-state-of-texas/?utm_source=rss&utm_medium=rss&utm_campaign=bowman-to-capture-high-resolution-imagery-of-the-entire-state-of-texas",
-      "datum": "2026-12-06"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "Hexagon Named Official Positioning Technology Partner of The Ocean Race",
-      "perex": "The global leader in measurement and positioning technologies will equip the fleet with centimetre-level accurate GNSS positioning technology across 35,000 nautical miles of open ocean racing Hexagon,…",
-      "telo": "The global leader in measurement and positioning technologies will equip the fleet with centimetre-level accurate GNSS positioning technology across 35,000 nautical miles of open ocean racing Hexagon, the global leader in measurement and positioning technologies, has been named the Official Positioning Technology Partner of The Ocean Race ahead of the 2027 edition of the iconic around-the-world race. The partnership showcases Hexagon’s combined positioning capabilities, building on the technology foundation of both NovAtel’s and Septentrio’s integrated positioning solutions. Hexagon has a reputation for delivering reliable data in critical moments. Over six months and approximately 35,000 na",
-      "body": [],
-      "proc": "",
-      "zdroj": "LiDAR Magazine",
-      "odkaz": "https://lidarmag.com/2026/12/01/hexagon-named-official-positioning-technology-partner-of-the-ocean-race/?utm_source=rss&utm_medium=rss&utm_campaign=hexagon-named-official-positioning-technology-partner-of-the-ocean-race",
-      "datum": "2026-12-02"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "Mapping Trends for 2027: New Technologies, Higher Expectations",
-      "perex": "As we look ahead to 2027, the mapping industry continues to evolve with increasingly sophisticated imaging technologies, larger datasets, and growing expectations for faster deliverables.",
-      "telo": "As we look ahead to 2027, the mapping industry continues to evolve with increasingly sophisticated imaging technologies, larger datasets, and growing expectations for faster deliverables. At SimActive, we believe these developments will create new opportunities for mapping professionals to improve efficiency while maintaining the accuracy and quality their projects demand. One of the most significant developments is the continued evolution of aerial imaging systems. Higher-resolution sensors, multi-camera configurations, and improved positioning technologies are expanding mapping capabilities across drones and manned aircraft. While these advances enable more demanding projects, they also in",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/01/mapping-trends-for-2027-new-technologies-higher-expectations/?utm_source=rss&utm_medium=rss&utm_campaign=mapping-trends-for-2027-new-technologies-higher-expectations",
-      "datum": "2026-12-02"
     }
   ]
 }
