@@ -1,6 +1,6 @@
 {
-  "vydani": "2026-12-15",
-  "uvodnik": "Vydání 15. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-16",
+  "uvodnik": "Vydání 16. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
       "rubrika": "Z domova",
@@ -13,6 +13,30 @@
       "zdroj": "ČÚZK",
       "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
       "datum": "2026-08-25"
+    },
+    {
+      "rubrika": "Ze světa",
+      "top": false,
+      "nadpis": "Voyager Search Closes 2026 With Continued Work Across U.S. Defense and Intelligence",
+      "perex": "The National Geospatial-Intelligence Agency and U.S.",
+      "telo": "The National Geospatial-Intelligence Agency and U.S. Army use the Voyager Platform to make mission data discoverable across systems while enforcing access policies at the point of discovery Tysons Corner, Virginia – December 15, 2026 – The National Geospatial-Intelligence Agency (NGA) and the U.S. Army use the Voyager Platform to find, understand, and govern mission data – such as geospatial intelligence (GEOINT), ISR data, and text-based intelligence reports – across disparate and disconnected systems. Voyager indexes and enriches metadata so analysts and operators can see what data exists, where it came from, and how current it is, while access policies govern what they can discover. That",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/15/voyager-search-closes-2026-with-continued-work-across-u-s-defense-and-intelligence/?utm_source=rss&utm_medium=rss&utm_campaign=voyager-search-closes-2026-with-continued-work-across-u-s-defense-and-intelligence",
+      "datum": "2026-12-15"
+    },
+    {
+      "rubrika": "Z praxe",
+      "top": false,
+      "nadpis": "Original Survey Solutions Names Zach Wheeler Director of Field Operations",
+      "perex": "Original Survey Solutions (OSS) has named Zach Wheeler, P.E., ENV SP, Director of Field Operations.",
+      "telo": "Original Survey Solutions (OSS) has named Zach Wheeler, P.E., ENV SP, Director of Field Operations. Wheeler joins the firm at a time when its growth and involvement in larger, more complex projects khave placed greater demands on its field operations. Wheeler brings extensive construction industry experience to OSS, having most recently led a construction inspection division with offices throughout California. Based in Long Beach, he oversees the systems and processes that support the firm’s field operations, including crew scheduling, equipment logistics, operational standards, and the adoption of new technology. “Zach is working closely with our field teams to improve coordination and brin",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/15/original-survey-solutions-names-zach-wheeler-director-of-field-operations/?utm_source=rss&utm_medium=rss&utm_campaign=original-survey-solutions-names-zach-wheeler-director-of-field-operations",
+      "datum": "2026-12-15"
     },
     {
       "rubrika": "Ze světa",
@@ -73,30 +97,6 @@
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/12/07/blue-marble-geographics-launches-nsrs-readiness-center/?utm_source=rss&utm_medium=rss&utm_campaign=blue-marble-geographics-launches-nsrs-readiness-center",
       "datum": "2026-12-08"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "In Passing: Murray Rhodes",
-      "perex": "August 29, 1942 – December 3, 2026 Murray Rhodes, 84, passed away unexpectedly on December 3, 2026, leaving an extraordinary legacy of innovation, integrity, service and love.",
-      "telo": "August 29, 1942 – December 3, 2026 Murray Rhodes, 84, passed away unexpectedly on December 3, 2026, leaving an extraordinary legacy of innovation, integrity, service and love. A visionary in his profession and a pillar of the Kansas City, Kansas, community, Murray began his surveying career in 1956, founded Rhodes Surveyors, Inc. in 1966 and served as the elected Wyandotte County Surveyor for 30 years. He pioneered the integration of surveying and local government, leading the development of one of the nation’s earliest parcel-level geographic information systems. His distinguished career included a gubernatorial appointment to the Kansas State Board of Technical Professions, the presidency",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/07/in-passing-murray-rhodes/?utm_source=rss&utm_medium=rss&utm_campaign=in-passing-murray-rhodes",
-      "datum": "2026-12-07"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "EAASI Launches the European LiDAR Atlas",
-      "perex": "An interactive resource brings together national LiDAR coverage, programmes and developments in 21 European countries How far has Europe progressed in mapping its territory with LiDAR?",
-      "telo": "An interactive resource brings together national LiDAR coverage, programmes and developments in 21 European countries How far has Europe progressed in mapping its territory with LiDAR? Where is national coverage complete, how have programmes developed over time, and what are the priorities for the years ahead? The European Association of Aerial Surveying Industries (EAASI) has launched the European LiDAR Atlas , an interactive way to explore these questions: https://lidar-atlas.eaasi.eu/ The Atlas brings together information from 21 European countries. It builds on four years of research conducted for the Elevations for the Nations series, published in LIDAR Magazine ( https://lidarmag.com/",
-      "body": [],
-      "proc": "",
-      "zdroj": "LiDAR Magazine",
-      "odkaz": "https://lidarmag.com/2026/12/06/eaasi-launches-the-european-lidar-atlas/?utm_source=rss&utm_medium=rss&utm_campaign=eaasi-launches-the-european-lidar-atlas",
-      "datum": "2026-12-06"
     }
   ]
 }
