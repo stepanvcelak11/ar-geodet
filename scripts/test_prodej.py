@@ -20,7 +20,7 @@
 #      /owner/tarif {dni:365}, Zablokovat posle /owner/blokace {disabled:1};
 #      zalozka Objednavky: Zaplaceno posle /owner/objednavky/<vs>/zaplaceno,
 #      nezarazena platba jde priradit kodem uctu.
-#   G) podminky.html existuje a rika to, co karta slibuje (§ 1837 pism. l).
+#   G) podminky.html existuje a jsou to podminky uzivani bezplatne appky (od 18. 12. 2026).
 #
 # Pouziti (z korene repa):  python scripts/test_prodej.py [port]
 # Navratovy kod: 0 = vse OK, 1 = aspon jedna vada.
@@ -389,7 +389,10 @@ async def bezi(ctx):
     page = await ctx.new_page()
     await page.goto(URL.replace('index.html', 'podminky.html'), wait_until='domcontentloaded')
     t = await page.evaluate("() => document.body.textContent")
-    ok('G1 podminky.html: predplatne, neobnovuje se samo, § 1837 pism. l, zkouska', all(x in t for x in ['předplatné', 'neobnovuje samo', '1837', 'Zkušební verze']))
+    # Od 18. 12. 2026 se nic neprodává: podminky.html jsou podmínky užívání bezplatné appky
+    # (Základ i Pro zdarma). Kdyby se prodej někdy vrátil, musí se vrátit i obchodní podmínky.
+    ok('G1 podminky.html: podminky uzivani, appka zdarma, nic se neprodava, odkaz na soukromi',
+       all(x in t for x in ['Podmínky užívání', 'zdarma', 'nic neprodává', 'Zásady ochrany soukromí']))
     await page.close()
 
 
