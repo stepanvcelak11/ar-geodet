@@ -282,8 +282,8 @@ async def beh(url):
         await page2.evaluate("() => new Promise(r => { let y = 0; const t = setInterval(() => { y += 700; window.scrollTo(0, y); if (y > document.body.scrollHeight) { clearInterval(t); r(); } }, 60); })")
         await page2.wait_for_timeout(1500)
         h = await page2.evaluate("""() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, title: document.title,
-            app: !!document.querySelector('a[href="../"]'), soukromi: !!document.querySelector('a[href="../soukromi.html"]'),
-            imgs: [...document.images].filter(i => i.complete && i.naturalWidth > 0).length, sekce: ['co', 'ukazky', 'verze', 'presnost', 'instalace', 'faq'].every(id => document.getElementById(id)) })""")
+            app: !!document.querySelector('a[href="#testeri"]'), soukromi: !!document.querySelector('a[href="../soukromi.html"]'),
+            imgs: [...document.images].filter(i => i.complete && i.naturalWidth > 0).length, sekce: ['co', 'ukazky', 'verze', 'presnost', 'testeri', 'faq'].every(id => document.getElementById(id)) })""")
         ok('H1 web se nacetl bez chyb, bez vodorovneho prelivani', not ch2 and h['sw'] <= h['cw'], (ch2[:3], h))
         ok('H2 web: nazev, odkaz na appku a soukromi, vsechny sekce, obrazky', 'QTRIG' in h['title'] and h['app'] and h['soukromi'] and h['sekce'] and h['imgs'] >= 5, h)
         await ctx2.close()
