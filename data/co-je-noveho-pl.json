@@ -949,7 +949,7 @@
       "nadpis": "Poprawka GPS z mapy w marszu, ładniejsza strona www, komunikat po pobraniu nowej wersji",
       "body": [
         "<b>Nowe narzędzie Poprawka GPS z mapy w marszu</b> (Pomiar dokładny): postój 30–60 s, stuknij na ortofoto dokładnie tam, gdzie stoisz, a aplikacja odejmuje błąd GPS <b>także w marszu</b> — w AR, w nawigacji, w odległościach i przy zapisywanych punktach. Obowiązuje 10 min / 100 m, pigułka u góry pilnuje. Statyczna „Pozycja z mapy” zostaje osobno. Karta w przewodniku Pomiar dokładny + instrukcja pod „?”.",
-        "Strona www aplikacji ma nowy wygląd (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "Strona www aplikacji ma nowy wygląd (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Po pobraniu nowej wersji pigułka mówi, że trzeba aplikację zamknąć i uruchomić ponownie."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Popraw GPS ostrzega, gdzie stoisz:</b> pod drzewem, przy murze albo między domami GPS ma inny błąd niż na otwartym — gdy pozycja się waha, aplikacja to napisze i poradzi inny punkt albo dłuższą średnią.",
         "<b>DGPS dokładniej:</b> blok bazy to mediana fixów z wagą według zgłaszanej dokładności, rover waży świeże bloki bardziej, a blok odstający odrzuca. W narzędziu jest teraz napisane, dlaczego to nie idzie na centymetry.",
         "<b>Pobieranie nowej wersji widzisz:</b> u góry pojawi się „Pobieram nową wersję… 42 %” z paskiem, po zakończeniu ptaszek. Przy wdrożeniu nowej wersji po starcie kręcące się kółko.",
-        "Nowa <b>strona www aplikacji</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — co umie aplikacja, przykłady, Podstawa i Pro, dokładność uczciwie, instalacja."
+        "Nowa <b>strona www aplikacji</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — co umie aplikacja, przykłady, Podstawa i Pro, dokładność uczciwie, instalacja."
       ]
     },
     {

@@ -949,7 +949,7 @@
       "nadpis": "Corrección del GPS desde el mapa al caminar, web más bonita, aviso tras descargar una versión nueva",
       "body": [
         "<b>Nueva herramienta Corrección del GPS desde el mapa al caminar</b> (Medición precisa): quédate quieto 30–60 s, toca en la ortofoto exactamente donde estás y la app resta el error del GPS <b>también al caminar</b> — en RA, en la navegación, en las distancias y en los puntos guardados. Vale 10 min / 100 m, la píldora de arriba vigila. La «Posición desde el mapa» estática queda aparte. Tarjeta en el asistente Medición precisa + guía bajo «?».",
-        "La web de la app tiene un nuevo aspecto (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "La web de la app tiene un nuevo aspecto (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Tras descargar una versión nueva, la píldora dice que hay que cerrar la app y volver a abrirla."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Corregir GPS avisa de dónde estás:</b> bajo un árbol, junto a un muro o entre casas el GPS tiene otro error que en el descampado — si la posición oscila, la app lo escribe y aconseja otro punto o un promedio más largo.",
         "<b>DGPS con más precisión:</b> el bloque de la base es la mediana de los fixes ponderada por la precisión reportada, el rover pondera más los bloques recientes y descarta un bloque discordante. La herramienta ahora explica por qué no llega a los centímetros.",
         "<b>Ves cómo se descarga la versión nueva:</b> arriba aparece «Descargando nueva versión… 42 %» con una barra, al terminar una marca. Al desplegar una versión nueva, tras el arranque una rueda girando.",
-        "Nueva <b>web de la app</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — qué sabe hacer la app, ejemplos, Básica y Pro, la precisión con honestidad, instalación."
+        "Nueva <b>web de la app</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — qué sabe hacer la app, ejemplos, Básica y Pro, la precisión con honestidad, instalación."
       ]
     },
     {

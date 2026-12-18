@@ -949,7 +949,7 @@
    "nadpis": "Oprava GPS z mapy za chůze, hezčí web, hláška po stažení nové verze",
    "body": [
     "<b>Nový nástroj Oprava GPS z mapy za chůze</b> (Přesné měření): postůj 30–60 s, klepni na ortofotu přesně tam, kde stojíš, a appka odečítá chybu GPS <b>i za chůze</b> — v AR, v navigaci, ve vzdálenostech i u ukládaných bodů. Platí 10 min / 100 m, pilulka nahoře hlídá. Statická „Poloha z mapy“ zůstává zvlášť. Karta v průvodci Přesné měření + návod pod „?“.",
-    "Webová stránka appky má nový vzhled (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+    "Webová stránka appky má nový vzhled (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
     "Po stažení nové verze pilulka říká, že je nutné appku zavřít a spustit znovu."
    ]
   },
@@ -1002,7 +1002,7 @@
     "<b>Opravit GPS varuje, kde stojíš:</b> pod stromem, u zdi nebo mezi domy má GPS jinou chybu než na volném — když poloha kolísá, appka to napíše a poradí jiný bod nebo delší průměr.",
     "<b>DGPS přesněji:</b> blok základny je medián fixů s váhou podle hlášené přesnosti, rover váží čerstvé bloky víc a blok mimo řadu vyřadí. V nástroji je nově napsáno, proč to na centimetry nejde.",
     "<b>Stahování nové verze vidíš:</b> nahoře se objeví „Stahuji novou verzi… 42 %“ s pruhem, po dokončení fajfka. Při nasazení nové verze po startu točící se kolečko.",
-    "Nová <b>webová stránka appky</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — co appka umí, ukázky, Základ a Pro, přesnost poctivě, instalace."
+    "Nová <b>webová stránka appky</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — co appka umí, ukázky, Základ a Pro, přesnost poctivě, instalace."
    ]
   },
   {

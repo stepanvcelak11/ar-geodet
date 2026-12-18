@@ -48,9 +48,9 @@ Stejná obrazovka, vpravo nahoře **Spravovat překlady → Přidat vlastní př
 - [ ] **Zabezpečení dat**: ⚠ **aktualizovat**. Tabulka v `play/en/listing.md` (Data safety) a `play/texty.md`.
       Nově je tam **denní hlášení provozu** (od v427): náhodný kód zařízení, verze, jazyk, systém
       a kód účtu jednou denně, jde vypnout. Patří do řádku „Device or other IDs“. Bez něj hrozí zamítnutí.
-- [ ] **URL zásad ochrany soukromí**: `https://stepanvcelak11.github.io/ar-geodet/privacy.html`
+- [ ] **URL zásad ochrany soukromí**: `https://qtrig.pages.dev/privacy`
       (anglicky; česká `soukromi.html` na ni odkazuje a obráceně).
-- [ ] **URL pro smazání účtu**: `https://stepanvcelak11.github.io/ar-geodet/account-deletion.html`
+- [ ] **URL pro smazání účtu**: `https://qtrig.pages.dev/account-deletion`
 - [ ] **Reklamy**: ne. **Nákupy v aplikaci**: ne. **Finanční funkce**: ne. **Zdraví**: ne. **Zpravodajská appka**: ne. **Vládní appka**: ne.
 - [ ] **Hodnocení obsahu (IARC)**: oddíl „Content rating“, očekávaný výsledek 3+ / PEGI 3.
 - [ ] **Cílová skupina**: 18+, appka není určená dětem.
@@ -59,7 +59,7 @@ Stejná obrazovka, vpravo nahoře **Spravovat překlady → Přidat vlastní př
 ## 4. Nastavení obchodu
 
 - [ ] **Kategorie**: Nástroje (Tools). **Kontaktní e-mail**: povinný, zobrazí se v obchodě.
-- [ ] **Web**: `https://stepanvcelak11.github.io/ar-geodet/`
+- [ ] **Web**: `https://qtrig.pages.dev/`
 
 ## 5. Země a oblasti
 

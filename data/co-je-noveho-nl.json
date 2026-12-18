@@ -949,7 +949,7 @@
       "nadpis": "GPS-correctie van de kaart tijdens het lopen, mooiere website, melding na het downloaden van een nieuwe versie",
       "body": [
         "<b>Nieuw gereedschap GPS-correctie van de kaart tijdens het lopen</b> (Nauwkeurig meten): blijf 30–60 s staan, tik op de orthofoto precies waar je staat, en de app trekt de GPS-fout <b>ook tijdens het lopen</b> af — in AR, in de navigatie, in de afstanden en bij de op te slaan punten. Geldt 10 min / 100 m, de pil bovenaan bewaakt het. De statische „Positie van de kaart” blijft apart. Een kaart in de wizard Nauwkeurig meten + handleiding onder „?”.",
-        "De website van de app heeft een nieuw uiterlijk (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "De website van de app heeft een nieuw uiterlijk (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Na het downloaden van een nieuwe versie zegt de pil dat de app moet worden gesloten en opnieuw gestart."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>GPS corrigeren waarschuwt waar je staat:</b> onder een boom, bij een muur of tussen huizen heeft de GPS een andere fout dan in het vrije veld — als de positie schommelt, schrijft de app dat en adviseert een ander punt of een langere middeling.",
         "<b>DGPS nauwkeuriger:</b> het blok van het basisstation is de mediaan van de fixen met een gewicht volgens de gemelde nauwkeurigheid, de rover weegt verse blokken zwaarder en laat een blok dat uit de rij valt weg. In het gereedschap staat nu waarom het niet op centimeters kan.",
         "<b>Het downloaden van een nieuwe versie zie je:</b> bovenaan verschijnt „Nieuwe versie downloaden… 42 %” met een balk, na afloop een vinkje. Bij het installeren van een nieuwe versie na de start een draaiend wieltje.",
-        "Nieuwe <b>website van de app</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — wat de app kan, voorbeelden, Basis en Pro, nauwkeurigheid eerlijk, installatie."
+        "Nieuwe <b>website van de app</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — wat de app kan, voorbeelden, Basis en Pro, nauwkeurigheid eerlijk, installatie."
       ]
     },
     {

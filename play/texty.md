@@ -96,7 +96,7 @@ Vkládá se do *Testování / Produkce → Vytvořit vydání → Poznámky k vy
 
 **Zásady ochrany soukromí (Privacy policy URL)**
 ```
-https://stepanvcelak11.github.io/ar-geodet/soukromi.html
+https://qtrig.pages.dev/soukromi
 ```
 
 **Kategorie:** Nástroje (Tools) · značky: geodézie, mapy, měření
@@ -151,7 +151,7 @@ je potřeba **upravit** podle tabulky níž (anglické znění v `play/en/listin
 - **Šifrováno při přenosu:** ANO (HTTPS)
 - **Může uživatel požádat o smazání dat:** ANO — **URL pro smazání účtu:**
   ```
-  https://stepanvcelak11.github.io/ar-geodet/smazani-uctu.html
+  https://qtrig.pages.dev/smazani-uctu
   ```
   (appka umožňuje založit účet → Google vyžaduje i cestu ke smazání, v appce je
   Nastavení → Více → O aplikaci → Smazat účet)

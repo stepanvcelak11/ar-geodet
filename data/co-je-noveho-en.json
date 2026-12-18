@@ -949,7 +949,7 @@
       "nadpis": "GPS correction from the map while walking, a nicer website, a message after downloading a new version",
       "body": [
         "<b>New tool GPS correction from the map while walking</b> (Precise measuring): stand still 30–60 s, tap the orthophoto exactly where you stand and the app subtracts the GPS error <b>even while walking</b> — in AR, in navigation, in distances and in saved points. Valid 10 min / 100 m, the pill at the top watches. The static \"Position from map\" stays separate. A card in the Precise measuring guide + a guide under \"?\".",
-        "The app's website has a new look (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "The app's website has a new look (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "After downloading a new version the pill says the app must be closed and started again."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Correct GPS warns about where you stand:</b> under a tree, by a wall or between houses GPS has a different error than in the open — when the position wavers, the app says so and advises another point or a longer average.",
         "<b>DGPS more precisely:</b> the base block is the median of fixes weighted by reported accuracy, the rover weights fresh blocks more and drops an outlying block. The tool now says why it can't reach centimetres.",
         "<b>You can see the new version downloading:</b> \"Downloading new version… 42 %\" with a bar appears at the top, a tick when done. When a new version is deployed, a spinning wheel after start.",
-        "New <b>app website</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — what the app can do, samples, Basic and Pro, accuracy honestly, installation."
+        "New <b>app website</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — what the app can do, samples, Basic and Pro, accuracy honestly, installation."
       ]
     },
     {

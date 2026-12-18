@@ -949,7 +949,7 @@
       "nadpis": "GPS-Korrektur aus der Karte beim Gehen, schönere Website, Meldung nach dem Laden einer neuen Version",
       "body": [
         "<b>Neues Werkzeug GPS-Korrektur aus der Karte beim Gehen</b> (Präzises Messen): 30–60 s stehen bleiben, im Orthofoto genau dort tippen, wo du stehst, und die App zieht den GPS-Fehler <b>auch beim Gehen</b> ab — in AR, Navigation, Entfernungen und bei gespeicherten Punkten. Gilt 10 min / 100 m, die Pille oben wacht. Die statische „Position aus Karte“ bleibt getrennt. Karte im Assistenten Präzises Messen + Anleitung unter „?“.",
-        "Die Website der App hat ein neues Aussehen (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "Die Website der App hat ein neues Aussehen (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Nach dem Laden einer neuen Version sagt die Pille, dass die App geschlossen und neu gestartet werden muss."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>GPS korrigieren warnt, wo du stehst:</b> unter einem Baum, an der Wand oder zwischen Häusern hat das GPS einen anderen Fehler als im Freien — schwankt die Position, schreibt es die App und rät zu einem anderen Punkt oder längerem Mitteln.",
         "<b>DGPS genauer:</b> der Basisblock ist der Median der Fixes, gewichtet nach gemeldeter Genauigkeit, der Rover gewichtet frische Blöcke stärker und verwirft einen Ausreißerblock. Im Werkzeug steht jetzt, warum es nicht auf Zentimeter geht.",
         "<b>Das Laden der neuen Version ist sichtbar:</b> oben erscheint „Lade neue Version… 42 %“ mit Balken, nach Abschluss ein Haken. Beim Ausrollen einer neuen Version nach dem Start ein drehendes Rädchen.",
-        "Neue <b>Website der App</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — was die App kann, Beispiele, Basis und Pro, Genauigkeit ehrlich, Installation."
+        "Neue <b>Website der App</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — was die App kann, Beispiele, Basis und Pro, Genauigkeit ehrlich, Installation."
       ]
     },
     {

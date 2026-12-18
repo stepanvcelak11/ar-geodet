@@ -949,7 +949,7 @@
       "nadpis": "Correction GPS d’après la carte en marchant, site web plus joli, message après téléchargement d’une nouvelle version",
       "body": [
         "<b>Nouvel outil Correction GPS d’après la carte en marchant</b> (Mesure précise) : reste 30–60 s, touche sur l’orthophoto exactement là où tu es, et l’appli retire l’erreur GPS <b>même en marchant</b> — en RA, dans le guidage, dans les distances et pour les points enregistrés. Vaut 10 min / 100 m, la pilule en haut surveille. La « Position d’après la carte » statique reste à part. Fiche dans le guide Mesure précise + guide sous « ? ».",
-        "Le site web de l’appli a une nouvelle apparence (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "Le site web de l’appli a une nouvelle apparence (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Après téléchargement d’une nouvelle version, la pilule dit qu’il faut fermer l’appli et la relancer."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Corriger le GPS avertit sur l’endroit où tu es :</b> sous un arbre, près d’un mur ou entre les maisons, le GPS a une autre erreur qu’en terrain dégagé — quand la position fluctue, l’appli l’écrit et conseille un autre point ou un moyennage plus long.",
         "<b>DGPS plus précis :</b> le bloc de la base est la médiane des fixes pondérée par la précision indiquée, le rover pèse les blocs récents plus et écarte un bloc aberrant. L’outil explique maintenant pourquoi le centimètre n’est pas possible.",
         "<b>Tu vois le téléchargement d’une nouvelle version :</b> en haut apparaît « Téléchargement de la nouvelle version… 42 % » avec une barre, une coche à la fin. Au déploiement d’une nouvelle version après le démarrage, une roue qui tourne.",
-        "Nouveau <b>site web de l’appli</b> : <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — ce que sait faire l’appli, exemples, Base et Pro, précision honnête, installation."
+        "Nouveau <b>site web de l’appli</b> : <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — ce que sait faire l’appli, exemples, Base et Pro, précision honnête, installation."
       ]
     },
     {

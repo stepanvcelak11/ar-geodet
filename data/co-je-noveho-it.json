@@ -949,7 +949,7 @@
       "nadpis": "Correzione del GPS dalla mappa camminando, sito web più bello, avviso dopo lo scaricamento di una nuova versione",
       "body": [
         "<b>Nuovo strumento Correzione del GPS dalla mappa camminando</b> (Misura precisa): fermati 30–60 s, tocca sull'ortofoto esattamente dove sei e l'app sottrae l'errore GPS <b>anche camminando</b> — in AR, nella navigazione, nelle distanze e nei punti salvati. Vale 10 min / 100 m, la pillola in alto controlla. La «Posizione dalla mappa» statica resta a parte. Scheda nella guida Misura precisa + istruzioni sotto «?».",
-        "Il sito web dell'app ha un nuovo aspetto (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "Il sito web dell'app ha un nuovo aspetto (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Dopo lo scaricamento di una nuova versione la pillola dice che l'app va chiusa e riavviata."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Correggi GPS avvisa di dove ti trovi:</b> sotto un albero, vicino a un muro o tra le case il GPS ha un errore diverso che all'aperto — se la posizione oscilla, l'app lo scrive e consiglia un altro punto o una media più lunga.",
         "<b>DGPS più preciso:</b> il blocco della base è la mediana dei fix pesata per la precisione riportata, il rover pesa di più i blocchi freschi e scarta un blocco anomalo. Nello strumento ora è scritto perché non arriva ai centimetri.",
         "<b>Vedi lo scaricamento della nuova versione:</b> in alto compare «Scarico la nuova versione… 42 %» con una barra, al termine una spunta. Al rilascio di una nuova versione, dopo l'avvio una rotellina che gira.",
-        "Nuovo <b>sito web dell'app</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — cosa sa fare l'app, esempi, Base e Pro, la precisione onestamente, installazione."
+        "Nuovo <b>sito web dell'app</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — cosa sa fare l'app, esempi, Base e Pro, la precisione onestamente, installazione."
       ]
     },
     {

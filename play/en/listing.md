@@ -134,17 +134,17 @@ Used in *Testing / Production → Create release → Release notes*. The text go
 **Privacy policy URL** (one URL for all languages — the Czech one is fine, it links to English;
 use this one if you prefer English as the main language):
 ```
-https://stepanvcelak11.github.io/ar-geodet/privacy.html
+https://qtrig.pages.dev/privacy
 ```
 
 **Account deletion URL** (Data safety → Delete account URL):
 ```
-https://stepanvcelak11.github.io/ar-geodet/account-deletion.html
+https://qtrig.pages.dev/account-deletion
 ```
 
 **Category:** Tools · **Tags:** Maps, Navigation & GPS tools, Productivity (choose what Console offers)
 
-**Contact e-mail:** your support e-mail (required) · **Website:** `https://stepanvcelak11.github.io/ar-geodet/`
+**Contact e-mail:** your support e-mail (required) · **Website:** `https://qtrig.pages.dev/`
 
 ---
 
@@ -176,7 +176,7 @@ matches `privacy.html` / `soukromi.html`.
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (HTTPS)
 - Do you provide a way for users to request that their data is deleted? **Yes** →
-  `https://stepanvcelak11.github.io/ar-geodet/account-deletion.html`
+  `https://qtrig.pages.dev/account-deletion`
 
 All types below are **Collected**, **not Shared**, processed **not ephemerally**.
 

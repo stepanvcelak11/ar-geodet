@@ -949,7 +949,7 @@
       "nadpis": "Correção do GPS pelo mapa a andar, web mais bonita, mensagem depois de descarregar uma nova versão",
       "body": [
         "<b>Nova ferramenta Correção do GPS pelo mapa a andar</b> (Medição precisa): fica 30–60 s, toca no ortofoto exatamente onde estás, e a app subtrai o erro do GPS <b>também a andar</b> — no AR, na navegação, nas distâncias e nos pontos guardados. Vale 10 min / 100 m, a pílula em cima vigia. A «Posição do mapa» estática fica à parte. Cartão no assistente Medição precisa + guia sob o «?».",
-        "A página web da app tem novo aspeto (<a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a>).",
+        "A página web da app tem novo aspeto (<a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a>).",
         "Depois de descarregar uma nova versão a pílula diz que é necessário fechar a app e abri-la de novo."
       ]
     },
@@ -1002,7 +1002,7 @@
         "<b>Corrigir o GPS avisa de onde estás:</b> debaixo de uma árvore, junto a uma parede ou entre casas o GPS tem um erro diferente do que em aberto — quando a posição oscila, a app escreve-o e aconselha outro ponto ou uma média mais longa.",
         "<b>DGPS com mais precisão:</b> o bloco da base é a mediana dos fixes com peso segundo a precisão reportada, o rover pondera mais os blocos recentes e exclui um bloco fora da série. Na ferramenta está agora escrito porque não chega aos centímetros.",
         "<b>A descarga da nova versão vê-se:</b> em cima aparece «A descarregar a nova versão… 42 %» com uma barra, ao terminar um visto. Ao instalar a nova versão após o arranque uma roda a girar.",
-        "Nova <b>página web da app</b>: <a href=\"web/\" target=\"_blank\" rel=\"noopener\">stepanvcelak11.github.io/ar-geodet/web/</a> — o que a app sabe fazer, exemplos, Base e Pro, precisão com honestidade, instalação."
+        "Nova <b>página web da app</b>: <a href=\"https://qtrig.pages.dev/\" target=\"_blank\" rel=\"noopener\">qtrig.pages.dev</a> — o que a app sabe fazer, exemplos, Base e Pro, precisão com honestidade, instalação."
       ]
     },
     {
