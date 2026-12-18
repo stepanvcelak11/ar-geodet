@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QTRIG — bodové pole v rozšířené realitě</title>
-<meta name="description" content="QTRIG je terénní pomůcka pro geodety: body bodového pole v obraze kamery, mapa celé Evropy, katastr, vlastní body, vytyčování a práce bez signálu. Android, zdarma, bez reklam.">
+<meta name="description" content="QTRIG je terénní pomůcka pro geodety: body bodového pole v obraze kamery, robustní zpracování GPS, Helmertova lokalizace, DGPS dvěma telefony, mapa celé Evropy, katastr a vytyčování i bez signálu. Android, zdarma, bez reklam.">
 <meta property="og:title" content="QTRIG — bodové pole v rozšířené realitě">
 <meta property="og:description" content="Zvedneš telefon a v kameře vidíš, kde jsou body bodového pole a kam jít. Mapa, katastr, vytyčování, i bez signálu.">
 <meta property="og:image" content="https://qtrig.pages.dev/img/og.jpg">
@@ -26,6 +26,7 @@
     <a class="brand" href="#"><img src="img/icon.svg" alt="">QTRIG</a>
     <nav class="menu">
       <a href="#co">Co umí</a>
+      <a href="#matematika">Jak počítá</a>
       <a href="#zeme">Kde funguje</a>
       <a href="#verze">Základ a Pro</a>
       <a href="#presnost">Přesnost</a>
@@ -42,7 +43,7 @@
     <div>
       <span class="pill">Pro geodety v terénu</span>
       <h1>Body bodového pole vidíš <em>v kameře</em>. Šipka tě k nim dovede.</h1>
-      <p class="lead">QTRIG je terénní pomůcka pro geodety. Zvedneš telefon, namíříš ho před sebe a v obraze kamery uvidíš, kde jsou body bodového pole a kam máš jít. K tomu mapa celé Evropy, katastr, vlastní body a vytyčování, i bez signálu.</p>
+      <p class="lead">QTRIG je terénní pomůcka pro geodety, která opravdu šetří práci. Místo hledání podle místopisu zvedneš telefon a v kameře vidíš, kde bod je a kam jít. Za jednoduchým ovládáním je poctivá geodetická matematika: robustní zpracování GPS, Helmertova transformace, přesná národní zobrazení a fúze senzorů. K tomu mapa celé Evropy, katastr, vlastní body a vytyčování, i bez signálu.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#testeri">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 2.3a1.5 1.5 0 0 0-.6 1.2v17a1.5 1.5 0 0 0 .6 1.2L13 12 3.6 2.3zm10.8 11.1 2.4 2.4-10.9 6.2 8.5-8.6zm3.7-3.6 3 1.7c.9.5.9 1.8 0 2.3l-3 1.7-2.6-2.7 2.6-3zM5.9 1.9l10.9 6.2-2.4 2.4-8.5-8.6z"/></svg>
@@ -102,6 +103,42 @@
         <h3>Přesnost na očích</h3><p>Stav GPS a odhad přesnosti máš pořád na obrazovce. Appka ukáže, kde se dá měřit, a pomůže z telefonu vytěžit maximum.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3>Stavěná pro terén</h3><p>Šetří baterii, je čitelná na slunci a ovládá se jednou rukou, i levou. Automatická záloha do účtu, takže reset telefonu tě nepřipraví o den práce.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="matematika">
+  <div class="wrap">
+    <p class="eyebrow">Pod kapotou</p>
+    <h2>Jednoduché ovládání. Za ním poctivá geodetická matematika.</h2>
+    <p class="sub">Telefon má malou anténu a kompas, který ruší každý plot. QTRIG proto nebere čísla tak, jak z telefonu přijdou: filtruje je, váží, transformuje a vždy řekne, s jakou chybou počítat.</p>
+    <div class="grid">
+      <div class="card"><p class="math">medián + MAD · w = 1/(σ²·PDOP²)</p>
+        <h3>Přesná GPS z holého telefonu</h3><p>Zahodí polohy z Wi-Fi a vzorky v pohybu, odfiltruje hrubé chyby a zbytek zprůměruje s vahou podle přesnosti a geometrie družic. Otáčením telefonu o 90° se vyruší výstřednost antény i odrazy signálu. Cíl na volném nebi: ±0,5 m.</p></div>
+      <div class="card"><p class="math">příčné odchylky → vektor chyby GPS</p>
+        <h3>Kalibrace chůzí po hraně</h3><p>Ujdeš 30–50 m podél obrubníku nebo plotu, který znáš. Z desítek fixů appka spočítá, o kolik GPS právě teď ujíždí, a opraví tím měření v okolí na další čtvrthodinu.</p></div>
+      <div class="card"><p class="math">Helmertova transformace: posun · rotace · měřítko</p>
+        <h3>Lokalizace staveniště</h3><p>Ze známých bodů proloží transformaci a srovná podle ní celé staveniště. Když měříš mimo oblast referenčních bodů, appka upozorní, že výsledek už není spolehlivý.</p></div>
+      <div class="card"><p class="math">diferenční korekce · základna + rover</p>
+        <h3>DGPS dvěma telefony</h3><p>Jeden telefon leží na známém bodě a zaznamenává, o kolik GPS právě „lže“. Druhý měří. Chyby ionosféry a drah družic jsou do ~2 km pro oba stejné, takže se odečtou.</p></div>
+      <div class="card"><p class="math">S-JTSK (Křovák) · ETRS89 · geoid · DMR 5G</p>
+        <h3>Přesné souřadnice a výšky</h3><p>Národní souřadnicové systémy 45 zemí s přesnými převody a výšky přes model geoidu. Výška nového bodu se v Česku bere z DMR 5G (±0,3 m), ne z GPS telefonu.</p></div>
+      <div class="card"><p class="math">gyroskop + magnetometr · deklinace</p>
+        <h3>Stabilní směr a AR obraz</h3><p>Filtr spojí rychlý gyroskop s kompasem, appka přičte magnetickou deklinaci a obraz z kamery drží body na místě i při chůzi.</p></div>
+    </div>
+    <p class="sub" style="margin:28px 0 0">U výsledku ti appka navíc ukáže <b>chybový rozpočet</b>: z čeho se skládá číslo ± na obrazovce a co ho nejvíc zhoršuje. Část nástrojů je ve verzi Pro, která je na žádost zdarma.</p>
+  </div>
+</section>
+
+<section id="v-praxi">
+  <div class="wrap">
+    <p class="eyebrow">V praxi</p>
+    <h2>Ne sbírka hezkých funkcí. Pomůcka, která ušetří práci.</h2>
+    <p class="sub">QTRIG řeší věci, které geodet v terénu dělá pořád dokola, a dělá je rychleji než papír a odhad od oka.</p>
+    <div class="grid">
+      <div class="card"><h3>Bod najdeš dřív</h3><p>Nemusíš bloudit podle místopisu. Vidíš vzdálenost, směr a šipku, na místě okruh, kde bod hledat, a v kartě bodu souřadnice, výšku i náčrt.</p></div>
+      <div class="card"><h3>Kontrola hned na místě</h3><p>Oměrné míry, plochy, vytyčení se staničením a živou odchylkou, kubatura výkopu z obchůzky hrany. Hrubou chybu odhalíš v terénu, ne až v kanceláři.</p></div>
+      <div class="card"><h3>Data rovnou do kanceláře</h3><p>Body s kódy a zakázkami, export do CSV a DXF, záloha do účtu. Nic se nepřepisuje z papíru.</p></div>
     </div>
   </div>
 </section>
