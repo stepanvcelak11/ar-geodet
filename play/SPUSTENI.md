@@ -3,7 +3,7 @@
 Všechno, co je potřeba k tomu, aby šel QTRIG do Google Play česky i anglicky a pak už jen
 přibývali testeři. Postupuj odshora. Soubory jsou v repu (na GitHubu: složka `play/`).
 
-**Stav appky:** verze v436. Před přípravou prošla celá sada 85 regresních testů a jádro
+**Stav appky:** verze v438 (Pro zdarma na žádost, bez plateb a příspěvků). Před přípravou prošla celá sada 85 regresních testů a jádro
 výpočtů. Nově přibyla kontrola jednoduchého režimu v cizím jazyce (viz `docs/AUDIT-PLAY-EVROPA-2026-12-01.md`).
 Nový `.aab` **nahrávat netřeba**. Appka si nové verze bere z webu sama, balíček je jen obal.
 Výjimka je v kroku 6.
