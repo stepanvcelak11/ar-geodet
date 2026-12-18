@@ -195,7 +195,7 @@
             + '    </div>'
             + '    <div class="jr-vysledek" id="ag-jr-vysledek" hidden></div>'
             + '    <div class="jr-vyska" id="ag-jr-vyska" hidden></div>'
-            + '    <details class="jr-pole" id="ag-jr-pole"><summary>Místopis pro příští dohledání <small>(nepovinné)</small></summary>'
+            + '    <details class="jr-pole" id="ag-jr-pole"><summary>Místopis pro příští dohledání <small>nepovinné</small></summary>'
             + '      <div class="jr-pole-telo" id="ag-jr-pole-telo"></div>'
             + '    </details>'
             + '  </div>'
@@ -1698,7 +1698,7 @@
         if (nAlt >= 2) { var mA = sAlt / nAlt, vA = 0; for (i = 0; i < n; i++) if (avgVzorky[i].alt != null) vA += Math.pow(avgVzorky[i].alt - mA, 2); sigAlt = Math.sqrt(vA / (nAlt - 1)); }
         novy = { lat: lat, lng: lng, acc: acc, vyska: (vyska != null && isFinite(vyska)) ? vyska : null, zpusob: 'gps-avg', zVyska: (vyska != null && isFinite(vyska)) ? 'gps' : null, sigAlt: sigAlt };
         avgVzorky = [];
-        vysledek(T('Změřeno z GPS: {n} vzorků, rozptyl {r}', { n: '<b>' + n + '</b>', r: '<b>' + cislo(rozptyl, 2) + ' m</b>' })
+        vysledek(T('Změřeno z GPS: počet vzorků {n}, rozptyl {r}', { n: '<b>' + n + '</b>', r: '<b>' + cislo(rozptyl, 2) + ' m</b>' })
             + (acc != null ? ', ' + T('přesnost ± {a}', { a: '<b>' + cislo(acc, 1) + ' m</b>' }) : '') + '.', false);
         vibruj(25);
         prepocitejUlozit();

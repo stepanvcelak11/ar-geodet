@@ -28,7 +28,7 @@ VYSLEDKY = []
 # vlastní jména a data (ne text appky): slova s diakritikou, která smí zůstat
 POVOLENO = {'ČÚZK', 'RÚIAN', 'ÚAZK', 'Hlavní', 'město', 'Středočeský', 'Jihočeský', 'Plzeňský', 'Karlovarský', 'Ústecký', 'Liberecký',
             'Královéhradecký', 'Pardubický', 'Jihomoravský', 'Olomoucký', 'Moravskoslezský', 'Zlínský', 'kraj', 'Vysočina', 'Křovák',
-            'Křováka', 'Ruzyně', 'Libuš', 'Černošice', 'Dobříš'}
+            'Křováka', 'Ruzyně', 'Libuš', 'Černošice', 'Dobříš', 'ČSN'}
 CZ = re.compile(r'[ěščřžýůďťňĚŠČŘŽÝŮĎŤŇ]')
 
 SBER = """() => { const out = new Set(); const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;

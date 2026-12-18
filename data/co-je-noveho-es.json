@@ -2,6 +2,16 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 436,
+      "datum": "2026-12-18",
+      "nadpis": "Correcciones antes de publicar en Google Play",
+      "body": [
+        "Una ventana larga (como la tarjeta «Mides en el país») ya no se corta en un móvil pequeño ni con letra grande: el texto se desplaza y el título y el botón siguen visibles.",
+        "La tarjeta «Mides en el país» decía «puntos oficiales: no» para Francia, Austria y otros países si se abría justo al iniciar. Ahora espera a los datos y lo indica bien.",
+        "El modo sencillo está totalmente traducido a todos los idiomas."
+      ]
+    },
+    {
       "v": 435,
       "datum": "2026-12-07",
       "nadpis": "Pro gratis bajo solicitud y qué funciona dónde",

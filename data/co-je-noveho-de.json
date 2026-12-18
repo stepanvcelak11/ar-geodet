@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 436,
+      "datum": "2026-12-18",
+      "nadpis": "Korrekturen vor der Veröffentlichung bei Google Play",
+      "body": [
+        "Ein langes Fenster (etwa die Karte „Du misst in“) wird auf kleinen Telefonen oder bei großer Schrift nicht mehr abgeschnitten — der Text scrollt, Titel und Schaltfläche bleiben sichtbar.",
+        "Die Karte „Du misst in“ meldete für Frankreich, Österreich und andere Länder „amtliche Punkte: nein“, wenn sie gleich nach dem Start geöffnet wurde. Jetzt wartet sie auf die Daten und zeigt es richtig.",
+        "Der einfache Modus ist in allen Sprachen vollständig übersetzt."
+      ]
+    },
+    {
       "v": 435,
       "datum": "2026-12-07",
       "nadpis": "Pro kostenlos auf Anfrage und Überblick, was wo funktioniert",
