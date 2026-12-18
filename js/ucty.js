@@ -687,9 +687,6 @@
                     tarif: r.data.me.tarif || 'zaklad', tarifDo: (getUcet() || {}).tarifDo || 0
                 });
                 if (r.data.prostory) setProstory(r.data.prostory);
-                // dobrovolný příspěvek (18. 12. 2026): údaje účtu jen ze serveru (PRISPEVEK_*), null = vypnuto;
-                // čte js/pro-karta.js — a jen na webu, v appce z Google Play se příspěvek neukazuje
-                try { if ('prispevek' in r.data) localStorage.setItem('agPrispevek_v1', JSON.stringify(r.data.prispevek || null)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:prispevek'); }
                 // účet mohl být mezitím zablokován jinde → zamknout appku
                 if (getSess() && !currentUser()) { setSess(null); showLogin(false); }
                 return syncStav(true, null);

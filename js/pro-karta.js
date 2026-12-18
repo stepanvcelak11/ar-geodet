@@ -196,15 +196,6 @@
             M + ' .agp-akce b{color:#e6bd76;}',
             'body.light-mode ' + M + ' .agp-akce b{color:#9a6d18;}',
             'body.light-mode ' + M + ' .agp-akce{border-color:rgba(154,109,24,.45);background:linear-gradient(150deg,rgba(230,189,118,.35),rgba(230,189,118,.1));}',
-            // dobrovolný příspěvek
-            M + ' .agp-pr-m,' + M + ' .agp-pr-cs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap;}',
-            M + ' .agp-pr-m button,' + M + ' .agp-pr-cs button{flex:1 1 0;min-height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer;}',
-            M + ' .agp-pr-m button.on,' + M + ' .agp-pr-cs button.on{background:#e6bd76;border-color:transparent;color:#1a1408;}',
-            M + ' .agp-pr-qr{display:flex;justify-content:center;margin:6px 0 12px;}',
-            M + ' .agp-pr-qr img{width:210px;height:210px;background:#fff;padding:8px;border-radius:12px;image-rendering:pixelated;}',
-            M + ' .agp-pr-u div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(128,128,128,.18);font-size:calc(13px * var(--ag-font-scale,1));}',
-            M + ' .agp-pr-u span{opacity:.7;}',
-            M + ' .agp-pr-u b{font-family:var(--font-mono,monospace);text-align:right;word-break:break-all;}',
             // formulář žádosti
             M + ' .agp-form p{margin:0 0 8px;opacity:.8;line-height:1.5;font-size:calc(14px * var(--ag-font-scale,1));}',
             M + ' textarea{min-height:110px;resize:vertical;}',
@@ -291,14 +282,6 @@
         } else if (zapnuty && s.zdroj === 'ucet' && s.do) {
             h.push('<button type="button" class="hlavni agp-koupit">Prodloužit Pro</button>');
         }
-        // DOBROVOLNÝ PŘÍSPĚVEK (18. 12. 2026, rozhodnutí vlastníka): Pro je zdarma pro každého, kdo
-        // o něj požádá, a kdo ho má, smí autorovi dobrovolně přispět. JEN NA WEBU — v appce z Google
-        // Play nikdy (platby mimo Play Billing pravidla Playe nedovolují; jeTwa). Údaje účtu chodí
-        // ze serveru (/config → prispevek, proměnné workeru PRISPEVEK_*); bez nich se nic neukáže.
-        if (pro && !jeTwa() && prispevekCfg()) {
-            h.push('<button type="button" class="agp-prispet">' + T('Dobrovolně přispět autorovi') + '</button>');
-            h.push('<p class="agp-pozn">' + T('Pro máš zdarma a zůstane ti, ať přispěješ, nebo ne. Příspěvek jde autorovi na další vývoj appky.') + '</p>');
-        }
         if (jeZaklad() && pro) {
             h.push('<button type="button" class="zel agp-otevri">Otevřít verzi Pro</button>');
             h.push('<p class="agp-pozn">' + T('Pro bydlí na téže adrese pod {b}/pro/{_b}. Zakázky, body i klíč tam máš rovnou — nic se nepřenáší ručně.', { b: '<b>', _b: '</b>' }) + '</p>');
@@ -309,84 +292,6 @@
     function nazevNastroje(k) {
         var r = (window.AGReg && AGReg.get(k)) || {};
         return (r.help && r.help.t) || r.vl || k;
-    }
-
-    // ---- dobrovolný příspěvek (jen web) -----------------------------------------------------------
-    function prispevekCfg() {
-        try {
-            var c = JSON.parse(localStorage.getItem('agPrispevek_v1') || 'null');
-            return (c && /^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(c.iban || '')) ? c : null;
-        } catch (e) { return null; }
-    }
-    function bezDiakritiky(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[*\n]/g, ' ').trim(); }
-    // SPAYD (české banky) a EPC / GiroCode (SEPA, eura). SPAYD má stejný tvar jako cloud/worker.js spayd().
-    function qrPrispevku(c, mena, castka) {
-        var msg = 'QTRIG prispevek';
-        if (mena === 'CZK') {
-            var q = 'SPD*1.0*ACC:' + c.iban + (castka ? '*AM:' + castka + '.00' : '') + '*CC:CZK*MSG:' + msg.toUpperCase();
-            if (c.prijemce) q += '*RN:' + bezDiakritiky(c.prijemce).slice(0, 35);
-            return q;
-        }
-        return ['BCD', '002', '1', 'SCT', '', bezDiakritiky(c.prijemce || 'QTRIG').slice(0, 70), c.iban, castka ? 'EUR' + castka + '.00' : '', '', '', msg].join('\n');
-    }
-    var CASTKY = { CZK: [100, 200, 500, 0], EUR: [5, 10, 20, 0] };
-    function formPrispevek(m, opts, stav) {
-        var c = prispevekCfg(); if (!c) { render(m, opts); return; }
-        var jaz = 'cs'; try { jaz = window.AGJazyk ? AGJazyk.get() : 'cs'; } catch (e) { jaz = 'cs'; }
-        stav = stav || { mena: (!jaz || jaz === 'cs') ? 'CZK' : 'EUR', castka: null };
-        if (stav.castka == null) stav.castka = CASTKY[stav.mena][1];
-        var box = m.querySelector('.agp-scroll');
-        var acts = m.querySelector('.agp-acts');
-        var cip = function (v) {
-            var t = v ? (stav.mena === 'CZK' ? v + ' Kč' : v + ' €') : T('vlastní částka');
-            return '<button type="button" class="agp-pr-c' + (stav.castka === v ? ' on' : '') + '" data-c="' + v + '">' + esc(t) + '</button>';
-        };
-        box.innerHTML =
-            '<div class="agp-hero"><div class="agp-badge">' + I.send + '</div>' +
-            '<h2 class="agp-title">' + T('Dobrovolný příspěvek') + '</h2>' +
-            '<p class="agp-sub">' + T('Naskenuj QR kód v bankovní appce. Když vybereš „vlastní částka“, napíšeš ji až v bance. Díky!') + '</p></div>' +
-            '<div class="agp-pr">' +
-            '<div class="agp-pr-m"><button type="button" data-m="CZK" class="' + (stav.mena === 'CZK' ? 'on' : '') + '">Kč</button>' +
-            '<button type="button" data-m="EUR" class="' + (stav.mena === 'EUR' ? 'on' : '') + '">€ (SEPA)</button></div>' +
-            '<div class="agp-pr-cs">' + CASTKY[stav.mena].map(cip).join('') + '</div>' +
-            '<div class="agp-pr-qr" id="agp-pr-qr"></div>' +
-            '<div class="agp-pr-u"><div><span>IBAN</span><b>' + esc(c.iban.replace(/(.{4})/g, '$1 ').trim()) + '</b></div>' +
-            (c.ucet && stav.mena === 'CZK' ? '<div><span>' + T('Číslo účtu') + '</span><b>' + esc(c.ucet) + '</b></div>' : '') +
-            (c.prijemce ? '<div><span>' + T('Příjemce') + '</span><b>' + esc(c.prijemce) + '</b></div>' : '') +
-            '<div><span>' + T('Zpráva') + '</span><b>QTRIG prispevek</b></div></div>' +
-            '<p class="agp-pozn" style="text-align:left;">' + T('Příspěvek je dobrovolný a nic za něj nedostáváš navíc — Pro máš zdarma tak jako tak. Nejde o nákup, a proto se nevrací.') + '</p>' +
-            '</div>';
-        acts.hidden = false;
-        acts.innerHTML = '<button type="button" class="agp-pr-zpet">' + T('Zpět') + '</button>';
-        box.scrollTop = 0;
-        acts.querySelector('.agp-pr-zpet').addEventListener('click', function () { render(m, opts); });
-        Array.prototype.forEach.call(box.querySelectorAll('[data-m]'), function (b) {
-            b.addEventListener('click', function () { formPrispevek(m, opts, { mena: b.getAttribute('data-m'), castka: null }); });
-        });
-        Array.prototype.forEach.call(box.querySelectorAll('[data-c]'), function (b) {
-            b.addEventListener('click', function () { formPrispevek(m, opts, { mena: stav.mena, castka: parseInt(b.getAttribute('data-c'), 10) || 0 }); });
-        });
-        kresliQrPr(box.querySelector('#agp-pr-qr'), qrPrispevku(c, stav.mena, stav.castka));
-    }
-    var _qrLib = null;
-    function kresliQrPr(el, text) {
-        if (!el) return;
-        el.setAttribute('data-qr', text);
-        var nacti = function () {
-            if (typeof qrcode !== 'undefined') return Promise.resolve();
-            if (window.AGUcty && AGUcty.ensureLib) return AGUcty.ensureLib('js/lib/qrcode.min.js');
-            if (_qrLib) return _qrLib;
-            _qrLib = new Promise(function (res, rej) {
-                var sc = document.createElement('script'); sc.src = 'js/lib/qrcode.min.js';
-                sc.onload = res; sc.onerror = function () { _qrLib = null; rej(new Error('qrcode')); };
-                document.head.appendChild(sc);
-            });
-            return _qrLib;
-        };
-        nacti().then(function () {
-            try { var qr = qrcode(0, 'M'); qr.addData(text, 'Byte'); qr.make(); el.innerHTML = '<img alt="QR" src="' + qr.createDataURL(5, 8) + '">'; }
-            catch (e) { swallow(e, 'qrPr'); el.textContent = T('QR se nepovedlo vykreslit — zadej platbu ručně podle údajů níže.'); }
-        }).catch(function () { el.textContent = T('QR knihovna se nenačetla — zadej platbu ručně podle údajů níže.'); });
     }
 
     // ---- žádost o Pro ------------------------------------------------------------------------
@@ -521,13 +426,11 @@
         if ((b = box.querySelector('#agp-klic'))) b.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); odemkni(m, opts); } });
         if ((b = box.querySelector('.agp-zadost'))) b.addEventListener('click', function () { formZadosti(m, opts); });
         if ((b = box.querySelector('.agp-koupit'))) b.addEventListener('click', function () { try { AGProZamky.koupit(); } catch (e) { swallow(e, 'koupit'); } });
-        if ((b = box.querySelector('.agp-prispet'))) b.addEventListener('click', function () { formPrispevek(m, opts); });
         if ((b = box.querySelector('.agp-otevri'))) b.addEventListener('click', function () { try { window.location.href = './pro/'; } catch (e) { swallow(e, 'prechod'); } });
         if (!pro) obnovProdej(m, opts);
     }
 
-    window.AGProKarta = { render: render, zadost: function () { var m = document.getElementById('ag-pro-modal'); if (m) formZadosti(m, {}); },
-        prispevek: function () { var m = document.getElementById('ag-pro-modal'); if (m) formPrispevek(m, {}); }, _qrPrispevku: qrPrispevku };
+    window.AGProKarta = { render: render, zadost: function () { var m = document.getElementById('ag-pro-modal'); if (m) formZadosti(m, {}); } };
     // Skořápka mohla být otevřená dřív, než tenhle soubor dojel — dokreslit.
     try {
         var m0 = document.getElementById('ag-pro-modal');

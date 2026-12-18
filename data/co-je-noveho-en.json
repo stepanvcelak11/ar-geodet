@@ -2,11 +2,11 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
-      "v": 437,
+      "v": 438,
       "datum": "2026-12-18",
-      "nadpis": "Voluntary contribution to the author",
+      "nadpis": "Pro stays free on request",
       "body": [
-        "If you have Pro (free on request), the Pro card in the web version lets you make a voluntary contribution to the author — a QR code for your banking app in CZK or in euros (SEPA). Pro stays free whether you contribute or not."
+        "The Pro version is free for anyone who requests it in the Pro card — the app's author switches it on. Nothing to pay or contribute."
       ]
     },
     {

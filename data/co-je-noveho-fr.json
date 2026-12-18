@@ -2,11 +2,11 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
-      "v": 437,
+      "v": 438,
       "datum": "2026-12-18",
-      "nadpis": "Contribution volontaire à l'auteur",
+      "nadpis": "Pro reste gratuit sur demande",
       "body": [
-        "Si tu as Pro (gratuit sur demande), la carte Pro de la version web te permet de contribuer volontairement — un code QR pour ton appli bancaire en couronnes ou en euros (SEPA). Pro reste gratuit, que tu contribues ou non."
+        "La version Pro est gratuite pour quiconque la demande dans la carte Pro — l'auteur de l'appli l'active. Rien à payer ni à verser."
       ]
     },
     {

@@ -2,11 +2,11 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
-   "v": 437,
+   "v": 438,
    "datum": "2026-12-18",
-   "nadpis": "Dobrovolný příspěvek autorovi",
+   "nadpis": "Pro zůstává zdarma na žádost",
    "body": [
-    "Kdo má Pro (zdarma na žádost), najde v kartě Pro ve webové verzi možnost dobrovolně přispět autorovi — QR kód pro bankovní appku v korunách nebo v eurech (SEPA). Pro zůstává zdarma, ať přispěješ, nebo ne."
+    "Verze Pro je zdarma pro každého, kdo o ni požádá v kartě Pro — autor appky ji zapne. Nic se neplatí ani nepřispívá."
    ]
   },
   {

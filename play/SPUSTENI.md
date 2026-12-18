@@ -16,11 +16,6 @@ Výjimka je v kroku 6.
       kód `SUQP2D36`, heslo `Geodet-Demo-2026`. Heslo se obnovit nedá. Kdyby nešel, založ nový účet
       a údaje přepiš v kroku 3. (Ze sandboxu se to ověřit nedalo, server tam není dostupný.)
 - [ ] Na serveru **nenastavuj `PRODEJ_IBAN`**. Bez něj appka nic neprodává a Pro je jen „na žádost“.
-- [ ] **Dobrovolný příspěvek** (volitelné, od v437): v Cloudflare → Workers → `ar-geodet-api` → Settings →
-      Variables nastav `PRISPEVEK_IBAN` (IBAN účtu), `PRISPEVEK_UCET` (např. „123456789/0800“) a
-      `PRISPEVEK_PRIJEMCE` (jméno příjemce, pro QR v eurech povinné). Kdo má Pro, pak ve **webové** verzi
-      v kartě Pro uvidí „Dobrovolně přispět autorovi“ s QR kódem. V aplikaci z Google Play se to neukáže nikdy.
-      Bez těchhle proměnných se příspěvek nikde neukazuje.
 
 ## 1. Záznam v obchodě — čeština
 
