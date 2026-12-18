@@ -2,6 +2,14 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 437,
+      "datum": "2026-12-18",
+      "nadpis": "Contribuição voluntária ao autor",
+      "body": [
+        "Quem tem o Pro (grátis a pedido) encontra no cartão Pro da versão web a opção de contribuir voluntariamente para o autor — um código QR para a app do banco em coroas ou em euros (SEPA). O Pro continua grátis, quer contribuas quer não."
+      ]
+    },
+    {
       "v": 436,
       "datum": "2026-12-18",
       "nadpis": "Correções antes da publicação no Google Play",

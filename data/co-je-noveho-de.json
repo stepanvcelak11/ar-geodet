@@ -2,6 +2,14 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 437,
+      "datum": "2026-12-18",
+      "nadpis": "Freiwilliger Beitrag an den Autor",
+      "body": [
+        "Wer Pro hat (kostenlos auf Anfrage), findet in der Pro-Karte der Webversion die Möglichkeit, freiwillig an den Autor zu spenden — ein QR-Code für die Banking-App in CZK oder Euro (SEPA). Pro bleibt kostenlos, ob du spendest oder nicht."
+      ]
+    },
+    {
       "v": 436,
       "datum": "2026-12-18",
       "nadpis": "Korrekturen vor der Veröffentlichung bei Google Play",

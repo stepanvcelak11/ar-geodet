@@ -2,6 +2,14 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 437,
+      "datum": "2026-12-18",
+      "nadpis": "Vrijwillige bijdrage aan de maker",
+      "body": [
+        "Wie Pro heeft (gratis op verzoek), vindt in de Pro-kaart van de webversie de mogelijkheid om vrijwillig bij te dragen — een QR-code voor je bankapp in kronen of euro (SEPA). Pro blijft gratis, of je nu bijdraagt of niet."
+      ]
+    },
+    {
       "v": 436,
       "datum": "2026-12-18",
       "nadpis": "Correcties vóór de publicatie op Google Play",

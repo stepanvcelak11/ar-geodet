@@ -754,6 +754,20 @@ function prodejCfg(env) {
         fio: !!(env && env.FIO_TOKEN)
     };
 }
+// DOBROVOLNÝ PŘÍSPĚVEK (18. 12. 2026, rozhodnutí vlastníka): Pro je zdarma na žádost a kdo ho
+// má, smí autorovi dobrovolně přispět. ODDĚLENĚ od prodeje — PRODEJ_IBAN zůstává prázdný, takže
+// se nic neprodává. Proměnné workeru: PRISPEVEK_IBAN (povinné, bez něj je příspěvek vypnutý),
+// PRISPEVEK_UCET (lidsky čitelné „číslo/kód banky"), PRISPEVEK_PRIJEMCE (jméno příjemce — EPC QR
+// pro eura ho vyžaduje). Appka (js/pro-karta.js) z nich kreslí QR jen na webu, v Google Play nikdy.
+function prispevekCfg(env) {
+    const iban = String((env && env.PRISPEVEK_IBAN) || '').replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{8,30}$/.test(iban)) return null;
+    return {
+        iban: iban,
+        ucet: String((env && env.PRISPEVEK_UCET) || '').trim().slice(0, 40),
+        prijemce: String((env && env.PRISPEVEK_PRIJEMCE) || '').trim().slice(0, 70)
+    };
+}
 function produkt(cfg, k) { return cfg.produkty.find(p => p.k === k) || null; }
 // Kolik dní si člověk zaplatil — nejdražší produkt, na který částka stačí
 // (koruna tolerance kvůli zaokrouhlení). 0 = na nic nestačí (podplaceno).
@@ -3294,7 +3308,8 @@ export default {
                         vlastni: !!me.own, archiv: !!me.leftTs, odesel: me.leftTs || 0
                     },
                     prostory: me.accId ? await prostoryUctu(env, me.accId) : [],
-                    vzkazy: await vzkazyPro(env, me)
+                    vzkazy: await vzkazyPro(env, me),
+                    prispevek: prispevekCfg(env)
                 }, cfg));
             }
             // vzkaz od vlastníka přečten (návrh „vzkaz"): jen svůj (účet nebo firma)
