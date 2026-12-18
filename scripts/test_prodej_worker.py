@@ -40,6 +40,7 @@ import io
 import json
 import os
 import sys
+import time
 
 try:
     sys.stdout.reconfigure(encoding='utf-8', errors='replace')
@@ -596,8 +597,11 @@ def main():
     rule('/SELECT name, code, ver, created FROM accounts WHERE created>=/', 'function(){ return { all: [{ name: "Karel", code: "K1", ver: "v305", created: 5 }] }; }')
     rule('/SELECT sig, MIN\(ts\) AS m FROM errors GROUP BY sig/', 'function(){ return { first: { n: 2 } }; }')
     rule('/SELECT (e\.)?uname, SUM\((e\.)?n\) AS n, MAX\((e\.)?ver\) AS ver/', 'function(){ return { all: [{ uname: "Karel", n: 30, ver: "v305" }] }; }')
-    n1 = call('GET', '/owner/prehled?od=%d' % (1789000000000), headers=OWN)
-    ok('N1 /owner/prehled?od= vraci novinky od casu (noviLide, noveDruhy, chybyUcty, od)', n1['status'] == 200 and n1['data'].get('od') == 1789000000000 and n1['data']['noviLide'][0]['name'] == 'Karel' and n1['data'].get('noveDruhy') == 2 and n1['data']['chybyUcty'][0]['n'] == 30, n1['data'])
+    # od = před týdnem OD DNEŠKA: server bere nejvýš 90 dní zpátky (cloud/worker.js /owner/prehled), takže
+    # pevné datum (dřív 1789000000000 = 10. 9. 2026) test 18. 12. 2026 samo od sebe shodilo
+    od_n1 = int(time.time() * 1000) - 7 * 864 * 10 ** 5
+    n1 = call('GET', '/owner/prehled?od=%d' % od_n1, headers=OWN)
+    ok('N1 /owner/prehled?od= vraci novinky od casu (noviLide, noveDruhy, chybyUcty, od)', n1['status'] == 200 and n1['data'].get('od') == od_n1 and n1['data']['noviLide'][0]['name'] == 'Karel' and n1['data'].get('noveDruhy') == 2 and n1['data']['chybyUcty'][0]['n'] == 30, n1['data'])
     base_rules()
     n2 = call('GET', '/owner/grafy?dni=7', headers=OWN)
     ok('N2 /owner/grafy?dni=7 vraci dni a minule obdobi', n2['status'] == 200 and n2['data'].get('dni') == 7 and isinstance(n2['data'].get('minule'), dict) and 'lide' in n2['data']['minule'], n2['data'])
