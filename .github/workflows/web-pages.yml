@@ -1,0 +1,63 @@
+# Prezentační web QTRIG na Cloudflare Pages → https://qtrig.pages.dev/
+#
+# PROČ: adresa stepanvcelak11.github.io/ar-geodet/web/ nese jméno autora a není hezká.
+# Zdroj webu zůstává ve složce web/ (česky web/index.html, anglicky web/en/index.html);
+# tenhle workflow z ní složí samostatný web s kořenem v / a přibalí právní stránky
+# (podmínky, soukromí, smazání účtu), aby web neodkazoval na github.io.
+# Appka sama dál běží z GitHub Pages (stepanvcelak11.github.io/ar-geodet/) — na tu adresu
+# je navázaná aplikace v Google Play, NEMĚNIT.
+#
+# Používá stejné tajné klíče jako deploy-worker.yml (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID).
+# Token musí mít oprávnění „Cloudflare Pages: Edit“; když ho nemá, krok nasazení spadne
+# a nic dalšího se tím nerozbije.
+name: Web na Cloudflare Pages
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'podminky.html'
+      - 'soukromi.html'
+      - 'smazani-uctu.html'
+      - 'privacy.html'
+      - 'account-deletion.html'
+      - '.github/workflows/web-pages.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-pages
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Složit a nasadit web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Složit web do dist/
+        run: |
+          set -e
+          mkdir -p dist/fonts
+          cp -r web/* dist/
+          cp fonts/sora-var-latin-ext.woff2 fonts/inter-var-latin-ext.woff2 fonts/jetbrains-mono-var-latin-ext.woff2 dist/fonts/
+          cp podminky.html soukromi.html smazani-uctu.html privacy.html account-deletion.html icon.svg apple-touch-icon.png dist/
+          # web/ leží v repu o patro níž než kořen webu → cesty o úroveň mělčí
+          sed -i 's#\.\./fonts/#fonts/#g' dist/style.css
+          sed -i 's#"\.\./#"#g' dist/index.html
+          sed -i 's#"\.\./\.\./#"../#g' dist/en/index.html
+          # pojistka: v hotovém webu nesmí zůstat odkaz mimo kořen
+          if grep -n '"\.\./' dist/index.html; then echo "::error::dist/index.html odkazuje mimo kořen webu"; exit 1; fi
+          ls -R dist | head -n 60
+
+      - name: Nasadit na Cloudflare Pages (projekt qtrig)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@3 pages project create qtrig --production-branch main || echo "projekt už existuje"
+          npx --yes wrangler@3 pages deploy dist --project-name qtrig --branch main --commit-dirty=true
