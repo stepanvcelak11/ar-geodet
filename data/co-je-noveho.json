@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 436,
+   "datum": "2026-12-18",
+   "nadpis": "Opravy před vydáním v Google Play",
+   "body": [
+    "Dlouhé okno (třeba karta „Měříš v zemi“) se na malém telefonu nebo při velkém písmu už neuřízne — text se posouvá a nadpis i tlačítko zůstávají vidět.",
+    "Karta „Měříš v zemi“ hlásila u Francie, Rakouska a dalších zemí „úřední body: ne“, když se otevřela hned po startu. Teď počká na data a řekne to správně.",
+    "Jednoduchý režim je v cizích jazycích celý přeložený."
+   ]
+  },
+  {
    "v": 435,
    "datum": "2026-12-07",
    "nadpis": "Pro zdarma na žádost a přehled, co kde funguje",

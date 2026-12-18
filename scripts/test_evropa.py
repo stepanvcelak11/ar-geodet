@@ -7,7 +7,7 @@ u"""EVROPA PŘED GOOGLE PLAY (1. 12. 2026) — opravy z auditu „projdi celou a
   P  hlášky serveru (špatné heslo, zamčený účet…) se v cizím jazyce ukážou přeložené
   R  Rumunsko: Stereo 70 sedí s PROJ (dřív 38 m vedle — obrácená znaménka rotací)
   D  dronové zóny: mimo Česko neotevírat českou mapu ŘLP, poradit
-  K  karta „Měříš v zemi" ukazuje i výšku terénu (přesná / orientační)
+  K  karta „Měříš v zemi" ukazuje i výšku terénu (přesná / orientační); dlouhý dialog se vejde na malý telefon
   F  karta Pro: zdarma na žádost, bez „od roku 2027 za předplatné"
   Z9 bez chyb stránky
 """
@@ -92,9 +92,21 @@ async def beh(url):
         k = await page.evaluate("""() => { AGZdroje.uvod('FR', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
         ok('K1 karta Francie: řádek Geländehöhe s RGE ALTI', 'Geländehöhe' in k and 'RGE ALTI' in k, k[:300])
+        ok('K1b karta Francie: úřední body ANO (IGN), i když modul bodů ještě nebyl načtený', 'IGN (géodésie)' in k, k[:400])
         k = await page.evaluate("""() => { AGZdroje.uvod('PL', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
         ok('K2 karta Polska: výška terénu jen orientačně', 'Geländehöhe' in k and '±5' in k, k[:300])
+        # dlouhá karta na malém telefonu (360 × 640): nadpis i tlačítko musí být na obrazovce (18. 12. 2026)
+        await page.set_viewport_size({'width': 360, 'height': 640})
+        await page.wait_for_timeout(300)
+        g = await page.evaluate("""() => { AGZdroje.uvod('FR', true);
+            const t = document.querySelector('.ag-dlg-overlay.open .ag-dlg-title').getBoundingClientRect();
+            const b = document.querySelector('.ag-dlg-overlay.open .ag-dlg-ok').getBoundingClientRect();
+            const m = document.querySelector('.ag-dlg-overlay.open .ag-dlg-msg');
+            const r = { t: t.top, b: b.bottom, h: innerHeight, scroll: m.scrollHeight > m.clientHeight };
+            document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(x => x.click()); return r; }""")
+        ok('K3 dlouhá karta na malém telefonu: nadpis i tlačítko vidět, text se posouvá', g['t'] >= 0 and g['b'] <= g['h'] and g['scroll'], g)
+        await page.set_viewport_size({'width': 393, 'height': 852})
 
         # ---- F Pro zdarma na žádost (rozhodnutí 7. 12. 2026): žádné „od roku 2027 za předplatné"
         ctx2 = await br.new_context(locale='de-DE', viewport={'width': 393, 'height': 852}, service_workers='block')

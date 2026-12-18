@@ -49,6 +49,22 @@
     color: var(--text-muted, #9aa1ac);
 }
 .ag-dlg-msg:empty { display: none; }
+/* Dlouhý dialog (karta „Měříš v zemi", nápověda) na malém telefonu nebo při písmu 200 %
+   přetékal obrazovku a centrování ho uřízlo nahoře i dole — nebyl vidět nadpis ani tlačítko
+   (18. 12. 2026, nalezeno při focení snímků do Google Play). Text se teď posouvá uvnitř,
+   nadpis a tlačítka zůstávají vždy na obrazovce. */
+.ag-dlg {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(var(--app-vh, 100dvh) - 36px);
+}
+.ag-dlg-msg {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.ag-dlg-title, .ag-dlg-input, .ag-dlg-btns { flex: 0 0 auto; }
 .ag-dlg-input {
     width: 100%;
     box-sizing: border-box;

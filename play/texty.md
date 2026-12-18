@@ -3,8 +3,9 @@
 Připraveno k okopírování do Play Console → **Grow → Store presence → Main store listing**.
 Limity znaků hlídá `python play/kontrola-textu.py`.
 
-Přepsáno **13. 9. 2026** podle stavu appky v309+ (účet povinný, Základ/Pro, docházka, chat
-a hodinky zrušené, smazání účtu, Pro do konce roku zdarma na žádost).
+Přepsáno **13. 9. 2026**, aktualizováno **18. 12. 2026** podle appky v436+ (jednoduchý režim, výška
+z DMR 5G, celá Evropa, Pro zdarma na žádost). Snímky: `play/cs/screenshots/01…07` (nové, ze živé appky)
+nebo starší `play/snimky/` (z iPhonu, s AR pohledem).
 
 ---
 
@@ -26,56 +27,70 @@ Bodové pole v rozšířené realitě. Mapa, katastr, vytyčování i bez signá
 QTRIG je terénní pomůcka pro geodety. Zvedneš telefon, namíříš ho před sebe a v obraze kamery uvidíš, kde jsou body bodového pole a kam máš jít — bez papírových náčrtů a bez zdlouhavého dohledávání.
 
 VYHLEDÁVÁNÍ BODŮ V TERÉNU
-• Body bodového pole ČÚZK vidíš přímo v obraze kamery, se vzdáleností a směrem
+• Body bodového pole vidíš přímo v obraze kamery, se vzdáleností a směrem
 • Karta bodu: vzdálenost, azimut, souřadnice S-JTSK, výška Bpv a rádius, ve kterém bod hledat
-• Navádění šipkou až k bodu, průvodce prvním měřením
+• Navádění šipkou až k bodu, s trasou kolem plotů a budov
 
-MAPA A KATASTR
-• Mapa s katastrálními hranicemi a parcelními čísly
-• Stažení okolí pro práci bez signálu
-• Přepínání podkladů (základní mapa, letecký snímek)
+JEDNODUCHÝ REŽIM
+• Dvě velká tlačítka: PŘIDAT BOD a NAVIGOVAT K BODU, mapa pod prstem
+• Velké písmo a tlačítka i do rukavic; deset oblíbených nástrojů na jedno klepnutí
+• Průvodci krok za krokem: změřit vzdálenost, vytyčit body, zpřesnit GPS chůzí po hraně
+
+MAPA A KATASTR, I OFFLINE
+• Vlastní vektorová mapa celé Evropy, katastrální hranice a parcelní čísla, ortofoto
+• Stažení okolí nebo celého okresu do telefonu pro práci bez signálu
 
 VLASTNÍ BODY A ZAKÁZKY
 • Nový bod z průměru GPS, klepnutím do mapy nebo přečtením souřadnic z fotky
-• Kódy bodů (obruba, šachta, vpusť…) rovnou do CSV a DXF
-• Export a import seznamu souřadnic, body řazené do zakázek s poznámkami
+• Výška z DMR 5G (±0,3 m) místo GPS z mobilu
+• Kódy bodů (obruba, šachta, vpusť…) rovnou do CSV a DXF, body řazené do zakázek
+• Automatická záloha do účtu — reset telefonu tě nepřipraví o den práce
 
 MĚŘENÍ A VYTYČOVÁNÍ
 • Vytyčování bodů, přímek a lomené osy se staničením a průběžnou odchylkou
 • Oměrné míry, plochy, protínání, rajón, volné stanovisko, kalkulačka s postupem výpočtu
-• Metr v kameře a libela pro rychlé kontroly na místě
-• Srovnání severu podle známých bodů, když kompas telefonu blbne
+• Metr v kameře, libela a srovnání severu podle známých bodů
 
 PŘESNOST NA OČÍCH
-• Stav GPS, počet družic a odhad přesnosti pořád na obrazovce
-• Vysvětlení, proč telefon měří na ±4 m, a kontrolní dvojí měření
+• Stav GPS a odhad přesnosti pořád na obrazovce; mapa, kde se dá měřit
 • Poznámka: appka je orientační pomůcka, ne měřicí přístroj — přesnost odpovídá GPS a kompasu v telefonu, ne geodetické aparatuře
 
-DO TERÉNU
-• Funguje offline — stažená data zůstanou v telefonu
-• Šetří baterii, čitelná i na ostrém slunci, ovládání jednou rukou
-• Režim levé ruky, gesta jako zkratky na oblíbené nástroje
+KDE CO FUNGUJE
+• Celá Evropa: mapa (i offline), souřadnice v národním systému 45 zemí, výšky, vlastní body, měření a vytyčování
+• Úřední body: Česko, Slovensko, Rakousko, Švýcarsko, Nizozemsko, Francie, Španělsko a tři německé spolkové země
+• Katastr: Česko, Slovensko, Polsko, Rakousko, Švýcarsko, Nizozemsko, Francie, Belgie (Vlámsko), Maďarsko, Slovinsko
+• Přesná výška terénu: Česko, Švýcarsko, Francie
+• V každé zemi appka po prvním spuštění sama ukáže, co tam umí
 
-PRO STUDENTY
-• Cvičné úlohy, poznávačka bodů a vzorce — appka se přizpůsobí, když řekneš, že jsi student
+DO TERÉNU
+• Funguje offline, šetří baterii, čitelná na slunci, ovládání jednou rukou, režim levé ruky
+• V 9 jazycích: čeština, angličtina, němčina, polština, španělština, italština, francouzština, nizozemština, portugalština
+• Pro studenty: cvičné úlohy, poznávačka bodů a vzorce
 
 ZÁKLAD A PRO
 • Základ je zdarma napořád: hledání bodů, mapa, katastr, vlastní body, oměrné, vytyčení podle seznamu, kalkulačka a další
 • Pro přidává osu, rajón, geo-fotku, sdílené zakázky pro firmu a účty s rolemi
 • Pro je zdarma — stačí o něj požádat přímo z appky
 
-KDE CO FUNGUJE
-• Celá Evropa: mapa (i offline), souřadnice v národním systému 45 zemí, výšky z geoidu, vlastní body, měření a vytyčování
-• Úřední body bodového pole: Česko, Slovensko, Rakousko, Švýcarsko, Nizozemsko, Francie, Španělsko a část Německa (Berlín, Meklenbursko-Přední Pomořansko, Bádensko-Württembersko)
-• Katastr: Česko, Slovensko, Polsko, Rakousko, Švýcarsko, Nizozemsko, Francie, Belgie (Vlámsko), Maďarsko, Slovinsko
-• Přesná výška terénu (laserový model): Česko, Švýcarsko, Francie
-• V každé zemi appka po prvním spuštění sama ukáže, co tam umí
-
 DATA A SOUKROMÍ
-Zdrojem bodů bodového pole a katastrálních podkladů jsou otevřená data ČÚZK (Český úřad zeměměřický a katastrální). K používání je potřeba účet (jméno a heslo, bez e-mailu). Poloha i obraz kamery se zpracovávají jen v telefonu; na server jdou údaje účtu, anonymní záznamy užívání a hlášení chyb. Žádná reklama. Účet jde kdykoli smazat přímo v appce. Podrobnosti v zásadách ochrany soukromí.
+Body bodového pole a katastr jsou z otevřených dat zeměměřických úřadů (ČÚZK, v cizině jejich tamní obdoby), mapa © přispěvatelé OpenStreetMap. K používání je potřeba účet (jméno a heslo, bez e-mailu). Poloha i obraz kamery se zpracovávají jen v telefonu; na server jdou údaje účtu, anonymní záznamy užívání, hlášení chyb a záloha bodů (jde vypnout). Žádná reklama. Účet jde kdykoli smazat přímo v appce.
 ```
 
 ---
+
+## Poznámky k vydání (max 500 znaků, cs-CZ)
+
+Vkládá se do *Testování / Produkce → Vytvořit vydání → Poznámky k vydání* vedle bloku `<en-US>` z `play/en/listing.md`:
+
+```
+<cs-CZ>
+• Jednoduchý režim: dvě velká tlačítka, mapa pod prstem, průvodci krok za krokem
+• Nový bod si vezme výšku z DMR 5G místo GPS z mobilu
+• Souřadnice v národním systému 45 evropských zemí; appka řekne, co která země zveřejňuje
+• Appka v 9 jazycích
+• Pro je zdarma na žádost přímo z appky
+</cs-CZ>
+```
 
 ## Ostatní pole v Console
 
@@ -152,7 +167,7 @@ Typy dat (vše *shromažďováno*, nic *sdíleno s třetími stranami*, účel v
 | Aktivita v aplikaci | Jiný obsah vytvořený uživatelem | volitelné | **záloha bodů, zakázek a nastavení do účtu** (od 25. 9. 2026 automaticky, jde vypnout), zprávy autorovi, hodnocení, body ve firmě při synchronizaci |
 | Informace a výkon aplikace | Protokoly chyb | povinné | text chyby, verze appky, druh telefonu |
 | Informace a výkon aplikace | Jiné údaje o výkonu aplikace | volitelné | model telefonu + přesnosti z Terénní zkoušky, anonymně, jde vypnout (Moje přesnost) |
-| Zařízení nebo jiné ID | ID zařízení | povinné | anonymní identifikátor odvozený z prohlížeče |
+| Zařízení nebo jiné ID | ID zařízení | povinné | anonymní identifikátor odvozený z prohlížeče; **denní hlášení provozu** od v427 — náhodný kód zařízení vytvořený appkou + verze, tarif, jazyk, systém a kód účtu jednou denně (jde vypnout v Nastavení → Účet → Soukromí; soukromi.html#hlaseni) |
 | Poloha | Přesná poloha | **NE — nesbírá se** | zpracovává se jen v telefonu; do dotazů třetích stran (ČÚZK, mapy, počasí) jde jako parametr, ale server aplikace ji neukládá |
 
 - **Fotografie/kamera:** kamera se používá jen k živému obrazu, snímky se nikam neodesílají → nedeklaruje se

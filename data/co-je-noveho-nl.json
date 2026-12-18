@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 436,
+      "datum": "2026-12-18",
+      "nadpis": "Correcties vóór de publicatie op Google Play",
+      "body": [
+        "Een lang venster (zoals de kaart „Je meet in”) wordt op een kleine telefoon of met grote tekst niet meer afgesneden — de tekst scrolt en titel en knop blijven zichtbaar.",
+        "De kaart „Je meet in” meldde voor Frankrijk, Oostenrijk en andere landen „officiële punten: nee” als je hem direct na het starten opende. Nu wacht hij op de gegevens en klopt het.",
+        "De eenvoudige modus is volledig vertaald in alle talen."
+      ]
+    },
+    {
       "v": 435,
       "datum": "2026-12-07",
       "nadpis": "Pro gratis op verzoek en overzicht wat waar werkt",

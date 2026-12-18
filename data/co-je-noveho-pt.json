@@ -2,6 +2,16 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 436,
+      "datum": "2026-12-18",
+      "nadpis": "Correções antes da publicação no Google Play",
+      "body": [
+        "Uma janela longa (como o cartão «Estás a medir em») já não fica cortada num telemóvel pequeno ou com letra grande — o texto desliza e o título e o botão ficam visíveis.",
+        "O cartão «Estás a medir em» dizia «pontos oficiais: não» para França, Áustria e outros países quando aberto logo após o arranque. Agora espera pelos dados e diz corretamente.",
+        "O modo simples está totalmente traduzido em todas as línguas."
+      ]
+    },
+    {
       "v": 435,
       "datum": "2026-12-07",
       "nadpis": "Pro grátis a pedido e o que funciona onde",

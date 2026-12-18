@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 436,
+      "datum": "2026-12-18",
+      "nadpis": "Fixes before the Google Play release",
+      "body": [
+        "A long window (such as the “Measuring in country” card) is no longer cut off on a small phone or with large text — the text scrolls and the title and button stay visible.",
+        "The “Measuring in country” card said “official points: no” for France, Austria and other countries when opened right after start-up. It now waits for the data and says it correctly.",
+        "Simple mode is fully translated into all languages."
+      ]
+    },
+    {
       "v": 435,
       "datum": "2026-12-07",
       "nadpis": "Pro free on request, and what works where",

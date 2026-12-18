@@ -267,12 +267,20 @@
     function uvod(kod, vzdy) {
         if (!kod || kod === 'CZ') return false;
         if (!vzdy && uvodVideno()[kod]) return false;
-        var k = uvodHtml(kod);
         uvodZapis(kod);
-        try {
-            if (typeof window.agAlert === 'function') window.agAlert({ title: k.title, message: k.html, okText: T('Rozumím') });
-            else toast(k.title + '. ' + k.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-        } catch (e) { swallow(e, 'uvod'); }
+        var ukaz = function () {
+            var k = uvodHtml(kod);
+            try {
+                if (typeof window.agAlert === 'function') window.agAlert({ title: k.title, message: k.html, okText: T('Rozumím') });
+                else toast(k.title + '. ' + k.html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+            } catch (e) { swallow(e, 'uvod'); }
+        };
+        // Řádek „Úřední body" se ptá js/body-svet.js (ag/lazy). Když ještě nebyl načtený, karta
+        // tvrdila „ne" i ve Francii nebo Rakousku (18. 12. 2026, nalezeno při focení do Google Play).
+        if (kod !== 'SK' && !window.AGBodySvet && window.AGLazy && typeof AGLazy.need === 'function') {
+            try { AGLazy.need('js/body-svet.js', ukaz); return true; } catch (e) { swallow(e, 'uvodNeed'); }
+        }
+        ukaz();
         return true;
     }
     // po startu: počkat, až appka běží a nic jiného neleží přes obrazovku (brána, průvodce, dialog)
