@@ -2,11 +2,11 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
-      "v": 437,
+      "v": 438,
       "datum": "2026-12-18",
-      "nadpis": "Vrijwillige bijdrage aan de maker",
+      "nadpis": "Pro blijft gratis op verzoek",
       "body": [
-        "Wie Pro heeft (gratis op verzoek), vindt in de Pro-kaart van de webversie de mogelijkheid om vrijwillig bij te dragen — een QR-code voor je bankapp in kronen of euro (SEPA). Pro blijft gratis, of je nu bijdraagt of niet."
+        "De Pro-versie is gratis voor iedereen die erom vraagt in de Pro-kaart — de maker van de app zet hem aan. Niets te betalen of bij te dragen."
       ]
     },
     {

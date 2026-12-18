@@ -2,11 +2,11 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
-      "v": 437,
+      "v": 438,
       "datum": "2026-12-18",
-      "nadpis": "Dobrowolna wpłata dla autora",
+      "nadpis": "Pro nadal za darmo na prośbę",
       "body": [
-        "Kto ma Pro (za darmo na prośbę), znajdzie w karcie Pro w wersji webowej możliwość dobrowolnego wsparcia autora — kod QR do aplikacji bankowej w koronach lub w euro (SEPA). Pro zostaje za darmo, czy wesprzesz, czy nie."
+        "Wersja Pro jest za darmo dla każdego, kto poprosi o nią w karcie Pro — autor aplikacji ją włączy. Nic się nie płaci ani nie wpłaca."
       ]
     },
     {
