@@ -2,6 +2,14 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 439,
+   "datum": "2026-12-22",
+   "nadpis": "Při navigaci jen jeden štítek",
+   "body": [
+    "Při navigaci v kameře je vidět jen jeden štítek: značka bodu tam, kde bod je. Štítek na konci zelených šipek se ukáže, jen když je bod mimo záběr (vedle nebo za zády)."
+   ]
+  },
+  {
    "v": 438,
    "datum": "2026-12-18",
    "nadpis": "Pro zůstává zdarma na žádost",

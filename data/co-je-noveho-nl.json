@@ -2,6 +2,14 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 439,
+      "datum": "2026-12-22",
+      "nadpis": "Maar één label tijdens navigatie",
+      "body": [
+        "Bij navigeren met de camera zie je nu maar één label: de puntmarkering waar het punt is. Het label aan het eind van de groene pijlen verschijnt alleen als het punt buiten beeld is (opzij of achter je)."
+      ]
+    },
+    {
       "v": 438,
       "datum": "2026-12-18",
       "nadpis": "Pro blijft gratis op verzoek",

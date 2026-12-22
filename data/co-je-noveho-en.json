@@ -2,6 +2,14 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 439,
+      "datum": "2026-12-22",
+      "nadpis": "Only one label while navigating",
+      "body": [
+        "When navigating in the camera you now see only one label: the point marker where the point is. The label at the end of the green arrows appears only when the point is out of view (to the side or behind you)."
+      ]
+    },
+    {
       "v": 438,
       "datum": "2026-12-18",
       "nadpis": "Pro stays free on request",
