@@ -1,6 +1,6 @@
 {
-  "vydani": "2026-12-21",
-  "uvodnik": "Vydání 21. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-22",
+  "uvodnik": "Vydání 22. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
       "rubrika": "Z domova",
@@ -13,6 +13,30 @@
       "zdroj": "ČÚZK",
       "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
       "datum": "2026-08-25"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Beyond the Fence Line",
+      "perex": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house.",
+      "telo": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house. Yet many of the perimeter security strategies historically deployed to protect these massive campuses were developed decades ago. As operators invest billions of dollars in building some of the world’s most technologically advanced facilities, an important question must be asked: Why protect them with yesterday’s perimeter detection technology when modern spatial technologies offer so much more? Three-dimensional light detection and ranging (3D lidar) is changing how security professionals think about perimeter protection. When combined w",
+      "body": [],
+      "proc": "",
+      "zdroj": "LiDAR Magazine",
+      "odkaz": "https://lidarmag.com/2026/12/21/beyond-the-fence-line/?utm_source=rss&utm_medium=rss&utm_campaign=beyond-the-fence-line",
+      "datum": "2026-12-22"
+    },
+    {
+      "rubrika": "Akce",
+      "top": false,
+      "nadpis": "66th meeting of the U.S. Government’s Civil GPS Service Interface Committee",
+      "perex": "The 66th meeting of the U.S. Government’s Civil GPS Service Interface Committee (CGSIC) will be hosted by the U.S.",
+      "telo": "The 66th meeting of the U.S. Government’s Civil GPS Service Interface Committee (CGSIC) will be hosted by the U.S. Department of Transportation (DOT) Office of Positioning, Navigation, Timing (PNT) & Spectrum Management and the U.S. Coast Guard (USCG) Navigation Center (NAVCEN). The meeting will be held on 26 & 27 April 2027 at the Department of Transportation Headquarters building in Washington, DC. DOT serves as the civil lead for the Global Positioning System (GPS) and chairs the CGSIC in this capacity. NAVCEN fulfills duties as Deputy Chair and Executive Secretariat for the CGSIC. Agendas for the CGSIC Subcommittee and Plenary sessions will include presentations on the operational status",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/21/66th-meeting-of-the-u-s-governments-civil-gps-service-interface-committee/?utm_source=rss&utm_medium=rss&utm_campaign=66th-meeting-of-the-u-s-governments-civil-gps-service-interface-committee",
+      "datum": "2026-12-21"
     },
     {
       "rubrika": "Technologie",
@@ -72,30 +96,6 @@
       "proc": "",
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/12/08/in-passing-don-wilson/?utm_source=rss&utm_medium=rss&utm_campaign=in-passing-don-wilson",
-      "datum": "2026-12-09"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "Carlson Takeoff R14 Introduces New Tools and Enhancements",
-      "perex": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material c…",
-      "telo": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material calculations, and construction project workflows. Version R14 includes the AutoCAD 2026 engine built-in, and includes Carlson Point Cloud features not found in other versions of Carlson Takeoff. One of the major additions in R14 is improved Surface Management through Custom Layer Targets, giving users more flexibility when organizing and calculating project quantities. Users can now define custom targets for non-surface design features, such as landscaping and lighting, as well as calculate volum",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/08/carlson-takeoff-r14-introduces-new-tools-and-enhancements/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-takeoff-r14-introduces-new-tools-and-enhancements",
-      "datum": "2026-12-09"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "Carlson Survey OEM 2027 Delivers New Tools and Improved Efficiency for Surveyors",
-      "perex": "Maysville, Kentucky, USA (November 9, 2026) – Carlson Software announces the release of Carlson Survey OEM 2027 , the latest version of its industry-leading office software for land surveyors.",
-      "telo": "Maysville, Kentucky, USA (November 9, 2026) – Carlson Software announces the release of Carlson Survey OEM 2027 , the latest version of its industry-leading office software for land surveyors. Carlson Survey OEM 2027 includes the AutoCAD® 2026 engine built-in , allowing users who prefer to run on AutoCAD the option to do so without the need to sustain a separate AutoCAD subscription. The new release brings a variety of enhancements designed to streamline everyday surveying tasks, improve data processing, and give users greater flexibility and control over their projects. Multiple Point Spreadsheet Editor Among the highlights in Carlson Survey OEM 2027 is a new Multiple Point Spreadsheet Edit",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/08/carlson-survey-oem-2027-delivers-new-tools-and-improved-efficiency-for-surveyors/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-survey-oem-2027-delivers-new-tools-and-improved-efficiency-for-surveyors",
       "datum": "2026-12-09"
     }
   ]
