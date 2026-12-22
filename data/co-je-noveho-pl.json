@@ -2,6 +2,14 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 439,
+      "datum": "2026-12-22",
+      "nadpis": "Podczas nawigacji tylko jedna etykieta",
+      "body": [
+        "Podczas nawigacji w kamerze widać tylko jedną etykietę: znacznik punktu tam, gdzie punkt jest. Etykieta na końcu zielonych strzałek pojawia się tylko, gdy punkt jest poza kadrem (z boku lub za tobą)."
+      ]
+    },
+    {
       "v": 438,
       "datum": "2026-12-18",
       "nadpis": "Pro nadal za darmo na prośbę",

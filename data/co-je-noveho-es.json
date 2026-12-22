@@ -2,6 +2,14 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 439,
+      "datum": "2026-12-22",
+      "nadpis": "Solo una etiqueta al navegar",
+      "body": [
+        "Al navegar con la cámara solo ves una etiqueta: el marcador del punto donde está el punto. La etiqueta al final de las flechas verdes aparece solo cuando el punto está fuera de la vista (a un lado o detrás)."
+      ]
+    },
+    {
       "v": 438,
       "datum": "2026-12-18",
       "nadpis": "Pro sigue gratis bajo solicitud",

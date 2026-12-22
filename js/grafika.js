@@ -2575,7 +2575,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             window._sensorPitchRaw = cameraPitchDown;   // #4: SYROVÝ sklon PŘED korekcí (viz výše)
             if (window.AGVisualTrack && window.AGVisualTrack.enabled) { var _vc2 = window.AGVisualTrack.getCorrection(); if (_vc2 && _vc2.dpitch != null) cameraPitchDown += _vc2.dpitch; }
             window._arProj = { pitch: cameraPitchDown, roll: imgRoll, halfH: halfH, halfV: halfV };
-            let highlightedPointData = null; let renderedCount = 0;
+            let highlightedPointData = null; let renderedCount = 0; let _hiNaObrazovce = false;
             // Kolik bodů spolklo POUZE omezení „max značek v AR" (ne filtry, ne dosah).
             // Bez tohohle čísla uživatel nemá jak poznat, že na hustém staveništi kouká
             // na neúplný obraz — a strop je přitom skrytý na posuvníku v Nastavení.
@@ -2704,6 +2704,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                         const _tf = `translate3d(${_px}px, ${_py}px, 0) translate(-50%, -50%) scale(${scale})`;
                         if (pt._tfLast !== _tf) { pt.element.style.transform = _tf; pt._tfLast = _tf; }
                         if (pt._opLast !== '1') { pt.element.style.opacity = '1'; pt.element.style.pointerEvents = 'auto'; pt._opLast = '1'; }
+                        // značka navigovaného bodu je v záběru → druhý štítek (na konci pásu šipek) netřeba
+                        if (_isHi && _px >= 0 && _px <= _ovW && _py >= 0 && _py <= _ovH) _hiNaObrazovce = true;
                         const _dTxt = `${distance.toFixed(1).replace('.', ',')} m`;
                         if (pt._dLast !== _dTxt) { pt.distElement.innerText = _dTxt; pt._dLast = _dTxt; }
                     }
@@ -2743,6 +2745,12 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 else if (Math.abs(diff) <= 35) { arrStraight.style.display = 'block'; arHudArrowContainer.style.transform = `perspective(800px) rotateX(65deg) rotateZ(${diff}deg)`; } else if (diff < -35 && diff >= -110) { arrLeft.style.display = 'block'; arHudArrowContainer.style.transform = `perspective(800px) rotateX(65deg)`; } else if (diff > 35 && diff <= 110) { arrRight.style.display = 'block'; arHudArrowContainer.style.transform = `perspective(800px) rotateX(65deg)`; } else { arrUturn.style.display = 'block'; arHudArrowContainer.style.transform = `perspective(800px) rotateX(65deg)`; }
                 arHudDist.innerText = `${highlightedPointData.dist.toFixed(1).replace('.', ',')} m`;
                 arHudName.innerText = `#${highlightedPointData.name}`;
+                // JEDEN ŠTÍTEK (22. 12. 2026, uživatel: „při navigaci se mi zobrazují dvě tabulky, chci jen
+                // jednu jako dřív — tam, kde je bod"): když je značka cíle v záběru kamery, štítek na konci
+                // pásu šipek (#ar-hud-info) se schová — značka sama ukazuje jméno i vzdálenost. Štítek se
+                // vrátí, jen když je bod mimo záběr (vedle, za zády), aby bylo vidět, kam a jak daleko.
+                const _infoDisp = _hiNaObrazovce ? 'none' : '';
+                if (arHudInfo.style.display !== _infoDisp) arHudInfo.style.display = _infoDisp;
 
             } else { arHud.style.display = 'none'; }
         }

@@ -2,6 +2,14 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 439,
+      "datum": "2026-12-22",
+      "nadpis": "Beim Navigieren nur ein Schild",
+      "body": [
+        "Beim Navigieren in der Kamera siehst du nur noch ein Schild: die Punktmarke dort, wo der Punkt ist. Das Schild am Ende der grünen Pfeile erscheint nur, wenn der Punkt außerhalb des Bildes ist (seitlich oder hinter dir)."
+      ]
+    },
+    {
       "v": 438,
       "datum": "2026-12-18",
       "nadpis": "Pro bleibt kostenlos auf Anfrage",
