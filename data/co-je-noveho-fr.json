@@ -2,6 +2,16 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Cadastre complet, calques moitié-moitié",
+      "body": [
+        "Le cadastre sur votre propre carte s'affiche en entier : pendant le chargement des limites de parcelles (ou avec un signal faible), le plan cadastral reste dessous — plus de zones sans limites.",
+        "Carte et calques : Fond contient Carte et Orthophoto, Calques contient Cadastre, Parcelles et Pays de mesure.",
+        "Réglages réduits à ce que l'appli contient vraiment."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "Une appli allégée : l'essentiel",

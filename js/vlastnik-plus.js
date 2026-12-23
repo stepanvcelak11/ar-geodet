@@ -714,6 +714,8 @@
         var reg = window.AGReg || null;
         var jm = function (k) {
             if (/^jr:/.test(k)) return 'Jednoduchý režim: ' + k.slice(3);
+            // v445: základní úkony osekané appky (js/zaklad.js → AGZaklad.popisy)
+            if (/^z:/.test(k)) { try { var zp = window.AGZaklad && AGZaklad.popisy && AGZaklad.popisy[k]; return 'Základ: ' + (zp || k.slice(2)); } catch (e) { return k; } }
             try { var t = reg && reg.get ? reg.get(k) : null; return t && t.vl ? t.vl : k; } catch (e) { return k; }
         };
         var rows = g.zarizeniNastroje.map(function (r) { return { k: jm(r.k), n: +r.lidi || 0, raw: r.k, klik: +r.n || 0 }; });
