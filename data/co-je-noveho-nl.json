@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 443,
+      "datum": "2026-12-23",
+      "nadpis": "Tekening uit codes, GSI en LandXML, één rapport",
+      "body": [
+        "Tekening uit codes: punten met dezelfde code worden in meetvolgorde tot een lijn verbonden (/Z begint, /K eindigt, /U sluit een gebouw). Lijnen gaan naar DXF op lagen KOD_code en naar LandXML; putten, palen en bomen blijven punten.",
+        "Nieuwe exports GSI-16 (Leica) en LandXML 1.2 — in Mijn punten → Export, formaatschuif.",
+        "Opdrachtrapport: één document met schets, punten met code en nauwkeurigheid, lijnen met lengte en oppervlakte en uitzetten ontwerp → werkelijk. Afdrukken / PDF gaat via de browser, dus het werkt zonder bereik. Te vinden in Mijn punten → Export / Import en in Hulpmiddelen."
+      ]
+    },
+    {
       "v": 442,
       "datum": "2026-12-23",
       "nadpis": "Snellere start",
