@@ -145,6 +145,7 @@ async def main():
             ctx = await browser.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 780})
             await ctx.add_init_script(BOOT_ADMIN)
             page = await ctx.new_page()
+            await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
             chyby = []
             page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
             await nacti(page, "typeof window.AGNotify === 'object' && typeof window.AGStatusBar === 'object'")

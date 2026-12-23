@@ -90,6 +90,7 @@ async def tap(page, drz_ms):
 async def novy(ctx_maker, boot):
     ctx = await ctx_maker(boot)
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     await page.goto(URL, wait_until='load')
     # ⚠⚠ NA ODLOZENY MODUL SE NECEKA PEVNOU PAUZOU. js/vlastnik.js je
     #   `type="ag/lazy"`, takze ho js/lazy-load.js dotahuje az po prvnim obraze.

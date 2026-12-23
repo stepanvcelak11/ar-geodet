@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "Abgespeckte App: nur das Wesentliche",
+      "body": [
+        "Die App ist jetzt auf das Wesentliche reduziert: einen amtlichen Punkt finden, einen eigenen Punkt speichern und wiederfinden — in AR, auf der Karte und im Split.",
+        "Geblieben: Neuer Punkt (aus GPS oder der Karte), Meine Punkte mit Export, die Punktkarte mit Führe mich, die Karte mit deinem Stil, Orthofoto und Kataster, Einstellungen.",
+        "Andere Werkzeuge sind vorerst ausgeblendet, nicht gelöscht. Fehlt dir etwas? Schreib dem Autor (Menü Mehr), dann kommt es zurück."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Zeichnung aus Codes, GSI und LandXML, ein Protokoll",

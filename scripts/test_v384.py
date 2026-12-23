@@ -94,6 +94,7 @@ async def stranka(br, url, init, chyby):
     ctx = await br.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True,
                                geolocation={'latitude': LAT, 'longitude': LNG, 'accuracy': 3}, permissions=['geolocation'], service_workers='block')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     page.on('pageerror', lambda e: chyby.append('pageerror: ' + str(e)))
 
     async def route_vse(route, request):

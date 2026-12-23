@@ -92,6 +92,9 @@
     })();
     </script>
     <title>QTRIG</title>
+    <!-- ZÁKLAD (v444, odpojitelné: smaž řádek + js/zaklad.js → plná appka): osekaná appka pro vydání,
+         schované nástroje se nestahují ani neukazují. Synchronně v <head>, ať schovaná tlačítka neprobliknou. -->
+    <script src="js/zaklad.js"></script>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f1216">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -136,8 +139,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=443">
-    <link rel="stylesheet" href="css/style.css?v=443">
+    <link rel="stylesheet" href="css/tokens.css?v=444">
+    <link rel="stylesheet" href="css/style.css?v=444">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -247,6 +250,9 @@
         (function () {
             try {
                 if (localStorage.getItem('agJednoduchy_v1') !== '1') return;
+                // ZÁKLAD (v444, js/zaklad.js výš v <head>): Jednoduchý režim je schovaný a jeho modul se
+                // nestáhne — plachta by pak zůstala navždy. Takový uživatel dostane klasickou appku.
+                if (window.AGZaklad && AGZaklad.aktivni() && AGZaklad.off('js/jednoduchy-rezim.js')) return;
                 document.documentElement.classList.add('ag-jr-prelock');
                 // Předběhnout frontu se musí přes AGLazy.need(): ten si položku
                 // z fronty VYNDÁ a vloží hned. Vlastní <script> by soubor stáhl
@@ -268,7 +274,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=443">
+    <link rel="stylesheet" href="css/vylepseni.css?v=444">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je

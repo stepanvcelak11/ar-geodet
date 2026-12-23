@@ -108,6 +108,7 @@ async def nacti(page, cekej_na='true'):
 async def test_zapnuti(ctx):
     print('\n--- A) prepinac zapne rezim a prebal opravdu prekryva appku ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "!!document.getElementById('ag-jr-switch')")
@@ -171,6 +172,7 @@ async def test_zapnuti(ctx):
 async def test_provoz(ctx):
     print('\n--- B) novy bod z GPS, C) rucne, D) seznam, E) navigace ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "!!(window.AGJednoduchy && document.getElementById('ag-jr'))")
@@ -379,6 +381,7 @@ async def test_provoz(ctx):
 async def test_po_restartu(ctx):
     print('\n--- G) se zapnutou volbou naskoci rezim sam po startu appky ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     stazeno = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
@@ -437,6 +440,7 @@ async def test_po_restartu(ctx):
 async def test_nazev(ctx):
     print('\n--- I) nazev bodu se predvyplni i bez rozjete serie ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "!!(window.AGJednoduchy && typeof window.addImportedPoints === 'function')")

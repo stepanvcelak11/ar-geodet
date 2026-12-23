@@ -51,7 +51,11 @@
     // Porovnání je schválně přísné. Volné „obsahuje" by u `js/kos.js` vyplo i
     // `js/kos-neco.js`… ne, ale u krátkých id (`ar`, `kos`) by se to stát
     // mohlo a vypnout omylem půlku aplikace je horší než nevypnout nic.
+    // ZÁKLAD (v444, js/zaklad.js): osekaná appka — co není na jeho seznamu, je vypnuté stejně,
+    //   jako by to vypnul vlastník. Rozhoduje AGZaklad.off; seznam vlastníka platí navíc.
+    function zaklad() { try { return !!(window.AGZaklad && AGZaklad.aktivni()); } catch (e) { return false; } }
     function off(co) {
+        if (co && zaklad()) { try { if (AGZaklad.off(co)) return true; } catch (e) { swallow(e, 'zaklad'); } }
         if (!co || !_off.length) return false;
         var s = String(co);
         for (var i = 0; i < _off.length; i++) {
@@ -205,7 +209,7 @@
     //     Musí to být v CAPTURE fázi, aby to předběhlo inline `onclick`.
     document.addEventListener('click', function (e) {
         try {
-            if (!_off.length) return;
+            if (!_off.length && !zaklad()) return;
             var tile = e.target && e.target.closest ? e.target.closest('.tool-tile,[data-tool],[data-k]') : null;
             if (!tile) return;
             var k = klicDlazdice(tile);

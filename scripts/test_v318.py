@@ -73,6 +73,7 @@ async def beh(url):
         # ---- A: brána ----------------------------------------------------------------
         ctx = await br.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
         page = await ctx.new_page()
+        await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
         page.on('pageerror', lambda e: chyby.append('pageerror: ' + str(e)))
         await page.goto(url, wait_until='domcontentloaded', timeout=45000)
         await page.wait_for_timeout(4300)   # klepnout těsně před pojistkou startu (6 s od load)
@@ -105,6 +106,7 @@ async def beh(url):
         ctx = await br.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
         await ctx.add_init_script(BOOT_VL)
         page = await ctx.new_page()
+        await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
         await page.goto(url, wait_until='load', timeout=45000)
         await page.wait_for_timeout(2500)
         await page.evaluate("() => { if (typeof window.startAppFromWelcome === 'function') startAppFromWelcome(); }")

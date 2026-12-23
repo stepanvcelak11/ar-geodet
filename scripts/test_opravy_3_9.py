@@ -144,6 +144,7 @@ async def nacti(page, cekej_na='true'):
 async def test_kos(ctx):
     print('\n--- A) kos pobere i hromadne smazani ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.deleteCustomPoint === 'function'")
@@ -224,6 +225,7 @@ ZAKAZANE = """() => {
 async def test_hledani_prava(ctx):
     print('\n--- B) hledani neodkryje, co zakazala role ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGUcty === 'object' && typeof window.AGReg === 'object'")
@@ -268,6 +270,7 @@ async def test_hledani_prava(ctx):
 async def test_hledani_nazvu(ctx):
     print('\n--- C) nastroj se najde pod jmenem, ktere appka ukazuje ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     await nacti(page, "typeof window.AGReg === 'object'")
     await page.evaluate("() => { const m = document.getElementById('tools-modal'); if (m) m.style.display = 'flex'; }")
     await page.evaluate("() => window.AGLazy && AGLazy.flush()")
@@ -316,6 +319,7 @@ async def test_hledani_nazvu(ctx):
 async def test_blokace(ctx, base):
     print('\n--- D) zablokovany ucet se do minuty sam odhlasi ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     pocet = {'config': 0}
@@ -428,6 +432,7 @@ async def test_rozcestniky(ctx):
     """E) slouceny nastroj nesmi stat vedle svych polozek - v seznamu ANI v kolecku."""
     print('\n--- E) sloucene nastroje: rozcestnik ano, polozky samostatne ne ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGUkony === 'object' && typeof window.AGReg === 'object'")
@@ -500,6 +505,7 @@ async def test_konzole_vlastnika(ctx):
     """F) konzole vlastnika se po zavreni otevreneho nastroje sama vrati."""
     print('\n--- F) konzole vlastnika se vraci ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGVlastnik === 'object'")

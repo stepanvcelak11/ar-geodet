@@ -52,6 +52,7 @@ URL = None
 LAT0, LNG0 = 50.0800, 14.4200
 
 BOOT = """
+localStorage.setItem("agPlnaVerze_v1", "1");  // v444: plná appka (js/zaklad.js)
   localStorage.setItem('agTutProSeen','1');
   localStorage.setItem('agBrifinkAuto','0'); localStorage.setItem('agDomov_v1',JSON.stringify({auto:false}));
   localStorage.setItem('arSurveyor','Stepan');

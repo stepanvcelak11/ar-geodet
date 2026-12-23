@@ -100,6 +100,7 @@ async def main():
             ctx = await browser.new_context(locale='cs-CZ', viewport={'width': 412, 'height': 915})
             await ctx.add_init_script(BOOT.replace('__FAKE__', json.dumps(FAKE)))
             page = await ctx.new_page()
+            await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
             errs = []
             page.on('pageerror', lambda e: errs.append(str(e) + ' || ' + str(getattr(e, 'stack', ''))[:400]))
             await page.goto(URL, wait_until='load')

@@ -2,6 +2,16 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "Odchudzona aplikacja: tylko to, co ważne",
+      "body": [
+        "Aplikacja jest teraz okrojona do podstaw: znaleźć punkt urzędowy, zapisać własny punkt i znów go odnaleźć — w AR, na mapie i w podziale.",
+        "Zostaje: Nowy punkt (z GPS lub z mapy), Moje punkty z eksportem, karta punktu z Prowadź mnie, mapa w Twoim stylu, ortofotomapa i kataster, Ustawienia.",
+        "Pozostałe narzędzia są na razie ukryte, nie usunięte. Czegoś brakuje? Napisz do autora (menu Więcej), a wrócimy to."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Rysunek z kodów, GSI i LandXML, jeden protokół",

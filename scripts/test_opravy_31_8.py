@@ -147,6 +147,7 @@ async def main():
                                             geolocation={'latitude': 50.08, 'longitude': 14.43, 'accuracy': 3})
             await ctx.add_init_script(BOOT)
             page = await ctx.new_page()
+            await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
             chyby = []
             page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
             cdp = await ctx.new_cdp_session(page)
