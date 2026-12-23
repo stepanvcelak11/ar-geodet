@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Full cadastre, layers split evenly",
+      "body": [
+        "The cadastre on your own map is now drawn in full: while parcel boundaries load (or on a weak signal) the cadastral map stays underneath — no more spots without boundaries.",
+        "Map and layers: Base has Map and Orthophoto, Layers has Cadastre, Parcels and Survey country.",
+        "Settings trimmed to what the app actually has."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "A trimmed-down app: just the essentials",

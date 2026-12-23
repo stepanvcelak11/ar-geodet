@@ -48,7 +48,14 @@
     function wms() { try { return (typeof katastrLayer !== 'undefined' && katastrLayer) ? katastrLayer : null; } catch (e) { return null; } }
     // aktivní = hranice kreslí vektor (a WMS má být pryč); bez signálu zůstává WMS — Stáhnout oblast
     // má jeho dlaždice v cache, kdežto RÚIAN se bez sítě nezeptáš
-    function aktivni() { return katastrOn() && vektorNaMape() && cesko() && navigator.onLine !== false; }
+    // ⚠ OPRAVA v445 (23. 12. 2026, uživatel: „u katastru se ne všechno obtáhne"): WMS se sundával,
+    //   jakmile platily podmínky výš — i pod přiblížením 16 (kde se vektor nestahuje vůbec) a i v
+    //   místech, kam vektor ještě nedoběhl nebo kde dotaz selhal. Hranice pak byly jen kusem.
+    //   Teď: chce() = vektor se má stahovat a kreslit; aktivni() = navíc je CELÝ výřez stažený —
+    //   teprve pak WMS pryč. Do té doby kreslí obojí (WMS pod, vektor přes), nikde díra.
+    function chce() { var m = lmap(); return katastrOn() && vektorNaMape() && cesko() && navigator.onLine !== false && !!m && m.getZoom() >= MIN_Z; }
+    function pokryto() { var b = vyrez(); if (!b) return false; var ch = chybejici(b); return !!ch && !ch.length; }
+    function aktivni() { return chce() && pokryto(); }
 
     // ---- data z RÚIAN ------------------------------------------------------------------
     function fetchTO(url, ms) {
@@ -76,8 +83,26 @@
         return fetchTO(url(bb, offset), 15000).then(function (r) { return r.json(); }).then(function (j) {
             if (!j || j.error) throw new Error((j && j.error && j.error.message) || 'RÚIAN neodpověděl');
             (j.features || []).forEach(pridej);
-            if (j.exceededTransferLimit && (j.features || []).length >= STRANKA && stran < MAX_STRAN) return stahni(bb, offset + STRANKA, stran + 1);
-            return true;
+            // RÚIAN vrací víc stran, ať už pozná plný limit podle příznaku, nebo jen podle plné strany
+            var dalsiStrana = j.exceededTransferLimit || (j.features || []).length >= STRANKA;
+            if (dalsiStrana && stran < MAX_STRAN) return stahni(bb, offset + STRANKA, stran + 1);
+            return !dalsiStrana;   // false = strop stran, v obdélníku zůstaly nestažené parcely
+        });
+    }
+    // obdélník buněk [i0..i1] × [j0..j1]: jeden dotaz; když narazí na strop stran, rozpůlí se a dotáhne
+    // po polovinách (buňky se označí jako stažené, jen když je jejich kus opravdu celý)
+    function stahniBunky(i0, i1, j0, j1) {
+        var bb = [i0 * BUNKA_LNG, j0 * BUNKA_LAT, (i1 + 1) * BUNKA_LNG, (j1 + 1) * BUNKA_LAT];
+        return stahni(bb, 0, 1).then(function (cele) {
+            var jedna = i0 === i1 && j0 === j1;
+            if (cele || jedna) {
+                for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) _bunky[klic(i, j)] = 1;
+                prekresli();
+                return;
+            }
+            _stat.pulek = (_stat.pulek || 0) + 1;
+            if (i1 - i0 >= j1 - j0) { var im = Math.floor((i0 + i1) / 2); return stahniBunky(i0, im, j0, j1).then(function () { return stahniBunky(im + 1, i1, j0, j1); }); }
+            var jm = Math.floor((j0 + j1) / 2); return stahniBunky(i0, i1, j0, jm).then(function () { return stahniBunky(i0, i1, jm + 1, j1); });
         });
     }
 
@@ -97,22 +122,21 @@
         } catch (e) { swallow(e, 'vyrez'); return null; }
     }
     function nacti() {
-        if (!aktivni()) { prekresli(); return; }
-        var m = lmap(); if (!m || m.getZoom() < MIN_Z) { prekresli(); return; }
+        if (!chce()) { prekresli(); return; }
         if (_busy) { _znovu = true; return; }
         var b = vyrez(); if (!b) return;
         var ch = chybejici(b);
         if (!ch || !ch.length) { prekresli(); return; }
-        if (Object.keys(_by).length > STROP) { _by = {}; _bunky = {}; _seznam = null; }
-        // obálka chybějících buněk (většinou souvislý pás na kraji výřezu) = jeden dotaz
+        if (Object.keys(_by).length > STROP) { _by = {}; _bunky = {}; _seznam = null; ch = chybejici(b) || []; }
+        // ⚠ v445: obálka chybějících buněk = jeden dotaz jako dřív, ale když RÚIAN narazí na strop
+        //   6 × 1000 parcel (hustá zástavba, velký výřez), dřív se zbytek nestáhl a buňky se přesto
+        //   označily jako hotové — díra v hranicích do reloadu. Teď se obdélník rozpůlí a dotáhne.
         var i0 = Infinity, i1 = -Infinity, j0 = Infinity, j1 = -Infinity;
         ch.forEach(function (c) { i0 = Math.min(i0, c[0]); i1 = Math.max(i1, c[0]); j0 = Math.min(j0, c[1]); j1 = Math.max(j1, c[1]); });
-        var bb = [i0 * BUNKA_LNG, j0 * BUNKA_LAT, (i1 + 1) * BUNKA_LNG, (j1 + 1) * BUNKA_LAT];
         _busy = true;
-        stahni(bb, 0, 1).then(function () {
-            for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) _bunky[klic(i, j)] = 1;
-            _stat.posledni = '';
-        }).catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); })
+        prekresli();   // nový kus výřezu ještě není stažený → WMS zpátky hned, ne až po dotazu
+        stahniBunky(i0, i1, j0, j1).then(function () { _stat.posledni = ''; })
+            .catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); })
             .then(function () { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } });
     }
     function naplanuj() { clearTimeout(_tik); _tik = setTimeout(nacti, 350); }
@@ -124,10 +148,10 @@
         return _fc;
     }
     function prekresli() {
-        var m = ml(), on = aktivni();
+        var m = ml(), on = aktivni(), kresli = on || chce();
         if (m) {
             hook(m);
-            try { var src = m.getSource && m.getSource('parcely'); if (src && src.setData) src.setData(on ? sestav() : PRAZDNE); } catch (e) { swallow(e, 'setData'); }
+            try { var src = m.getSource && m.getSource('parcely'); if (src && src.setData) src.setData(kresli ? sestav() : PRAZDNE); } catch (e) { swallow(e, 'setData'); }
         }
         // 3D pohled má týž styl (a tedy i zdroj 'parcely'): stejná data, když je karta Katastr zapnutá
         try { var m3 = window.AGPohled3d && AGPohled3d.mapa && AGPohled3d.mapa(); if (m3 && m3.getSource) { hook3d(m3); var s3 = m3.getSource('parcely'); if (s3 && s3.setData) s3.setData((katastrOn() && cesko()) ? sestav() : PRAZDNE); } } catch (e) { swallow(e, '3d'); }

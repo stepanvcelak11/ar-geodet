@@ -2,6 +2,16 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Catasto completo, livelli metà e metà",
+      "body": [
+        "Il catasto sulla tua mappa ora si disegna tutto: mentre i confini delle particelle si caricano (o con segnale debole) sotto resta la mappa catastale — niente più zone senza confini.",
+        "Mappa e livelli: in Base ci sono Mappa e Ortofoto, in Livelli Catasto, Particelle e Paese di rilievo.",
+        "Impostazioni ridotte a ciò che l'app ha davvero."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "App alleggerita: solo l'essenziale",

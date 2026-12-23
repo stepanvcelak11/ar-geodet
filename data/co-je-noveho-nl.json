@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Volledig kadaster, lagen half om half",
+      "body": [
+        "Het kadaster op je eigen kaart wordt nu volledig getekend: zolang de perceelgrenzen laden (of bij zwak signaal) blijft de kadasterkaart eronder — geen plekken meer zonder grenzen.",
+        "Kaart en lagen: onder Ondergrond staan Kaart en Luchtfoto, onder Lagen Kadaster, Percelen en Meetland.",
+        "Instellingen ingekort tot wat de app echt heeft."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "Uitgeklede app: alleen het belangrijkste",

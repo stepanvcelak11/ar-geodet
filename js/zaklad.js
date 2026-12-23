@@ -48,7 +48,8 @@
         // Pro (zdarma na požádání), novinky, zpětná vazba — tudy si lidi řeknou o nástroje zpátky
         'pro-karta.js', 'pro-prehled.js', 'pro-koupe.js', 'co-je-noveho.js', 'historie-aktualizaci.js', 'zpetna-vazba.js',
         // vlastník appky (konzole, přehled používání, vydávání verzí)
-        'vlastnik.js', 'vlastnik-plus.js', 'sprava-appky.js', 'pro-klice.js', 'prodej-konzole.js', 'hlaseni-provozu.js'
+        'vlastnik.js', 'vlastnik-plus.js', 'sprava-appky.js', 'pro-klice.js', 'prodej-konzole.js', 'hlaseni-provozu.js',
+        'moje-aktivita.js'   // konzole vlastníka → Přehled užívání (v445)
     ];
     // Nástroje z registru, které zůstávají (zatím žádný — tlačítko Nástroje je schované).
     var NASTROJE = [];
@@ -66,7 +67,11 @@
         '#ag-domov [data-agd="poslat"]', '#ag-domov [data-agd="nacist"]',      // Domů: přenos zakázky,
         '#ag-domov [data-agd="qr"]', '#ag-domov [data-agd="skenovat"]',        //       body přes QR,
         '#ag-domov [data-agd="jednoduchy"]',                                    //       Jednoduchý režim,
-        '#ag-domov [data-agd="pocasi"]', '#ag-domov [data-agd="brifink"]'       //       celé počasí a brífink
+        '#ag-domov [data-agd="pocasi"]', '#ag-domov [data-agd="brifink"]',      //       celé počasí a brífink
+        // Nastavení (v445, uživatel: „celé projít, ať je tam jen to, co je potřeba"):
+        '.st-row:has(#s-tool-sort)', '.st-row:has(#agp-gps)',                  // řazení nástrojů, GPS v nástrojích
+        '#s-zeme-sim', '#s-mapa-vektor-vice', '.set-h:has(+ #s-mapa-vektor-vice)', // simulace země, adresa dat mapy
+        '#ag-prehled-menu-btn', '#set-mirror-ag-prehled-menu-btn'               // Co je v Pro (vypisuje schované nástroje)
     ];
 
     var plna = false;
@@ -103,13 +108,57 @@
         document.documentElement.classList.add('ag-zaklad');
         var st = document.createElement('style');
         st.id = 'ag-zaklad-css';
-        st.textContent = SKRYT.map(function (s) { return 'html.ag-zaklad ' + s.split(', ').join(', html.ag-zaklad '); }).join(',\n') + '{display:none!important;}';
+        // každý selektor zvlášť: prohlížeč, který nezná třeba :has(), zahodí jen to jedno pravidlo, ne všechna
+        st.textContent = SKRYT.map(function (s) { return 'html.ag-zaklad ' + s.split(', ').join(', html.ag-zaklad ') + '{display:none!important;}'; }).join('\n');
         (document.head || document.documentElement).appendChild(st);
         // Mapa a vrstvy: záložka Nástroje pryč úplně (ukazatel záložek se počítá z jejich počtu)
         try { if (localStorage.getItem('agMapaPanelTab') === 'nastroje') localStorage.setItem('agMapaPanelTab', 'vrstvy'); } catch (e) { /* nic */ }
-        var uklid = function () { var b = document.querySelector('#ms-tabs [data-ms-tab="nastroje"]'); if (b) b.remove(); };
+        var uklid = function () { var b = document.querySelector('#ms-tabs [data-ms-tab="nastroje"]'); if (b) b.remove(); rozloz(); };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', uklid); else uklid();
     }
+
+    // PANEL MAPA A VRSTVY půl na půl (v445, uživatel: „v Podkladu je toho víc, ve Vrstvách jen Parcely —
+    // rozstřít, ať není jedno obrovský a jedno malý"). Katastr je VRSTVA přes podklad (přepínač, ne
+    // třetí podklad), tak jde do Vrstev jako řádek; Země měření (odkud jsou katastr a body) za ním.
+    // Podklad = Mapa a Ortofoto, styl mapy, otáčení. Prvky se jen přesunou (id, onclick, zámek Pro zůstanou).
+    function rozloz() {
+        var kat = document.getElementById('btn-katastr'), rows = document.querySelector('#map-sheet section[data-ms-tab="vrstvy"] .ms-rows');
+        if (!kat || !rows || kat.parentNode === rows) return;
+        if (!kat.querySelector('.ms-kat-t')) {
+            var t = document.createElement('span'); t.className = 'ms-kat-t';
+            Array.prototype.slice.call(kat.querySelectorAll('b, small')).forEach(function (x) { t.appendChild(x); });
+            kat.appendChild(t);
+        }
+        rows.insertBefore(kat, rows.firstChild);
+        var zeme = document.getElementById('ms-zeme');
+        if (zeme && rows.parentNode) rows.parentNode.appendChild(zeme);
+    }
+    if (aktivni) {
+        var st2 = document.createElement('style');
+        st2.id = 'ag-zaklad-panel-css';
+        st2.textContent = 'html.ag-zaklad #map-sheet .ms-pod{grid-template-columns:repeat(2,1fr);}'
+            + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr{flex-direction:row;align-items:center;gap:12px;width:100%;padding:8px 34px 8px 8px;min-height:var(--tap-min,44px);}'
+            + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr .ms-swatch{flex:none;width:64px;height:44px;}'
+            + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr::after{top:50%;right:12px;margin-top:-5px;}'
+            + 'html.ag-zaklad #map-sheet .ms-kat-t{display:flex;flex-direction:column;gap:2px;min-width:0;}'
+            + 'html.ag-zaklad #map-sheet section[data-ms-tab="vrstvy"] > #ms-zeme{margin-top:10px;}';
+        (document.head || document.documentElement).appendChild(st2);
+    }
+
+    // Podtitulky sekcí Nastavení podle toho, co v Základu opravdu je
+    var PODTITULKY = {
+        'tab-mapa': 'hledat bod, tlačítko vrstev, země měření',
+        'tab-ovladani': 'levá ruka, rukavice, vibrace',
+        'tab-vykon': 'úsporné zobrazení, úspora baterie',
+        'tab-ucet': 'prostory, Pro, verze, sdílet QR, soukromí'
+    };
+    function podtitulky() {
+        Object.keys(PODTITULKY).forEach(function (t) {
+            var el = document.querySelector('.set-cat[data-tab="' + t + '"] .tb-tx small');
+            if (el) el.textContent = (window.AGJazyk && AGJazyk.t) ? AGJazyk.t(PODTITULKY[t]) : PODTITULKY[t];
+        });
+    }
+    if (aktivni) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', podtitulky); else podtitulky(); }
 
     // Přepínač pro vlastníka (menu Více): Plná verze ↔ Základ. Běžný uživatel ho nevidí.
     function vlastnik() { try { return localStorage.getItem('agVlastnik_v1') === '1'; } catch (e) { return false; } }
@@ -122,6 +171,7 @@
         if (!menu) return;
         var b = document.getElementById('ag-zaklad-btn');
         if (!vlastnik()) { if (b) b.remove(); return; }
+        // (konzole vlastníka má v menu Více vlastní zlaté tlačítko — js/vlastnik.js injectMenu)
         if (b) return;
         b = document.createElement('button');
         b.id = 'ag-zaklad-btn'; b.type = 'button'; b.className = 'menu-btn';
@@ -134,5 +184,59 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tlacitko); else tlacitko();
     setInterval(tlacitko, 3000);
 
-    window.AGZaklad = { aktivni: function () { return aktivni; }, off: off, moduly: MODULY.slice(), nastroje: NASTROJE.slice(), skryt: SKRYT.slice(), prepnout: prepnout };
+    // CO LIDI V ZÁKLADU POUŽÍVAJÍ (v445, vlastník: „abych viděl, kolik lidí appku používá a co používají").
+    // Hlášení provozu (js/hlaseni-provozu.js) dosud počítalo jen klepnutí na NÁSTROJE — v Základu žádné
+    // nejsou, takže by statistika zůstala prázdná. Tady se počítají základní úkony pod klíči „z:…"
+    // (jen klíč a počet, nic o bodech; vypnuté hlášení nepočítá nic). Počítá se i v plné verzi.
+    var POPISY = {
+        'z:novy-bod': 'Nový bod — otevřít', 'z:bod-gps': 'Nový bod z GPS', 'z:bod-mapa': 'Nový bod z mapy', 'z:bod-ulozen': 'Bod uložen',
+        'z:me-body': 'Mé body — seznam', 'z:export': 'Export bodů', 'z:import': 'Import bodů',
+        'z:karta-uredni': 'Karta úředního bodu', 'z:karta-vlastni': 'Karta vlastního bodu', 'z:dovedme': 'Doveď mě',
+        'z:gu': 'Geodetické údaje ČÚZK', 'z:pohled-ar': 'Zobrazení AR', 'z:pohled-mapa': 'Zobrazení Mapa', 'z:pohled-split': 'Zobrazení Split',
+        'z:vrstvy': 'Mapa a vrstvy — otevřít', 'z:katastr': 'Katastr zap/vyp', 'z:ortofoto': 'Podklad Ortofoto', 'z:mapa': 'Podklad Mapa',
+        'z:parcely': 'Parcely (vektor)', 'z:nastaveni': 'Nastavení', 'z:domu': 'Domů — zakázky', 'z:napsat': 'Napsat autorovi'
+    };
+    function zapocti(k) { try { if (window.AGHlaseni && AGHlaseni.nastroj) AGHlaseni.nastroj(k); } catch (e) { /* nic */ } }
+    var KLIKY = [
+        ['.dock-btn[onclick^="openNewPointModal"]', 'z:novy-bod'], ['.dock-btn[onclick^="openManageModal"]', 'z:me-body'],
+        ['#dock-vice-btn', 'z:vrstvy'], ['.dock-btn[onclick^="openSettings"]', 'z:nastaveni'],
+        ['#custom-modal-overlay button[onclick*="fillAveragedGPS"]', 'z:bod-gps'], ['#custom-modal-overlay button[onclick*="startMapPick"]', 'z:bod-mapa'],
+        ['#ag-kb-acts [data-a="nav"]', 'z:dovedme'], ['#btn-katastr', 'z:katastr'], ['#btn-baselayer', 'z:ortofoto'], ['#ms-base-vektor', 'z:mapa'],
+        ['#ms-parcely', 'z:parcely'], ['#exp-actions button, #exp-actions [data-fmt]', 'z:export'], ['#agd-menu-btn', 'z:domu'], ['#ag-fb-menu-btn', 'z:napsat']
+    ];
+    document.addEventListener('click', function (e) {
+        try {
+            var t = e.target; if (!t || !t.closest) return;
+            for (var i = 0; i < KLIKY.length; i++) if (t.closest(KLIKY[i][0])) { zapocti(KLIKY[i][1]); return; }
+            var b = t.closest('button');
+            if (!b) return;
+            var tx = (b.textContent || '').trim();
+            if (b.closest('#custom-modal-overlay') && /^Uložit/.test(tx)) zapocti('z:bod-ulozen');
+            else if (b.closest('#custom-modal-overlay') && /^Z mapy$/.test(tx)) zapocti('z:bod-mapa');
+            else if (/geodetické údaje/i.test(tx)) zapocti('z:gu');
+            else if (b.closest('#manage-modal') && /^Import/.test(tx)) zapocti('z:import');
+        } catch (er) { /* nic */ }
+    }, true);
+    // karta bodu: obalit showDetails (úřední × vlastní bod)
+    function obalKartu() {
+        try {
+            var o = window.showDetails;
+            if (typeof o !== 'function' || o.__agZaklad) return;
+            var w = function (pt) { try { zapocti(pt && pt.type === 'custom' ? 'z:karta-vlastni' : 'z:karta-uredni'); } catch (e) { /* nic */ } return o.apply(this, arguments); };
+            w.__agZaklad = true;
+            window.showDetails = w;
+        } catch (e) { /* nic */ }
+    }
+    // zobrazení AR / Mapa / Split: počítá se změna (výchozí při startu ne)
+    var _pohled = null;
+    function hlidejPohled() {
+        try {
+            var v = (typeof viewMode !== 'undefined') ? viewMode : null;   // eslint-disable-line no-undef
+            if (_pohled === null) { _pohled = v; return; }
+            if (v && v !== _pohled) { _pohled = v; zapocti(v === 'ar' ? 'z:pohled-ar' : v === 'both' ? 'z:pohled-split' : 'z:pohled-mapa'); }
+        } catch (e) { /* nic */ }
+    }
+    window.addEventListener('ag:app-started', function () { obalKartu(); hlidejPohled(); setTimeout(obalKartu, 4000); setInterval(hlidejPohled, 1500); }, { once: true });
+
+    window.AGZaklad = { aktivni: function () { return aktivni; }, off: off, moduly: MODULY.slice(), nastroje: NASTROJE.slice(), skryt: SKRYT.slice(), prepnout: prepnout, popisy: POPISY, zapocti: zapocti };
 })();

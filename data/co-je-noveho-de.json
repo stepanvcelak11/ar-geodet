@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Kataster komplett, Ebenen halb und halb",
+      "body": [
+        "Der Kataster in der eigenen Karte wird jetzt vollständig gezeichnet: Solange die Flurstücksgrenzen laden (oder bei schwachem Signal), bleibt die Katasterkarte darunter — keine Stellen mehr ohne Grenzen.",
+        "Karte und Ebenen: Unter Grundkarte stehen Karte und Orthofoto, unter Ebenen Kataster, Flurstücke und Vermessungsland.",
+        "Einstellungen auf das gekürzt, was die App wirklich hat."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "Abgespeckte App: nur das Wesentliche",

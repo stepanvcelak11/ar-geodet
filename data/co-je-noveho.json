@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 445,
+   "datum": "2026-12-23",
+   "nadpis": "Katastr celý, vrstvy půl na půl",
+   "body": [
+    "Katastr ve vlastní mapě se obtáhne celý: dokud se hranice parcel stahují (nebo když je slabý signál), zůstává pod nimi katastrální mapa — už žádná místa bez hranic.",
+    "Mapa a vrstvy: v Podkladu je Mapa a Ortofoto, ve Vrstvách Katastr, Parcely a Země měření.",
+    "Nastavení prořezané na to, co v appce opravdu je."
+   ]
+  },
+  {
    "v": 444,
    "datum": "2026-12-23",
    "nadpis": "Osekaná appka: jen to podstatné",

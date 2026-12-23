@@ -1908,6 +1908,10 @@
     "vytyčeno": ["staked out", "abgesteckt", "wytyczono", "replanteados", "tracciati", "implantés", "uitgezet", "implantados"],
     "z mapy": ["from the map", "aus der Karte", "z mapy", "desde el mapa", "dalla mappa", "depuis la carte", "uit de kaart", "do mapa"],
     "zakázky": ["report", "protokoll", "zlecenia", "del trabajo", "del lavoro", "de chantier", "rapport", "do trabalho"],
-    "Číslo": ["Number", "Nummer", "Numer", "Número", "Numero", "Numéro", "Nummer", "Número"]
+    "Číslo": ["Number", "Nummer", "Numer", "Número", "Numero", "Numéro", "Nummer", "Número"],
+    "hledat bod, tlačítko vrstev, země měření": ["find a point, layers button, survey country", "Punkt suchen, Ebenen-Taste, Vermessungsland", "szukaj punktu, przycisk warstw, kraj pomiaru", "buscar punto, botón de capas, país de medición", "cerca punto, pulsante livelli, paese di rilievo", "chercher un point, bouton des calques, pays de mesure", "punt zoeken, lagenknop, meetland", "procurar ponto, botão de camadas, país de medição"],
+    "levá ruka, rukavice, vibrace": ["left hand, gloves, vibration", "linke Hand, Handschuhe, Vibration", "lewa ręka, rękawice, wibracje", "mano izquierda, guantes, vibración", "mano sinistra, guanti, vibrazione", "main gauche, gants, vibration", "linkerhand, handschoenen, trillen", "mão esquerda, luvas, vibração"],
+    "úsporné zobrazení, úspora baterie": ["power-saving display, battery saving", "Sparanzeige, Akku sparen", "oszczędny widok, oszczędzanie baterii", "vista de ahorro, ahorro de batería", "visualizzazione a risparmio, risparmio batteria", "affichage économe, économie de batterie", "zuinige weergave, batterij sparen", "visualização económica, poupança de bateria"],
+    "prostory, Pro, verze, sdílet QR, soukromí": ["workspaces, Pro, version, share QR, privacy", "Arbeitsbereiche, Pro, Version, QR teilen, Datenschutz", "przestrzenie, Pro, wersja, udostępnij QR, prywatność", "espacios, Pro, versión, compartir QR, privacidad", "spazi, Pro, versione, condividi QR, privacy", "espaces, Pro, version, partager le QR, confidentialité", "werkruimtes, Pro, versie, QR delen, privacy", "espaços, Pro, versão, partilhar QR, privacidade"]
   }
 }

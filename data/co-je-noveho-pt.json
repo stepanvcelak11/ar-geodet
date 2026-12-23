@@ -2,6 +2,16 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 445,
+      "datum": "2026-12-23",
+      "nadpis": "Cadastro completo, camadas metade-metade",
+      "body": [
+        "O cadastro no seu próprio mapa é desenhado por inteiro: enquanto os limites das parcelas carregam (ou com sinal fraco), o mapa cadastral fica por baixo — acabaram as zonas sem limites.",
+        "Mapa e camadas: na Base estão Mapa e Ortofoto, nas Camadas Cadastro, Parcelas e País de medição.",
+        "Definições reduzidas ao que a app realmente tem."
+      ]
+    },
+    {
       "v": 444,
       "datum": "2026-12-23",
       "nadpis": "App simplificada: só o essencial",
