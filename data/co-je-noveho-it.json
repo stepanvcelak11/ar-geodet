@@ -2,6 +2,16 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "App alleggerita: solo l'essenziale",
+      "body": [
+        "L'app ora è ridotta all'essenziale: trovare un punto ufficiale, salvare un tuo punto e ritrovarlo — in AR, sulla mappa e in vista divisa.",
+        "Resta: Nuovo punto (da GPS o dalla mappa), I miei punti con esportazione, la scheda del punto con Guidami, la mappa con il tuo stile, ortofoto e catasto, Impostazioni.",
+        "Gli altri strumenti sono nascosti per ora, non eliminati. Ti manca qualcosa? Scrivi all'autore (menu Altro) e lo riporteremo."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Disegno dai codici, GSI e LandXML, un solo verbale",

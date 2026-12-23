@@ -38,6 +38,7 @@ def ok(jmeno, podminka, detail=''):
 
 async def stranka(ctx, url, init, chyby, pozadavky, bez_signalu=False):
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     page.on('pageerror', lambda e: chyby.append('pageerror: ' + str(e)))
 
     async def route(rt, rq):
@@ -129,6 +130,7 @@ async def beh(url):
                                    geolocation={'latitude': LAT, 'longitude': LNG, 'accuracy': 3}, permissions=['geolocation'], service_workers='block')
         chyby3, pomale = [], {'n': 0}
         page = await ctx.new_page()
+        await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
         page.on('pageerror', lambda e: chyby3.append('pageerror: ' + str(e)))
 
         async def route_pomala(rt, rq):
@@ -178,6 +180,7 @@ async def beh(url):
             except Exception:
                 pass
         page = await ctx.new_page()
+        await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
         page.on('pageerror', lambda e: chyby3.append('pageerror: ' + str(e)))
         await page.route('**/*', route_pomala2)
         await page.add_init_script(init)

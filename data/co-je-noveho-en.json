@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "A trimmed-down app: just the essentials",
+      "body": [
+        "The app is now trimmed to the basics: find an official point, save your own point and find it again — in AR, on the map and in split view.",
+        "Still here: New point (from GPS or the map), My points with export, the point card with Guide me, the map with your style, orthophoto and cadastre, Settings.",
+        "Other tools are hidden for now, not deleted. Missing something? Write to the author (More menu) and we'll bring it back."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Drawing from codes, GSI and LandXML, one report",

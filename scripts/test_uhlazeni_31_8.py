@@ -146,6 +146,7 @@ async def nacti(page, cekej_na='true'):
 async def test_host(ctx):
     """A) stary hostovsky klic uz nikoho dovnitr nepusti"""
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGUcty === 'object'")
@@ -192,6 +193,7 @@ async def test_host(ctx):
 
 async def test_admin(ctx):
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGReg === 'object' && typeof window.AGHub === 'object'")
@@ -340,6 +342,7 @@ async def test_admin(ctx):
 async def test_prohlidka(ctx):
     """E) prohlidka okoli pres celou obrazovku + pilulka"""
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.agOpenProhlidka === 'function' || typeof window.AGProhlidka === 'object'")
@@ -400,6 +403,7 @@ async def test_prohlidka(ctx):
 async def test_firmy(ctx):
     """G) panel firmy ocima ZAMESTNANCE - sekce Firmy a pruh s prepnutim."""
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await nacti(page, "typeof window.AGUcty === 'object'")

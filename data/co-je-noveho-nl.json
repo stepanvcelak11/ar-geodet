@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "Uitgeklede app: alleen het belangrijkste",
+      "body": [
+        "De app is nu teruggebracht tot de basis: een officieel punt vinden, een eigen punt opslaan en het terugvinden — in AR, op de kaart en in split.",
+        "Blijft: Nieuw punt (uit gps of de kaart), Mijn punten met export, de puntkaart met Leid me, de kaart in jouw stijl, luchtfoto en kadaster, Instellingen.",
+        "Andere tools zijn voorlopig verborgen, niet verwijderd. Mis je iets? Schrijf de auteur (menu Meer) en we zetten het terug."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Tekening uit codes, GSI en LandXML, één rapport",

@@ -21,6 +21,9 @@ jsou pak odemčené) — bez toho se appka chová jako Základ.
 """
 
 _SABLONA = u"""
+// ZÁKLAD (v444, js/zaklad.js): testy jedou PLNOU appku — hlídají i schované nástroje, které se
+// budou vracet. Osekanou appku, jakou vidí lidi, testuje scripts/test_zaklad.py (příznak maže).
+localStorage.setItem('agPlnaVerze_v1', '1');
 (function () {
   var UID = 'test-user-1';
   localStorage.setItem('agFirma_v1', JSON.stringify({

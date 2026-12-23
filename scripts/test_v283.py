@@ -121,6 +121,7 @@ async def nacti(page, cekej_na='true'):
 async def test_vlastnik(ctx):
     print('\n--- A+B) vlastnik prochazi branou a prihlasuje se jmenem ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT_VLASTNIK)
@@ -187,6 +188,7 @@ async def test_vlastnik(ctx):
 async def test_mrizka(ctx):
     print('\n--- C+D) mrizka Nastroju je roztridena a psani autorovi je prvni ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT)
@@ -249,6 +251,7 @@ DOTYK = """([x, y, typ]) => {
 async def test_mapa(ctx):
     print('\n--- E+F+G) mapa: stupne pryc, mereni prstem, lista aktualizace ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT)
@@ -327,6 +330,7 @@ async def test_mapa(ctx):
 async def test_dosah(ctx):
     print('\n--- H) vyber obdelnikem pusti vzdalene body do AR ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     # `ar-dosah` je od 11. 9. 2026 Pro - bez tarifu by agOpenArDosah() otevrel zamek
@@ -447,6 +451,7 @@ IOS = """
 async def test_kompas(ctx):
     print('\n--- I) kompas: dotaz na povoleni jen v geste uzivatele ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT + IOS)
@@ -503,6 +508,7 @@ BOOT_VLASTNIK_PRO = ("window.__AG_VYDANI = 'pro';\n"
 async def test_pro(ctx):
     print('\n--- J) v Zakladu nesmi zadna oteviraci funkce zamek obejit ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT_ZAKLAD)
@@ -547,6 +553,7 @@ async def test_pro(ctx):
 async def test_vlastnik_pro(ctx):
     print('\n--- K) vlastnik: Pro je odemcene a dlazdice jsou ZIVE (ne zastupci) ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT_VLASTNIK_PRO)
@@ -603,6 +610,7 @@ async def test_vlastnik_pro(ctx):
 async def test_paska(ctx):
     print('\n--- L) kompasova paska: delic, cil mimo zaber, tazeni ---')
     page = await ctx.new_page()
+    await page.add_init_script("localStorage.setItem('agPlnaVerze_v1', '1')")  # v444: plná appka (js/zaklad.js)
     chyby = []
     page.on('pageerror', lambda e: chyby.append(str(e)[:200]))
     await ctx.add_init_script(BOOT)

@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 444,
+   "datum": "2026-12-23",
+   "nadpis": "Osekaná appka: jen to podstatné",
+   "body": [
+    "Appka je teď osekaná na základ: najít úřední bod, uložit vlastní bod a zase ho dohledat — v AR, na mapě i ve splitu.",
+    "Zůstává: Nový bod (z GPS nebo z mapy), Mé body s exportem, karta bodu s Doveď mě, mapa s tvým stylem, ortofotem a katastrem, Nastavení.",
+    "Ostatní nástroje jsou zatím schované, ne smazané. Chybí ti něco? Napiš autorovi (menu Více) a vrátíme to."
+   ]
+  },
+  {
    "v": 443,
    "datum": "2026-12-23",
    "nadpis": "Kresba z kódů, GSI a LandXML, jeden protokol",

@@ -211,7 +211,9 @@ async def beh(url):
             radky = await page.evaluate("""() => { var m = document.getElementById('ag-prehled-modal'); if (!m) return -1;
                 var r = m.getBoundingClientRect(); return (r.width > 0 && r.height > 0) ? m.querySelectorAll('tr, .agpp-row, [data-k]').length : -2; }""")
             ok('H3 přehled se otevře a má řádky nástrojů', radky > 20, radky)
-        ok('I0 bez chyb v konzoli (Základ)', not [c for c in chyby if 'favicon' not in c.lower()], chyby[:4])
+        # v444: osekaná appka (js/zaklad.js) načte vektorovou mapu dřív, ještě během testu — v sandboxu
+        # bez sítě pak „Failed to load resource: net::…" u dlaždic. To je síť, ne chyba appky.
+        ok('I0 bez chyb v konzoli (Základ)', not [c for c in chyby if 'favicon' not in c.lower() and 'Failed to load resource: net::' not in c], chyby[:4])
         await ctx.close()
 
         # ---- Pro účet: znak Pro, kytka ----------------------------------------

@@ -2,6 +2,16 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 444,
+      "datum": "2026-12-23",
+      "nadpis": "App simplificada: só o essencial",
+      "body": [
+        "A app agora está reduzida ao básico: encontrar um ponto oficial, guardar o seu próprio ponto e encontrá-lo de novo — em RA, no mapa e em vista dividida.",
+        "Mantém-se: Novo ponto (do GPS ou do mapa), Os meus pontos com exportação, a ficha do ponto com Guiar-me, o mapa com o seu estilo, ortofoto e cadastro, Definições.",
+        "As outras ferramentas estão ocultas por agora, não apagadas. Falta-lhe algo? Escreva ao autor (menu Mais) e voltamos a colocá-lo."
+      ]
+    },
+    {
       "v": 443,
       "datum": "2026-12-23",
       "nadpis": "Desenho a partir de códigos, GSI e LandXML, um só relatório",
