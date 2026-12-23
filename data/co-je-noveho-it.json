@@ -2,6 +2,18 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Ricerca del punto: una guida dal percorso a «trovato»",
+      "body": [
+        "Nuovo strumento Ricerca del punto (in cima a Strumenti e «Guida alla ricerca» nella scheda del punto). Ti porta al punto e la finestra cambia con la distanza: In cammino (freccia), Vicino (foto, monografia, cosa cercare), Sul posto (misure, cercametalli, Trovato / Non trovato / Distrutto).",
+        "Intersezione dalle misure: inserisci due misure verso elementi fissi (spigolo di casa, palo), sceglili sulla mappa o mettiti sopra — l'app disegna i cerchi e ti porta all'intersezione, anche se il GPS sbaglia.",
+        "Lo stato dei punti ufficiali è condiviso: prima di partire vedi cosa altri hanno trovato o segnalato come distrutto (senza nomi).",
+        "Preparazione del lavoro: punti nella vista della mappa, quelli distrutti esclusi, giro ordinato e monografie offline. Poi la guida va punto per punto.",
+        "Cercametalli (prova) con il magnetometro del telefono — solo dove il browser lo consente."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Meteo in una scheda, mappa più chiara, meno zavorra",

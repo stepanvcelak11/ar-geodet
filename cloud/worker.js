@@ -226,6 +226,19 @@ async function ensureAliveSchema(env) {
     } catch (e) {}
     _aliveMig = true;
 }
+// STAV ÚŘEDNÍCH BODŮ OD UŽIVATELŮ (v:35, 23. 12. 2026, js/hledani-bodu.js): „našel / nenašel /
+// zničený" + krátká poznámka. Klíč bodu = druh:číslo:poloha z katalogu (stejný u všech).
+// Jeden řádek na bod a zařízení — opakované hlášení přepíše to staré. Bez jména a bez polohy
+// člověka; vlastní body se sem neposílají nikdy.
+let _bodStavMig = false;
+async function ensureBodStavSchema(env) {
+    if (_bodStavMig) return;
+    try {
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS bod_stav (k TEXT NOT NULL, dev TEXT NOT NULL, s TEXT NOT NULL, pozn TEXT, ts INTEGER NOT NULL, PRIMARY KEY (k, dev))').run();
+    } catch (e) {}
+    _bodStavMig = true;
+}
+const BOD_KLIC = /^[A-Za-z]{1,6}:[\w.\-]{1,20}:-?\d{1,3}\.\d{4}:-?\d{1,3}\.\d{4}$/;
 function kvantil(a, q) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); const i = (s.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i); return Math.round((s[lo] + (s[hi] - s[lo]) * (i - lo)) * 10) / 10; }
 function cisloV(v, min, max) { const n = Number(v); return (isFinite(n) && n >= min && n <= max) ? Math.round(n * 100) / 100 : null; }
 // PŘIHLÁŠENÍ PŘÍSTUPOVÝM KLÍČEM — PASSKEY (25. 9. 2026, 7. hodnocení f1)
@@ -1720,7 +1733,8 @@ export default {
             // nasazeni to overi:  python scripts/check_worker_deployed.py
             // v:33 = POST /alive (hlášení provozu bez přihlášení) + /owner/zarizeni + grafy.zarizeni.
             // v:34 = /alive přijímá počty otevřených nástrojů (alive_tools) + grafy.zarizeniNastroje.
-            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 34, alive: true, aliveTools: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
+            // v:35 = /body/stav (našel / nenašel / zničený u úředních bodů, sdílené mezi uživateli).
+            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 35, alive: true, aliveTools: true, bodStav: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
 
             // ---------------- HLÁŠENÍ PROVOZU (v:33) — bez přihlášení ----------------
             if (req.method === 'POST' && path === '/alive') {
@@ -1748,6 +1762,45 @@ export default {
                     if (st.length) { try { await env.DB.batch(st); nN = st.length; } catch (e) { nN = 0; } }
                 }
                 return json({ ok: true, nastroje: nN });
+            }
+
+            // ---------------- STAV ÚŘEDNÍCH BODŮ (v:35) — bez přihlášení ----------------
+            if (path === '/body/stav') {
+                await ensureBodStavSchema(env);
+                if (req.method === 'POST') {
+                    const b = await req.json().catch(() => null) || {};
+                    const dev = String(b.dev || ''), k = String(b.k || '');
+                    if (!/^[a-z0-9]{12,40}$/.test(dev)) return err(400, 'Neplatný kód zařízení.');
+                    if (!BOD_KLIC.test(k)) return err(400, 'Neplatný klíč bodu.');
+                    const ip = req.headers.get('CF-Connecting-IP') || '0';
+                    if (!await guardHit(env, 'bs:' + ip, 200, 24 * 3600e3)) return err(429, 'Příliš mnoho hlášení.');
+                    if (b.s == null || b.s === '') {
+                        await env.DB.prepare('DELETE FROM bod_stav WHERE k=? AND dev=?').bind(k, dev).run();
+                        return json({ ok: true, smazano: true });
+                    }
+                    if (['ok', 'nenalezen', 'znicen'].indexOf(b.s) < 0) return err(400, 'Neplatný stav.');
+                    const pozn = String(b.pozn || '').replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, 140) || null;
+                    await env.DB.prepare('INSERT INTO bod_stav(k,dev,s,pozn,ts) VALUES(?,?,?,?,?) ON CONFLICT(k,dev) DO UPDATE SET s=excluded.s, pozn=excluded.pozn, ts=excluded.ts')
+                        .bind(k, dev, b.s, pozn, Date.now()).run();
+                    return json({ ok: true });
+                }
+                if (req.method === 'GET') {
+                    const ks = String(url.searchParams.get('k') || '').split(',').filter(x => BOD_KLIC.test(x)).slice(0, 60);
+                    const stavy = {};
+                    if (ks.length) {
+                        const q = ks.map(() => '?').join(',');
+                        let rows = [];
+                        try { rows = (await dbAll(env, 'SELECT k, s, pozn, ts FROM bod_stav WHERE k IN (' + q + ') ORDER BY ts DESC', ...ks)) || []; } catch (e) { rows = []; }
+                        rows.forEach(r => {
+                            const o = stavy[r.k] = stavy[r.k] || { ok: 0, nenalezen: 0, znicen: 0, posl: null, pozn: [] };
+                            if (o[r.s] != null) o[r.s]++;
+                            if (!o.posl) o.posl = { s: r.s, ts: r.ts };
+                            if (r.pozn && o.pozn.length < 3) o.pozn.push({ s: r.s, t: r.pozn, ts: r.ts });
+                        });
+                    }
+                    return json({ stavy });
+                }
+                return err(405, 'Metoda není podporovaná.');
             }
 
             // ---------------- PŘESNOST PODLE MODELU TELEFONU (a1, 25. 9. 2026) — bez přihlášení ----------------

@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Recherche du point : un guide du trajet jusqu'à « trouvé »",
+      "body": [
+        "Nouvel outil Recherche du point (en haut des Outils et « Guide de recherche » dans la fiche du point). Il te mène au point et la fenêtre change avec la distance : En route (flèche), Proche (photo, fiche, que chercher), Sur place (cotes, détecteur de métal, Trouvé / Pas trouvé / Détruit).",
+        "Intersection par les cotes : saisis deux cotes vers des éléments fixes (angle de maison, poteau), choisis-les sur la carte ou place-toi dessus — l'app trace les cercles et te mène à l'intersection, même si le GPS se trompe.",
+        "L'état des points officiels est partagé : avant de partir, tu vois ce que d'autres ont trouvé ou signalé détruit (sans noms).",
+        "Préparation du chantier : points de la vue de la carte, points détruits écartés, tournée ordonnée et fiches hors ligne. Ensuite le guide va point par point.",
+        "Détecteur de métal (essai) via le magnétomètre du téléphone — seulement là où le navigateur le permet."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Météo sur une carte, plan plus lisible, moins de superflu",

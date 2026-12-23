@@ -9,7 +9,7 @@
 //                 se stare verze maze => uzivatel po updatu dostane cerstvy kod.
 //   TILE_CACHE  â€” mapove dlazdice ulozene tlacitkem "Ulozit pro Offline". STABILNI nazev,
 //                 NEMAZE se pri updatu => update kodu nesmaze uzivateli stazene mapy.
-const SHELL_CACHE = 'argeodet-shell-v440';   // 23. 12.: počasí na jedné kartě, popisky v mapě bez překryvu, pryč hry pro studenty
+const SHELL_CACHE = 'argeodet-shell-v441';   // 23. 12.: Hledání bodu — průvodce, průsečík z oměrných, sdílený stav bodů, příprava zakázky
 const TILE_CACHE = 'argeodet-offline-v12'; // shodne s caches.open(...) v logika.js — nemenit
 // FONT_CACHE — vlastni pisma (fonts/*.woff2, ~209 kB). Pisma se NIKDY nemeni,
 // takze by bylo plytvani stahovat je znovu pri kazdem bumpu verze. STABILNI nazev,
@@ -57,9 +57,9 @@ const ASSETS_TO_CACHE = [
     './icon-maskable-512.png',
     './css/fonts.css',
     './js/lib/leaflet-1.9.4.css',
-    './css/tokens.css?v=440',
-    './css/style.css?v=440',
-    './css/vylepseni.css?v=440',
+    './css/tokens.css?v=441',
+    './css/style.css?v=441',
+    './css/vylepseni.css?v=441',
     './css/pro-vzhled.css',
     './css/gps-warn.css',
     './css/compass-stability.css',
@@ -282,6 +282,7 @@ const ASSETS_TO_CACHE = [
     './js/passkey.js',
     './js/ucty-okna.js',
     './js/pocasi.js',
+    './js/hledani-bodu.js',
     './js/zapisnik.js',
     './js/dgps.js',
     './js/mapa-kvality-gps.js',

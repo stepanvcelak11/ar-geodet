@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Szukanie punktu: przewodnik od drogi do „znalazłem”",
+      "body": [
+        "Nowe narzędzie Szukanie punktu (na górze Narzędzi i „Przewodnik szukania” w karcie punktu). Prowadzi do punktu, a okno zmienia się z odległością: W drodze (strzałka), Blisko (zdjęcie, opis, czego szukać), Na miejscu (miary, wykrywacz metalu, Znalazłem / Nie znalazłem / Zniszczony).",
+        "Przecięcie z miar: wpisz dwie miary do stałych obiektów (narożnik domu, słup), wybierz je na mapie lub stań na nich — aplikacja narysuje okręgi i poprowadzi do przecięcia, nawet gdy GPS się myli.",
+        "Stan punktów urzędowych jest udostępniany: zanim wyruszysz, widzisz, co inni znaleźli lub zgłosili jako zniszczone (bez nazwisk).",
+        "Przygotowanie zlecenia: punkty z widoku mapy, zniszczone pominięte, ułożony obchód i opisy offline. Potem przewodnik idzie punkt po punkcie.",
+        "Wykrywacz metalu (próba) przez magnetometr telefonu — tylko tam, gdzie pozwala przeglądarka."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Pogoda na jednej karcie, czytelniejsza mapa, mniej balastu",
