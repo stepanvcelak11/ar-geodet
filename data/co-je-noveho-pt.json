@@ -2,6 +2,18 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Procura do ponto: um guia do caminho até «encontrado»",
+      "body": [
+        "Nova ferramenta Procura do ponto (no topo das Ferramentas e «Guia de procura» na ficha do ponto). Leva-te ao ponto e a janela muda com a distância: A caminho (seta), Perto (foto, descrição, o que procurar), No local (medidas, detetor de metal, Encontrado / Não encontrado / Destruído).",
+        "Interseção pelas medidas: introduz duas medidas a elementos fixos (esquina de casa, poste), escolhe-os no mapa ou põe-te em cima — a app desenha os círculos e leva-te à interseção, mesmo quando o GPS falha.",
+        "O estado dos pontos oficiais é partilhado: antes de saíres vês o que outros encontraram ou reportaram como destruído (sem nomes).",
+        "Preparação do trabalho: pontos da vista do mapa, destruídos retirados, volta ordenada e descrições offline. Depois o guia vai ponto a ponto.",
+        "Detetor de metal (teste) com o magnetómetro do telemóvel — só onde o navegador o permite."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Tempo num cartão, mapa mais claro, menos lastro",

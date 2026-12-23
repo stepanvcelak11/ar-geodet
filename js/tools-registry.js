@@ -149,7 +149,8 @@
     // doby skrývaly pod „Určit nový bod" a obě kalibrace GPS pod rozcestníkem
     // „Srovnat jinak" — kdo hledal, jak z telefonu vymáčknout přesnost, musel
     // vědět, že to je „srovnání AR". Teď je to jedna sekce s průvodcem v čele.
-    var VERBS = ['Změřit', 'Určit nový bod', 'Přesné měření', 'Vytyčit', 'Zaznamenat', 'Srovnat AR', 'Zjistit podmínky', 'Katastr a podklady', 'Před výjezdem', 'Firma a papíry', 'Příručka a výpočty', 'Učit se'];
+    // „Najít bod" (v441) v čele: dohledávání bodů je hlavní myšlenka appky.
+    var VERBS = ['Najít bod', 'Změřit', 'Určit nový bod', 'Přesné měření', 'Vytyčit', 'Zaznamenat', 'Srovnat AR', 'Zjistit podmínky', 'Katastr a podklady', 'Před výjezdem', 'Firma a papíry', 'Příručka a výpočty', 'Učit se'];
 
     // Typy práce pro jednoduchý režim (js/tools-simple.js). Pořadí = pořadí
     // v přepínači; `tools` je pořadí dlaždic v sekci „Pro tuto práci“.
@@ -249,6 +250,9 @@
         // ── Zaznamenat ──────────────────────────────────────────────────
         { k: 'openTachymetrie', pro: 1, verb: 'Zaznamenat', vl: 'Náčrt / tachymetrii', keys: 'nacrt kresba skica tachymetrie zpmz polni nakres',
           help: { t: 'Náčrt / Tachymetrie' } },
+        { k: 'hledani', cat: 'Měření', verb: 'Najít bod', vl: 'Hledání bodu', vh: 'průvodce od cesty po „našel", oměrné míry, obchůzka, stav od ostatních',
+          keys: 'hledani hledat najit dohledat bod pruvodce omerne miry prusecik obchuzka priprava zakazky znicen nenalezen nalezen detektor kov magnetometr mistopis', base: 1,
+          help: { t: 'Hledání bodu' } },
         { k: 'zapisnik', cat: 'Měření', verb: 'Zaznamenat', vl: 'Zápisník', vh: 'nivelace, směry', keys: 'zapisnik polni denik poznamky mereni zaznamy', base: 1,
           help: { t: 'Zápisníky' } },
         { k: 'zavady', verb: 'Zaznamenat', vl: 'Závadu s fotkou', keys: 'zavada zavady porucha vada nalez hlaseni defekt kontrola oprava foto protokol reklamace',

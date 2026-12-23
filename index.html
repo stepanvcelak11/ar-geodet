@@ -136,8 +136,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=440">
-    <link rel="stylesheet" href="css/style.css?v=440">
+    <link rel="stylesheet" href="css/tokens.css?v=441">
+    <link rel="stylesheet" href="css/style.css?v=441">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -268,7 +268,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=440">
+    <link rel="stylesheet" href="css/vylepseni.css?v=441">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -586,6 +586,8 @@
             <input type="search" id="tools-search" class="tools-search" placeholder="Hledat nástroj…" autocomplete="off" oninput="window.agFilterTools && window.agFilterTools(this.value)">
             <div class="modal-body">
                 <div class="tool-grid">
+                    <!-- „Najít bod" (v441): hlavní myšlenka appky — dlaždici Hledání bodu sem dá js/field-tools.js podle registru -->
+                    <div class="tool-cat">Najít bod</div>
                     <div class="tool-cat">Změřit</div>
                     <button class="tool-tile" onclick="document.getElementById('tools-modal').style.display='none'; openMeasureModal();"><svg class="icon"><use href="#i-ruler"/></svg><span>Měření<br>vzdálenosti</span></button>
                     <button class="tool-tile" onclick="document.getElementById('tools-modal').style.display='none'; startAreaMode();"><svg class="icon"><use href="#i-area"/></svg><span>Měření<br>plochy</span></button>

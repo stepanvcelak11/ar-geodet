@@ -307,6 +307,14 @@
         // akce hned nahoře, nad odchylkou i mozaikou — „Doveď mě" musí být na dosah bez rolování
         body.insertBefore(acts, body.firstChild);
         acts.insertAdjacentElement('afterend', hint);
+        // HLEDÁNÍ BODU (v441, js/hledani-bodu.js): průvodce od cesty po „našel" — jen když modul v sestavě je
+        var hb = document.getElementById('ag-kb-hledat');
+        if (typeof window.agOpenHledani === 'function' && isFinite(pt.lat) && isFinite(pt.lng)) {
+            if (!hb) { hb = document.createElement('button'); hb.type = 'button'; hb.id = 'ag-kb-hledat'; hb.className = 'btn btn-primary'; hb.style.cssText = 'width:100%;margin:0 0 12px;'; }
+            hb.innerHTML = '<svg class="icon"><use href="#i-route"/></svg> ' + esc(_T('Průvodce hledáním'));
+            hb.onclick = function () { var p = _pt; try { if (typeof closeBottomSheet === 'function') closeBottomSheet(); } catch (e) { /* nic */ } window.agOpenHledani(p); };
+            acts.insertAdjacentElement('afterend', hb);
+        } else if (hb) hb.remove();
         fillDev(pt); fillDist(pt);
         start();
     }

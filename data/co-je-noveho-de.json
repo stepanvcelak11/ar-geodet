@@ -2,6 +2,18 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Punktsuche: Führung vom Weg bis „gefunden“",
+      "body": [
+        "Neues Werkzeug Punktsuche (oben in Werkzeuge und „Suchhilfe“ in der Punktkarte). Es führt dich zum Punkt, das Fenster ändert sich mit der Entfernung: Unterwegs (Pfeil), Nah (Foto, Beschreibung, wonach suchen), Vor Ort (Kontrollmaße, Metallsucher, Gefunden / Nicht gefunden / Zerstört).",
+        "Schnittpunkt aus Kontrollmaßen: zwei Maße zu festen Punkten (Hausecke, Mast) eingeben, in der Karte wählen oder draufstellen — die App zeichnet Kreise und führt dich zum Schnittpunkt, auch wenn das GPS danebenliegt.",
+        "Der Status amtlicher Punkte wird geteilt: was andere gefunden oder als zerstört gemeldet haben, siehst du vor dem Losgehen (ohne Namen).",
+        "Auftragsvorbereitung: Punkte im Kartenausschnitt, zerstörte weggelassen, geordneter Rundgang und Beschreibungen offline. Dann geht die Führung Punkt für Punkt.",
+        "Metallsucher (Versuch) über das Magnetometer des Handys — nur wo der Browser es erlaubt."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Wetter auf einer Karte, klarere Karte, weniger Ballast",

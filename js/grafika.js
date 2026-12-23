@@ -890,6 +890,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 const icon = L.divIcon({ className: 'custom-map-marker', html: htmlContent, iconSize: [24, 24], iconAnchor: [12, 12] });
                 const m = L.marker([pt.lat, pt.lng], { icon: icon }).addTo(markersGroup);
                 m._agPt = pt;   // js/mapa-popisky.js: priorita popisku (navigovaný, blízký) při překryvu
+                // přístupnost: značka je tlačítko a jméno má z popisku — schovaný popisek (překryv) by ho vzal
+                try { const me = m.getElement(); if (me && !me.getAttribute('aria-label')) me.setAttribute('aria-label', String(pt.name || pt.id || '')); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:aria'); }
                 _mk.set(key, { m: m, sig: sig, lat: pt.lat, lng: pt.lng });
                 if (_mkKeep) _mkKeep.add(key);
                 window._labelsDirty = true;

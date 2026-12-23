@@ -2,6 +2,18 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Punt zoeken: een gids van onderweg tot “gevonden”",
+      "body": [
+        "Nieuw hulpmiddel Punt zoeken (bovenaan Hulpmiddelen en “Zoekgids” in de puntkaart). Het leidt je naar het punt en het venster verandert met de afstand: Onderweg (pijl), Dichtbij (foto, beschrijving, waar op letten), Ter plaatse (maten, metaalzoeker, Gevonden / Niet gevonden / Vernield).",
+        "Snijpunt uit maten: vul twee maten in naar vaste punten (hoek van huis, paal), kies ze op de kaart of ga erop staan — de app tekent de cirkels en leidt je naar het snijpunt, ook als de GPS ernaast zit.",
+        "De status van officiële punten wordt gedeeld: je ziet vóór vertrek wat anderen vonden of als vernield meldden (zonder namen).",
+        "Opdrachtvoorbereiding: punten in het kaartbeeld, vernielde weggelaten, een geordende ronde en beschrijvingen offline. Daarna gaat de gids punt voor punt.",
+        "Metaalzoeker (proef) via de magnetometer van de telefoon — alleen waar de browser het toestaat."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Weer op één kaart, duidelijkere kaart, minder ballast",

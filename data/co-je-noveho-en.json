@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 441,
+      "datum": "2026-12-23",
+      "nadpis": "Point search: a guide from the way there to “found”",
+      "body": [
+        "New tool Point search (top of Tools and “Search guide” in the point card). It guides you to the point and the window changes with distance: On the way (arrow), Close (photo, description, what to look for), At the spot (tie distances, metal finder, Found / Not found / Destroyed).",
+        "Intersection from tie distances: enter two distances to fixed features (building corner, pole), pick them on the map or stand on them — the app draws the circles and leads you to the intersection, even when GPS is off.",
+        "Status of official points is shared: you see what others found or reported destroyed before you set off (no names).",
+        "Job preparation: points in the map view, destroyed ones left out, an ordered round and descriptions offline. Then the guide goes point by point.",
+        "Metal finder (experiment) using the phone's magnetometer — only where the browser allows it."
+      ]
+    },
+    {
       "v": 440,
       "datum": "2026-12-23",
       "nadpis": "Weather on one card, clearer map, less clutter",

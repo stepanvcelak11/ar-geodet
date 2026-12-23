@@ -59,6 +59,9 @@
             var pt = l._agPt || null;
             var ll = l.getLatLng(), dy = ll.lat - my.lat, dx = (ll.lng - my.lng) * kos;
             var pr = (pt && pt.id === hi) ? 0 : ((pt && pt.id === akt) ? 1 : 2);
+            // PŘÍSTUPNOST: značka je tlačítko (Leaflet) a jméno bere z textu popisku. Schovaný popisek
+            // (visibility:hidden) jméno nedá → čtečka by hlásila „tlačítko" bez názvu (axe aria-command-name).
+            if (!el.getAttribute('aria-label')) { var jm = (pt && (pt.name || pt.id)) || (lbl.textContent || '').trim(); if (jm) el.setAttribute('aria-label', String(jm)); }
             polozky.push({ lbl: lbl, l: l, pr: pr, d: dx * dx + dy * dy });
         });
         // nejdřív odkrýt, ať se měří skutečný obrys (visibility nemění rozměry, ale pro jistotu)

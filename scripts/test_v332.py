@@ -166,7 +166,7 @@ async def beh(url):
             verbs = await page.evaluate("() => AGReg.groups().map(g => g.t)")
             ok('A2 první stránka je Moje a okno se na ní otevřelo', s['ids'][0] == 'moje' and s['cur'] == 'moje' and s['vybrany'].endswith('Moje'), (s['ids'][:3], s['cur'], s['vybrany']))
             # 18. 9. 2026 (N3): Před výjezdem, Firma a papíry, Příručka a výpočty a Učit se jsou sekce na stránce „Další"
-            ok('A3 terénní slovesa mají stránku v pořadí registru; 4 kancelářská jsou sekce na „Další"', [i for i in s['ids'] if i in verbs] == [v for v in verbs if v in s['ids']] and len([i for i in s['ids'] if i in verbs]) == 8
+            ok('A3 terénní slovesa (od v441 i „Najít bod“) mají stránku v pořadí registru; 4 kancelářská jsou sekce na „Další"', [i for i in s['ids'] if i in verbs] == [v for v in verbs if v in s['ids']] and len([i for i in s['ids'] if i in verbs]) == 9
                and not any(v in s['ids'] for v in ('Před výjezdem', 'Firma a papíry', 'Příručka a výpočty', 'Učit se')) and 'dalsi' in s['ids'], s['ids'])
             ok('A3b stránka Další má sekce sloučených sloves (ag-uk-dalsi) s řádky', await page.evaluate("() => { var p = document.querySelector('.ag-uk-page[data-page=\"dalsi\"]'); var s = p ? p.querySelectorAll('.ag-uk-g.ag-uk-dalsi') : []; return s.length >= 3 && Array.from(s).every(x => x.querySelectorAll('.ag-uk-i').length > 0); }"))
             ok('A4 v Pro tarifu stránka „pro" NENÍ', 'pro' not in s['ids'], s['ids'])
