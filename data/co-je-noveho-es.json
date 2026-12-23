@@ -2,6 +2,16 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 443,
+      "datum": "2026-12-23",
+      "nadpis": "Dibujo desde códigos, GSI y LandXML, un solo informe",
+      "body": [
+        "Dibujo desde códigos: los puntos con el mismo código se unen en una línea en orden de medición (/Z empieza, /K termina, /U cierra un edificio). Las líneas van al DXF en capas KOD_código y a LandXML; pozos, postes y árboles siguen siendo puntos.",
+        "Nuevas exportaciones GSI-16 (Leica) y LandXML 1.2 — en Mis puntos → Exportar, deslizador de formato.",
+        "Informe del trabajo: un documento con croquis, puntos con código y precisión, líneas con longitud y superficie y replanteo proyecto → real. Imprimir / PDF va por el navegador, así que funciona sin cobertura. Está en Mis puntos → Exportar / Importar y en Herramientas."
+      ]
+    },
+    {
       "v": 442,
       "datum": "2026-12-23",
       "nadpis": "Inicio más rápido",

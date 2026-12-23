@@ -108,6 +108,10 @@
             layerRecord('BODY', 2, o);       // žlutá
             layerRecord('POPIS', 3, o);      // zelená
             layerRecord('SPOJNICE', 5, o);   // modrá
+            // v443: linie z kódů (/Z /K /U) — každá kód = vlastní vrstva KOD_<kód> (js/vymenne-formaty.js)
+            var kresba = null;
+            try { if (window.AGKresba && AGKresba.dxf) kresba = AGKresba.dxf(pts); } catch (e) { kresba = null; }
+            if (kresba) kresba.vrstvy.forEach(function (v) { layerRecord(v, 4, o); });   // azurová
             g(0, 'ENDTAB', o);
             g(0, 'ENDSEC', o);
             // --- ENTITIES ---
@@ -135,6 +139,7 @@
                 g(11, num(b.y), o); g(21, num(b.x), o); g(31, 0, o);
                 nl++;
             });
+            if (kresba && kresba.entity.length) Array.prototype.push.apply(o, kresba.entity);
 
             g(0, 'ENDSEC', o);
             g(0, 'EOF', o);

@@ -2,6 +2,16 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 443,
+      "datum": "2026-12-23",
+      "nadpis": "Rysunek z kodów, GSI i LandXML, jeden protokół",
+      "body": [
+        "Rysunek z kodów: punkty z tym samym kodem łączą się w linię w kolejności pomiaru (/Z zaczyna, /K kończy, /U zamyka budynek). Linie trafiają do DXF na warstwy KOD_kod i do LandXML; studzienki, słupy i drzewa zostają punktami.",
+        "Nowe eksporty GSI-16 (Leica) i LandXML 1.2 — w Moje punkty → Eksport, suwak formatu.",
+        "Protokół zlecenia: jeden dokument ze szkicem, punktami z kodem i dokładnością, liniami z długością i powierzchnią oraz tyczeniem projekt → stan faktyczny. Drukuj / PDF przez przeglądarkę, więc działa bez zasięgu. Znajdziesz go w Moje punkty → Eksport / Import i w Narzędziach."
+      ]
+    },
+    {
       "v": 442,
       "datum": "2026-12-23",
       "nadpis": "Szybszy start",

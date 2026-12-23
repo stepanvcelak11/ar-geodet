@@ -26,6 +26,7 @@
 // umí ES moduly zabalit (esbuild bundle), viz scripts/README-build.md.
 // ================================================================================
 import * as presnost from './presnost.mjs';
+import * as kresba from './kresba.mjs';   // v443: kresba z kódů, GSI, průsečík kružnic
 
-window.AGEsm = Object.freeze(Object.assign({}, window.AGEsm || {}, { presnost }));
+window.AGEsm = Object.freeze(Object.assign({}, window.AGEsm || {}, { presnost, kresba }));
 try { document.dispatchEvent(new CustomEvent('ag:esm')); } catch (e) { /* starý prohlížeč */ }

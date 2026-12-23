@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 443,
+   "datum": "2026-12-23",
+   "nadpis": "Kresba z kódů, GSI a LandXML, jeden protokol",
+   "body": [
+    "Kresba z kódů: body se stejným kódem se v pořadí měření spojí do linie (/Z začne, /K ukončí, /U uzavře budovu). Linie jdou do DXF po vrstvách KOD_kód a do LandXML; šachty, sloupy a stromy zůstávají body.",
+    "Nové exporty GSI-16 (Leica, S-JTSK kladně Y/X) a LandXML 1.2 — v Mé body → Export, posuvník formátu.",
+    "Protokol zakázky: jeden dokument s náčrtem, body s kódem a přesností, linie s délkou a plochou a vytyčení projekt → skutečnost. Tisk / PDF jde přes prohlížeč, takže i bez signálu. Najdeš ho v Mé body → Export / Import a v Nástrojích."
+   ]
+  },
+  {
    "v": 442,
    "datum": "2026-12-23",
    "nadpis": "Rychlejší start",

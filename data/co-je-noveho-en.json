@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 443,
+      "datum": "2026-12-23",
+      "nadpis": "Drawing from codes, GSI and LandXML, one report",
+      "body": [
+        "Drawing from codes: points with the same code are joined into a line in measuring order (/Z starts, /K ends, /U closes a building). Lines go to DXF on KOD_code layers and to LandXML; manholes, poles and trees stay points.",
+        "New exports GSI-16 (Leica) and LandXML 1.2 — in My points → Export, format slider.",
+        "Job report: one document with a sketch, points with code and accuracy, lines with length and area, and stakeout design → actual. Print / PDF goes through the browser, so it works without signal. Find it in My points → Export / Import and in Tools."
+      ]
+    },
+    {
       "v": 442,
       "datum": "2026-12-23",
       "nadpis": "Faster start",

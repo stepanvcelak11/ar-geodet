@@ -272,6 +272,9 @@
           help: { t: 'Geo-fotka' } },
         { k: 'epochy', acc: 0.05, fn: 'agOpenEpochy', pro: 1, hidden: 1, w: 1, cat: 'Měření', verb: 'Zaznamenat', vl: 'Epochy — posuny v čase', vh: 'opakované měření bodu', keys: 'epochy monitoring posuny deformace sledovani opakovane',
           help: { t: 'Epochy / monitoring' } },
+        // v443: JEDEN protokol — body s kódem a přesností, linie z kódů, vytyčení, náčrt; tisk / PDF offline (js/vymenne-formaty.js)
+        { k: 'protokol-zakazky', fn: 'agOpenProtokolZakazky', verb: 'Zaznamenat', vl: 'Protokol zakázky', vh: 'body, kódy a linie, vytyčení a náčrt v jednom — tisk, PDF, GSI, LandXML', keys: 'protokol zakazky zprava doklad tisk pdf predat objednateli kody linie gsi leica landxml civil kresba z kodu technicka zprava',
+          help: { t: 'Protokol zakázky' } },
         { k: 'kvalita-bodu', fn: 'agOpenKvalitaBodu', pro: 1, hidden: 1, verb: 'Zaznamenat', vl: 'Protokol kvality', vh: 'čím byl bod změřen a jak dobře', keys: 'kvalita protokol presnost sigma smerodatna odchylka epochy doklad rozptyl mereni doložit',
           help: { t: 'Protokol kvality' } },
         { k: 'overeni-bodu', pro: 1, hidden: 1, verb: 'Zaznamenat', vl: 'Ověření bodů', vh: 'které body mají druhé nezávislé určení', keys: 'overeni overeny bod kontrola druhe urceni kontrolni mereni odchylka mez mezni kod kvality dvakrat prekontrolovat',

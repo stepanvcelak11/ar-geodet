@@ -490,15 +490,10 @@
         lista.querySelector('button').addEventListener('click', function () { try { map.off('click', klik); } catch (e) { swallow(e, 'off'); } konec(); });
     }
     // průsečík dvou kružnic v rovině; vrací 0–2 řešení
+    // průsečík kružnic: od v443 sdílený výpočet v ES modulu js/esm/kresba.mjs (window.AGEsm.kresba)
     function prusecik(A, ra, B, rb) {
-        var dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (!(d > 0.01)) return { r: [], d: d, duvod: 'stejne' };
-        if (d > ra + rb + 0.05) return { r: [], d: d, duvod: 'daleko' };
-        if (d < Math.abs(ra - rb) - 0.05) return { r: [], d: d, duvod: 'uvnitr' };
-        var a = (ra * ra - rb * rb + d * d) / (2 * d), h2 = ra * ra - a * a, h = h2 > 0 ? Math.sqrt(h2) : 0;
-        var mx = A.x + a * dx / d, my = A.y + a * dy / d;
-        if (h < 0.005) return { r: [{ x: mx, y: my }], d: d };
-        return { r: [{ x: mx + h * dy / d, y: my - h * dx / d }, { x: mx - h * dy / d, y: my + h * dx / d }], d: d };
+        var k = window.AGEsm && window.AGEsm.kresba;
+        return k ? k.prusecikKruznic(A, ra, B, rb) : { r: [], d: 0, duvod: 'stejne' };
     }
     function spocti() {
         var A = om.a, B = om.b;
