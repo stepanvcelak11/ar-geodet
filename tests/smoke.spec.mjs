@@ -17,6 +17,12 @@
 // ================================================================================
 import { test, expect } from '@playwright/test';
 
+// ZÁKLAD (v444, js/zaklad.js): smoke testy jedou PLNOU appku — hlídají i schované nástroje,
+// které se budou vracet. Osekanou appku, jakou vidí lidi, hlídá scripts/test_zaklad.py.
+test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => { try { localStorage.setItem('agPlnaVerze_v1', '1'); } catch (e) { /* nic */ } });
+});
+
 const PRAHA = { latitude: 50.0875, longitude: 14.4213 };
 
 // Chyby, které v CI nejsou vada appky (není síť na dlaždice/ČÚZK, chybí povolení…)
