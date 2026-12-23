@@ -54,7 +54,7 @@ def src(rel):
 
 SCHOVANE = ['ar-metr', 'openCheckDist', 'openDmtVolume', 'track-log', 'kvalita-bodu', 'overeni-bodu', 'usadit-ar',
             'srovnat-sever', 'ar-calib2', 'orient-point', 'sever-slunce', 'fov-kalib', 'ar-visual-track',
-            'sky-obstruction', 'prohlidka', 'vektor-mapa', 'brifink']
+            'sky-obstruction', 'prohlidka', 'brifink']
 
 
 def staticke():
@@ -185,7 +185,7 @@ async def beh(url):
         ok('C3 Přesné měření = průvodce, Přesná GPS, Opravit GPS, Dvěma telefony, Kontrolní měření, Kde se dá měřit, Terénní zkouška', c and c['strany'].get('Přesné měření') == ['presne-mereni', 'brutal-gps', 'opravit-gps', 'dva-telefony', 'dvoji-mereni', 'kvalita-gps-mapa', 'terenni-zkouska'], c and c['strany'].get('Přesné měření'))
         ok('C4 řádek Opravit GPS vypisuje své položky', c and c['hubRow'] and 'chůzí po hraně' in c['hubRow'] and 'z mapy za chůze' in c['hubRow'] and 'podle známého bodu' in c['hubRow'], c and c['hubRow'])
         ok('C5 „Proč ±2,7 m?" bere živou přesnost GPS (rozbalený Signál GNSS)', c and c['proc'] and 'Proč ±2,7 m?' in c['proc'], c and c['proc'])
-        ok('C6 hubItems bez schovaných (sky-obstruction), Podklady mají ar-dosah, ne prohlidku', c and 'sky-obstruction' not in c['hubItems'] and 'ar-dosah' in c['pod'] and 'prohlidka' not in c['pod'] and 'vektor-mapa' not in c['pod'], c and (c['hubItems'], c['pod']))
+        ok('C6 hubItems bez schovaných (sky-obstruction), Podklady mají ar-dosah, ne prohlidku', c and 'sky-obstruction' not in c['hubItems'] and 'ar-dosah' in c['pod'] and 'prohlidka' not in c['pod'], c and (c['hubItems'], c['pod']))
         # „Učit se" je sekce na stránce Další (sloučená slovesa, test_v332 A3b)
         ok('C7 Skryté body v Zaznamenat, Vzdálené body v rozcestníku Podklady', c and c['skryte'] == 'Zaznamenat' and c['dosah'] == 'podklady-katastr' and 'hidden-points' in c['strany'].get('Zaznamenat', []) and 'hidden-points' not in c['strany'].get('Katastr a podklady', []), c and (c['skryte'], c['dosah'], c['strany'].get('dalsi')))
         await page.evaluate("() => { document.getElementById('tools-modal').style.display = 'none'; }")

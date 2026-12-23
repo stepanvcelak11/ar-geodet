@@ -2,6 +2,15 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 442,
+      "datum": "2026-12-23",
+      "nadpis": "Szybszy start",
+      "body": [
+        "Aplikacja przy starcie pobiera i uruchamia mniej kodu: narzędzia dla właściciela aplikacji (klucze Pro, sprzedaż) nie są już pobierane na zwykłych telefonach, a trzy moduły pomocnicze ładują się dopiero po starcie.",
+        "Zniknęła stara „Mapa wektorowa offline” — dawno zastąpiła ją wbudowana mapa, która sama zapisuje się w telefonie („Zapisz okolicę”)."
+      ]
+    },
+    {
       "v": 441,
       "datum": "2026-12-23",
       "nadpis": "Szukanie punktu: przewodnik od drogi do „znalazłem”",

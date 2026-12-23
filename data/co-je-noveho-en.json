@@ -2,6 +2,15 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 442,
+      "datum": "2026-12-23",
+      "nadpis": "Faster start",
+      "body": [
+        "The app downloads and runs less code at start: tools for the app owner (Pro keys, sales) are no longer downloaded on ordinary phones and three helper modules load only after start.",
+        "The old “Vector map offline” is gone — it was long replaced by the built-in map that saves itself to the phone (“Save surroundings”)."
+      ]
+    },
+    {
       "v": 441,
       "datum": "2026-12-23",
       "nadpis": "Point search: a guide from the way there to “found”",
