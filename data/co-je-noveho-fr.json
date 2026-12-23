@@ -2,6 +2,15 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 442,
+      "datum": "2026-12-23",
+      "nadpis": "Démarrage plus rapide",
+      "body": [
+        "L'app télécharge et exécute moins de code au démarrage : les outils du propriétaire de l'app (clés Pro, ventes) ne sont plus téléchargés sur les téléphones ordinaires et trois modules d'appoint ne se chargent qu'après le démarrage.",
+        "L'ancienne « Carte vectorielle hors ligne » a disparu — elle avait depuis longtemps été remplacée par la carte intégrée, qui s'enregistre seule dans le téléphone (« Enregistrer les environs »)."
+      ]
+    },
+    {
       "v": 441,
       "datum": "2026-12-23",
       "nadpis": "Recherche du point : un guide du trajet jusqu'à « trouvé »",

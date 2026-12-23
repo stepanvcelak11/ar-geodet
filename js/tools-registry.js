@@ -357,8 +357,6 @@
           help: { t: 'Stáhnout body z výřezu mapy' } },
         { k: 'prohlidka', pro: 1, hidden: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Katastr a podklady', vl: 'Prohlídka okolí', vh: 'co je kolem mě — bez zakázky', keys: 'prohlidka okoli kde stojim parcela hranice rozhlednout se zvedni telefon vychazka prochazka soused plot vyska slunce laik ukazat', net: 1,
           help: { t: 'Prohlídka okolí' } },
-        { k: 'vektor-mapa', pro: 1, hidden: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Před výjezdem', vl: 'Vektorová mapa offline', vh: 'sbal výřez z kanceláře, kresli bez signálu', keys: 'vektorova mapa offline podklad osm openstreetmap sbalit vyrez bez signalu budovy silnice cesty voda les kresba',
-          help: { t: 'Vektorová mapa offline' } },
         { k: 'balicek-zakazky', fn: 'openBalicekZakazky', pro: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Před výjezdem', vl: 'Sbalit zakázku pro terén', vh: 'mapa, katastr a body kolem ZAKÁZKY, ne kolem mě', keys: 'sbalit balicek offline pred vyjezdem stahnout mapu katastr body zakazka kancelar wifi priprava',
           help: { t: 'Sbalit zakázku' } },
         { k: 'oblasti-offline', zeme: ['CZ'], fn: 'agOpenOblasti', pro: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Před výjezdem', vl: 'Stáhnout okres, kraj nebo celou ČR', vh: 'všechny úřední body + přehledová mapa v telefonu, bez signálu', keys: 'stahnout okres kraj cela cr republika oblast offline body bodove pole mapa telefon bez signalu plynule nacitani balicek',

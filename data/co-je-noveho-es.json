@@ -2,6 +2,15 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 442,
+      "datum": "2026-12-23",
+      "nadpis": "Inicio más rápido",
+      "body": [
+        "La app descarga y ejecuta menos código al iniciar: las herramientas del propietario de la app (claves Pro, ventas) ya no se descargan en teléfonos normales y tres módulos auxiliares se cargan solo después del inicio.",
+        "Se ha quitado el antiguo «Mapa vectorial sin conexión»: hace tiempo lo sustituyó el mapa integrado, que se guarda solo en el teléfono («Guardar alrededores»)."
+      ]
+    },
+    {
       "v": 441,
       "datum": "2026-12-23",
       "nadpis": "Búsqueda de punto: una guía desde el camino hasta «encontrado»",

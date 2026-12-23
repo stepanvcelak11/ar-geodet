@@ -2,6 +2,15 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 442,
+      "datum": "2026-12-23",
+      "nadpis": "Schnellerer Start",
+      "body": [
+        "Die App lädt und startet beim Start weniger Code: Werkzeuge für den App-Besitzer (Pro-Schlüssel, Verkauf) werden auf normalen Handys gar nicht mehr geladen, drei Hilfsmodule erst nach dem Start.",
+        "Die alte „Vektorkarte offline“ ist weg — sie wurde längst durch die eingebaute Karte ersetzt, die sich selbst im Handy speichert („Umgebung speichern“)."
+      ]
+    },
+    {
       "v": 441,
       "datum": "2026-12-23",
       "nadpis": "Punktsuche: Führung vom Weg bis „gefunden“",

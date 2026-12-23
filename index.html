@@ -136,8 +136,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=441">
-    <link rel="stylesheet" href="css/style.css?v=441">
+    <link rel="stylesheet" href="css/tokens.css?v=442">
+    <link rel="stylesheet" href="css/style.css?v=442">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -268,7 +268,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=441">
+    <link rel="stylesheet" href="css/vylepseni.css?v=442">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -1306,7 +1306,7 @@
     <script defer src="js/nav-pas.js"></script>
     <!-- CELÁ OBRAZOVKA NA iPHONU (23. 9. 2026): jednou poradí přidat ikonu znovu, když ji iOS drží se starou
          neprůhlednou lištou. Odpojitelné: smaž tento řádek + js/cela-obrazovka.js (+ položku v sw.js). -->
-    <script defer src="js/cela-obrazovka.js"></script>
+    <script type="ag/lazy" data-src="js/cela-obrazovka.js"></script>   <!-- v442: odloženo, start ho nepotřebuje -->
     <!-- HISTORIE AKTUALIZACI (odpojitelne: smaz tento radek + js/historie-aktualizaci.js)
          — prohlizitelny soupis zmen z nabidky Vice a z Nastaveni → Udrzba. Bere data
          ze STEJNEHO data/co-je-noveho.json jako roletka u listy Nova verze, at
@@ -1571,7 +1571,7 @@
          moduly z lazy-load.js ho tedy vždy najdou. build.mjs .mjs nebalí, tag zůstává i v nasazené verzi. -->
     <script type="module" src="js/esm/index.mjs"></script>
     <script defer src="js/lazy-load.js"></script>
-    <script defer src="js/track-ar.js"></script>
+    <script type="ag/lazy" data-src="js/track-ar.js"></script>   <!-- v442: odloženo, start ho nepotřebuje -->
     <script defer src="js/linalg.js"></script>
     <!-- js/ar-resection.js → dělené načítání: položka v MANIFESTu js/lazy-tools.js, stáhne se až na klepnutí na dlaždici -->
     <script type="ag/lazy" data-src="js/ar-intersection.js"></script>
@@ -1733,7 +1733,8 @@
     <!-- VYROBA KLICU PRO (odpojitelne: smaz radek, js/pro-klice.js a zaznam v sw.js)
          — dilna vlastnika: "Vice" -> "Klice Pro". ODLOZENE schvalne: uvidi to
          jen rezim vlastnika, takze to nema co delat na kriticke ceste startu. -->
-    <script type="ag/lazy" data-src="js/pro-klice.js"></script>
+    <script type="ag/lazy" data-src="js/pro-klice.js" data-na-vyzadani></script>
+    <!-- ⚠ v442: NA VYŽÁDÁNÍ — běžný uživatel ho nestahuje; js/vlastnik.js ho dotáhne, jen když běží režim vlastníka -->
     <!-- KOUPE PRO (odpojitelne: smaz radek, js/pro-koupe.js a zaznam v sw.js)
          — cenik, zkouska zdarma, objednavka a QR platba. ODLOZENE: otevira se
          tlacitkem Koupit z karty Verze Pro (js/pro-zamky.js), kupuje se jednou. -->
@@ -1741,7 +1742,8 @@
     <!-- LIDE A PRODEJ (odpojitelne: smaz radek, js/prodej-konzole.js a zaznam v sw.js)
          — konzole vlastnika: vsechny ucty, zapnout Pro, zablokovat, objednavky
          a platby z banky. Uvidi to jen rezim vlastnika (server chce OWNER_KEY). -->
-    <script type="ag/lazy" data-src="js/prodej-konzole.js"></script>
+    <script type="ag/lazy" data-src="js/prodej-konzole.js" data-na-vyzadani></script>
+    <!-- ⚠ v442: NA VYŽÁDÁNÍ — všichni volající (vlastnik, vlastnik-plus, sprava-appky, zpetna-vazba) jdou přes AGLazy.need -->
     <!-- MOJE AKTIVITA (odpojitelné) — vlastní statistika dne (čas, kroky, výškové metry,
          body, nástroje) a schování nástrojů, do kterých uživatel nešáhl; musí být
          načtené od startu, protože průběžně měří (nesmí jít do lazy dávky) -->
@@ -1769,7 +1771,7 @@
     <script type="ag/lazy" data-src="js/kompas-magneticky.js"></script>
     <!-- VÝŠKA BODU: GPS × DMR 5G (odpojitelné) — druhý zdroj výšky u bodu z průměrované
          GPS; obaluje fillAveragedGPS, proto MUSÍ být za logika.js -->
-    <script defer src="js/vyska-gps.js"></script>
+    <script type="ag/lazy" data-src="js/vyska-gps.js"></script>   <!-- v442: odloženo, start ho nepotřebuje -->
     <!-- OFFLINE: dlaždice vyžadující internet do jedné sbalené záložky (odpojitelné);
          používá mechaniku sbalených kategorií z js/field-tools.js -->
     <script type="ag/lazy" data-src="js/offline-sbal.js"></script>
@@ -1829,9 +1831,6 @@
     <script type="ag/lazy" data-src="js/prohlidka.js"></script>
     <!-- TERÉNNÍ TRENAŽÉR (odpojitelné) — cvičné vytyčení venku i doma. Smyšlená poloha
          ZŮSTÁVÁ UVNITŘ modulu: nepřepisuje userLat/userLng ani AGFix a neukládá body -->
-    <!-- VEKTOROVÁ MAPA OFFLINE (odpojitelné) — geometrie z OpenStreetMap do IndexedDB
-         a vlastní canvas vrstva v mapě; sbalení výřezu funguje i z kanceláře -->
-    <script type="ag/lazy" data-src="js/vektor-mapa.js"></script>
     <!-- SBALITELNÝ NÁSTROJ (odpojitelné) — živá čísla v proužku nahoře místo modálu -->
     <script type="ag/lazy" data-src="js/mini-panel.js"></script>
     <!-- DVA TERÉNNÍ MOTIVY (odpojitelné) — „Modrotisk" (appka jako výkres) a noční

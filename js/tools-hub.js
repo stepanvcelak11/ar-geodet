@@ -194,7 +194,6 @@
         'prohlidka': 'Co je kolem mě — hranice, sousední parcely, bez zakládání zakázky.',
         'cadastre-vector': 'Vektorové hranice parcel z KN do mapy i do AR; jdou vytyčovat a exportovat.',
         'cadastre-area': 'Bodové pole z oblasti, kterou máš právě na obrazovce.',
-        'vektor-mapa': 'Výřez OSM sbalený v kanceláři — kreslí i úplně bez signálu.',
         'balicek-zakazky': 'Mapa, katastr a body kolem ZAKÁZKY (ne kolem tebe) — dělá se na wi-fi před výjezdem.',
         // Rozlišení „co je špatně" je tu důležitější než název metody — proto každý
         // popisek začíná situací, ne postupem.

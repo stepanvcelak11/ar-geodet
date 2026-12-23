@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 442,
+   "datum": "2026-12-23",
+   "nadpis": "Rychlejší start",
+   "body": [
+    "Appka při startu stahuje a spouští méně kódu: nástroje pro vlastníka appky (klíče Pro, prodej) si běžný telefon vůbec nestahuje a tři pomocné moduly se načtou až po spuštění.",
+    "Pryč je stará „Vektorová mapa offline“ — dávno ji nahradila vestavěná mapa, která se ukládá do telefonu sama („Uložit okolí“)."
+   ]
+  },
+  {
    "v": 441,
    "datum": "2026-12-23",
    "nadpis": "Hledání bodu: průvodce od cesty po „našel“",

@@ -1623,7 +1623,16 @@
             if (!otevrena || pokus > 60) { clearInterval(t); if (pokus <= 60) f(); }
         }, 500);
     }
+    // v442: Dílna klíčů Pro (js/pro-klice.js) je NA VYŽÁDÁNÍ — běžný uživatel ji nestahuje.
+    //   V režimu vlastníka ji dotáhneme sami; modul si pak vloží položku do menu jako dřív.
+    var _dilna = false;
+    function dilna() {
+        if (_dilna || window.AGProKlice || !isOn() || !window.AGLazy || typeof AGLazy.need !== 'function') return;
+        _dilna = true;
+        AGLazy.need('js/pro-klice.js', function () {});
+    }
     function init() {
+        dilna();
         hookForm(); injectMenu(); injectTools(); injectVstupy(); injectBio();
         try {
             var mk = /[?&]konzole=([^&]*)/.exec(location.search);
@@ -1637,7 +1646,7 @@
         if (isOn()) { znackaSw(true); plus(); }   // odznak „něco čeká“ na vstupech do konzole   // telefony, kde režim běžel už před brzdou vydání
         setTimeout(overKlic, 12000);
         (window.AG && window.AG.uiInterval ? window.AG.uiInterval : setInterval)(function () {
-            try { hookForm(); injectMenu(); injectTools(); injectVstupy(); injectBio(); } catch (e) { swallow(e, 'tick'); }
+            try { hookForm(); injectMenu(); injectTools(); injectVstupy(); injectBio(); dilna(); } catch (e) { swallow(e, 'tick'); }
         }, 2000);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
