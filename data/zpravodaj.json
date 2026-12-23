@@ -1,22 +1,10 @@
 {
-  "vydani": "2026-12-22",
-  "uvodnik": "Vydání 22. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-23",
+  "uvodnik": "Vydání 23. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
-      "rubrika": "Z domova",
-      "top": true,
-      "nadpis": "WSGP - ukončení provozu služeb verze 2.10",
-      "perex": "Vážení uživatelé webových služeb pro vyhotovitele a ověřovatele geometrických plánů (WSGP), upozorňujeme, že dne 16. 10. 2026 bude ukončen provoz webových služeb pro vyhotovitele a ověřovatele geometr…",
-      "telo": "Vážení uživatelé webových služeb pro vyhotovitele a ověřovatele geometrických plánů (WSGP), upozorňujeme, že dne 16. 10. 2026 bude ukončen provoz webových služeb pro vyhotovitele a ověřovatele geometrických plánů verze 2.10. Od tohoto data bude v provozu pouze verze 3.1 webové služby pro vyhotovitele a ověřovatele geometrických plánů. Za komplikace tímto způsobené se omlouváme a děkujeme za pochopení.",
-      "body": [],
-      "proc": "",
-      "zdroj": "ČÚZK",
-      "odkaz": "https://cuzk.gov.cz/Zememerictvi/Zememericke-cinnosti/Aktuality-pro-zememerice/2026/WSGP-ukonceni-provozu-sluzeb-verze-2-10-(1).aspx?feed=b02d6eea-7d16-47a4-9816-21dea74247ce",
-      "datum": "2026-08-25"
-    },
-    {
       "rubrika": "Technologie",
-      "top": false,
+      "top": true,
       "nadpis": "Beyond the Fence Line",
       "perex": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house.",
       "telo": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house. Yet many of the perimeter security strategies historically deployed to protect these massive campuses were developed decades ago. As operators invest billions of dollars in building some of the world’s most technologically advanced facilities, an important question must be asked: Why protect them with yesterday’s perimeter detection technology when modern spatial technologies offer so much more? Three-dimensional light detection and ranging (3D lidar) is changing how security professionals think about perimeter protection. When combined w",
@@ -96,6 +84,18 @@
       "proc": "",
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/12/08/in-passing-don-wilson/?utm_source=rss&utm_medium=rss&utm_campaign=in-passing-don-wilson",
+      "datum": "2026-12-09"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Carlson Takeoff R14 Introduces New Tools and Enhancements",
+      "perex": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material c…",
+      "telo": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material calculations, and construction project workflows. Version R14 includes the AutoCAD 2026 engine built-in, and includes Carlson Point Cloud features not found in other versions of Carlson Takeoff. One of the major additions in R14 is improved Surface Management through Custom Layer Targets, giving users more flexibility when organizing and calculating project quantities. Users can now define custom targets for non-surface design features, such as landscaping and lighting, as well as calculate volum",
+      "body": [],
+      "proc": "",
+      "zdroj": "The American Surveyor",
+      "odkaz": "https://amerisurv.com/2026/12/08/carlson-takeoff-r14-introduces-new-tools-and-enhancements/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-takeoff-r14-introduces-new-tools-and-enhancements",
       "datum": "2026-12-09"
     }
   ]
