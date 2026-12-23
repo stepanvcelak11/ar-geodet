@@ -13,7 +13,7 @@
 // CO SE DÁ VYPNOUT:
 //   • nástroj podle id z registru (např. `brutal-gps`) — nezaregistruje se,
 //     takže nemá dlaždici a nejde ho otevřít;
-//   • celý lazy modul podle souboru (např. `js/trenazer.js`) — vůbec se nestáhne.
+//   • celý lazy modul podle souboru (např. `js/rocenka.js`) — vůbec se nestáhne.
 //
 // ⚠ CO VYPNOUT NEJDE: modul, který už je načtený (eager `<script defer>`).
 //   Skript z prohlížeče zpátky nevyndáš. U takového se vypnutí projeví až po
@@ -58,7 +58,7 @@
             var f = _off[i];
             if (!f) continue;
             if (f === s) return true;
-            // zápis souborem: `js/trenazer.js` musí sednout i na `./js/trenazer.js`
+            // zápis souborem: `js/rocenka.js` musí sednout i na `./js/rocenka.js`
             if (f.length > 3 && f.slice(-3) === '.js' && s.length >= f.length && s.slice(-f.length) === f) return true;
         }
         return false;

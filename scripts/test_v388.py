@@ -55,7 +55,7 @@ async def beh(url):
         await page.wait_for_timeout(2500)
 
         for k, sel, ov in (('zapisnik', '#ag-zb-back', '#ag-zb-ov'), ('postupy', '#ag-pm-back', '#ag-pm-ov'),
-                           ('openTachymetrie', '#tachy-x', '#tachy-modal'), ('pocasi', '#ag-wx-close', '#ag-wx-overlay')):
+                           ('openTachymetrie', '#tachy-x', '#tachy-modal'), ('pocasi', '#ag-wx-card .agmc-x', '#ag-wx-card')):
             await page.evaluate(OTEVRI_NASTROJ, k)
             x = await page.evaluate(KRIZEK, sel)
             ok('H1 %s: kulatý křížek .agmc-x 40 px vpravo, aria-label Zavřít' % k,

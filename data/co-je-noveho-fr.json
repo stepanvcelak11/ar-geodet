@@ -2,6 +2,17 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "Météo sur une carte, plan plus lisible, moins de superflu",
+      "body": [
+        "La météo tient maintenant sur une carte claire : en haut tu vois tout de suite si on peut mesurer aujourd'hui (pluie, orage, rafales sur le trépied, gel, chaleur), puis vent, pression, humidité, les 12 prochaines heures et 3 jours.",
+        "Les étiquettes des points sur le plan ne se chevauchent plus et ne passent plus sous les boutons latéraux. Là où les points sont denses, le plus proche garde son étiquette et les autres reviennent en zoomant. Le point en navigation a toujours son étiquette.",
+        "Les jeux et exercices pour étudiants (mascotte, fiches, quiz, entraîneur, chasseurs de points, badges) sont retirés. L'app est plus légère et plus rapide ; Formules et Réglementation restent.",
+        "Le signal d'usage quotidien envoie désormais aussi quels outils tu as ouverts et combien de fois — seulement le nom et un nombre, rien de ce que tu y fais. L'auteur voit ce qui sert vraiment et ce qui peut partir. Désactivable dans Réglages → Confidentialité."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Une seule étiquette pendant la navigation",

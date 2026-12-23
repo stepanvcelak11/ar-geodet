@@ -55,7 +55,7 @@ def staticke():
     ok('T3 konzole vlastníka: řádek regrese', "id=\"agv-regrese\"" in src('js/vlastnik.js') and 'workflows/tests.yml/runs' in src('js/vlastnik.js'))
     ok('T4 tachymetrie: lišta se na telefonu zalomí', 'flex-wrap:wrap;overflow-x:visible' in src('js/tachymetrie.js'))
     ok('T4 dok: popisek i chip rostou jen do 1,2×', src('css/style.css').count('min(1.2, var(--ag-font-scale, 1))') >= 4)
-    ok('T4 karta bodu: 4 akce = mřížka 2×2', '#ag-kb-acts:has(> button:nth-child(4)){display:grid' in src('js/karta-bodu-plus.js'))
+    ok('T4 karta bodu: 4 akce = mřížka 2×2 (pravidlo zůstává pro karty se 4 akcemi)', '#ag-kb-acts:has(> button:nth-child(4)){display:grid' in src('js/karta-bodu-plus.js'))
     ok('T5 stavovy-pruh: AGSpojeni + obal fetch', 'window.AGSpojeni' in src('js/stavovy-pruh.js') and "__agSpoj" in src('js/stavovy-pruh.js') and "t: 'Signál slabý'" in src('js/stavovy-pruh.js'))
     ok('T5 logika: pilulka po 15 s bez odpovědi', 'Body z ČÚZK nedošly' in src('js/logika.js'))
     ok('T6 qc-engine a vyska-gps přes AGJazyk.t()', "T('horší než kód 5')" in src('js/qc-engine.js') and "T('Proč?')" in src('js/qc-engine.js') and "T('Výška terénu DMR 5G')" in src('js/vyska-gps.js'))
@@ -174,7 +174,8 @@ async def beh(url):
             await page.touchscreen.tap(r[0], r[1])
             await page.wait_for_timeout(2500)
             acts = await page.evaluate("() => { const a = document.getElementById('ag-kb-acts'); if (!a) return null; const bs = [...a.querySelectorAll('button')]; return {n: bs.length, disp: getComputedStyle(a).display, hs: bs.map(b => Math.round(b.getBoundingClientRect().height)), ws: bs.map(b => Math.round(b.getBoundingClientRect().width))}; }")
-            ok('T4 karta bodu: 4 akce, mřížka, stejně vysoké, ≥ 150 px široké', acts and acts['n'] == 4 and acts['disp'] == 'grid' and max(acts['hs']) - min(acts['hs']) <= 2 and min(acts['ws']) >= 150, acts)
+            # v440: bez „Našel jsem ho" má úřední bod 3 akce v jedné řadě
+            ok('T4 karta bodu: 3 akce v řadě, stejně vysoké a široké, uvnitř displeje', acts and acts['n'] == 3 and max(acts['hs']) - min(acts['hs']) <= 2 and max(acts['ws']) - min(acts['ws']) <= 2 and sum(acts['ws']) <= 390, acts)
         await ctx.close()
 
         print('--- T4 dok při písmu 130 % (světlý) ---')

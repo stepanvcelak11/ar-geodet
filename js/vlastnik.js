@@ -892,7 +892,7 @@
             return true;
         });
         h.push('<div class="agv-sec">Ručně zadané</div>');
-        if (!mimo.length) h.push('<div class="agv-p">Zatím nic. Sem patří třeba <code>js/trenazer.js</code> — takový modul se pak vůbec nestáhne.</div>');
+        if (!mimo.length) h.push('<div class="agv-p">Zatím nic. Sem patří třeba <code>js/rocenka.js</code> — takový modul se pak vůbec nestáhne.</div>');
         mimo.forEach(function (x) {
             h.push('<label class="agv-row off"><input type="checkbox" data-flag="' + esc(x) + '" checked>' +
                 '<span><b>' + esc(x) + '</b><small>ručně zadané</small></span></label>');

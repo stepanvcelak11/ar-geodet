@@ -3,7 +3,6 @@
 # Spousti appku v Chromiu a overuje moduly z vetve feat/navrhy-3467-89:
 #   js/motivy-teren.js    (motivy Modrotisk + nocni rezim vc. automatiky)
 #   js/sever-slunce.js    (srovnani severu podle Slunce)
-#   js/odhadovacka.js     (cviciste odhadu)
 #   js/foto-protinani.js  (protnuti vpred ze dvou fotek)
 #
 # PROC PRAVE TAKHLE: staticka analyza ani geo testy nechytnou, ze se trida motivu
@@ -76,12 +75,12 @@ async def main():
             await page.wait_for_timeout(1200)
             # lazy vrstva dobiha az v necinnosti; pockat na ni, ne na pevnou pauzu
             try:
-                await page.wait_for_function("() => window.agOpenOdhad && window.agOpenSeverSlunce && window.agOpenFotoProtinani",
+                await page.wait_for_function("() => window.agOpenSeverSlunce && window.agOpenFotoProtinani",
                                              timeout=15000)
             except Exception:
                 pass
 
-            # ⚠⚠ ODEMKNOUT PRO (od v283). "Odhadni to" i "Bod ze dvou fotek" jsou
+            # ⚠⚠ ODEMKNOUT PRO (od v283). "Bod ze dvou fotek" je
             #   PLACENE nastroje (`pro: 1` v js/tools-registry.js). Do teto chvile
             #   se daly spustit primo pres window.agOpenOdhad() proto, ze druha
             #   zavora zamku hlidala SPATNE JMENO — obalovala `window[<klic>]`,
@@ -102,7 +101,6 @@ async def main():
             api = await page.evaluate("""() => ({
                 motivy: typeof window.AGMotivy,
                 sever: typeof window.agOpenSeverSlunce,
-                odhad: typeof window.agOpenOdhad,
                 foto: typeof window.agOpenFotoProtinani,
                 css: !!document.getElementById('ag-motivy-teren-css'),
                 sun: typeof (window.AGSun && window.AGSun.pos)
@@ -110,7 +108,6 @@ async def main():
             ok('motivy-teren.js nacten', api['motivy'] == 'object', api['motivy'])
             ok('stylopis motivu pripojen pres AG.cssFile', api['css'])
             ok('sever-slunce.js nacten', api['sever'] == 'function', api['sever'])
-            ok('odhadovacka.js nacten', api['odhad'] == 'function', api['odhad'])
             ok('foto-protinani.js nacten', api['foto'] == 'function', api['foto'])
             ok('AGSun k dispozici (zdroj casu soumraku)', api['sun'] == 'function')
 
@@ -269,40 +266,6 @@ async def main():
             ok('Vzit zpet vrati korekci na puvodni hodnotu', abs(undone - applied['before']) < 0.01, undone)
             await page.evaluate("() => window.agCloseSeverSlunce()")
 
-            # ---- 4) odhadovacka -----------------------------------------------
-            await page.evaluate("() => window.agOpenOdhad()")
-            await page.wait_for_timeout(400)
-            od = await page.evaluate("""() => {
-                const m = document.getElementById('odhad-modal');
-                if (!m) return null;
-                return {open: m.classList.contains('ag-open'),
-                        discs: m.querySelectorAll('.od-seg-b').length,
-                        body: m.querySelector('#od-body').textContent.replace(/\\s+/g,' ').trim().slice(0,120),
-                        stat: m.querySelector('#od-stat').textContent.replace(/\\s+/g,' ').trim()};
-            }""")
-            ok('modal Odhadni to se otevre', od and od['open'])
-            ok('ma tri discipliny', od and od['discs'] == 3, od['discs'] if od else '')
-            ok('zadani se vykresli', od and len(od['body']) > 20, od['body'] if od else '')
-            ok('statistika je vykreslena', od and 'serie' in od['stat'].lower() or 'série' in (od['stat'] if od else ''), od['stat'] if od else '')
-
-            # azimutova disciplina: dohrat cely pokus a overit, ze se skore ulozi
-            play = await page.evaluate("""() => {
-                document.querySelector('.od-seg-b[data-d="azimut"]').click();
-                const before = (JSON.parse(localStorage.getItem('agOdhad_v1')||'{"hist":[]}').hist||[]).length;
-                const go = document.getElementById('od-go');
-                if (!go) return {err: 'chybi tlacitko'};
-                go.click();
-                const s = JSON.parse(localStorage.getItem('agOdhad_v1')||'{"hist":[]}');
-                const out = document.getElementById('od-out');
-                return {before: before, after: (s.hist||[]).length,
-                        last: (s.hist||[]).slice(-1)[0] || null,
-                        text: out ? out.textContent.replace(/\\s+/g,' ').trim().slice(0,110) : ''};
-            }""")
-            ok('pokus se vyhodnoti a ulozi', play.get('after', 0) == play.get('before', -1) + 1, play)
-            ok('vysledek ukaze body a odchylku', 'bod' in (play.get('text') or ''), play.get('text'))
-            ok('skore je v rozsahu 0-100', play.get('last') and 0 <= play['last']['s'] <= 100, play.get('last'))
-            await page.evaluate("() => window.agCloseOdhad()")
-
             # ---- 5) protnuti ze dvou fotek: matematika proti rucnimu vypoctu ---
             # A = (50.0875, 14.4213); B je 30 m na VYCHOD od A; cil P je 40 m na SEVER od A.
             # Rucne: zakladna 30 m, azimut A->P = 0, azimut B->P = 323.13 stupne,
@@ -378,7 +341,7 @@ async def main():
                         and 'favicon' not in m[1].lower()
                         and 'net::ERR' not in m[1]]
             mine = [m for m in bad_msgs if any(k in m[1] for k in
-                    ('motivy-teren', 'sever-slunce', 'odhadovacka', 'foto-protinani'))]
+                    ('motivy-teren', 'sever-slunce', 'foto-protinani'))]
             ok('zadna chyba z novych vrstev v konzoli', not mine, mine[:3])
             if bad_msgs:
                 print('\n  (ostatni hlaseni v konzoli, ne z mych vrstev: %d)' % len(bad_msgs))

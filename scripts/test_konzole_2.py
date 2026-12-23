@@ -100,7 +100,9 @@ class Server:
                     'dotazy': [{'day': den(1), 'n': 40}, {'day': den(0), 'n': 55}],
                     'lide': [{'day': den(0), 'n': 3}], 'akce': [{'day': den(0), 'n': 21}], 'ucty': [{'day': den(3), 'n': 1}],
                     'body': [{'day': den(5), 'n': 40}], 'chyby': [{'day': den(2), 'n': 3}, {'day': den(1), 'n': 4}],
-                    'verze': [{'ver': 'v305', 'n': 4}, {'ver': 'v303', 'n': 2}], 'nastroje': [{'k': 'openMeasureModal', 'n': 12}], 'uctyCelkem': 6}
+                    'verze': [{'ver': 'v305', 'n': 4}, {'ver': 'v303', 'n': 2}], 'nastroje': [{'k': 'openMeasureModal', 'n': 12}], 'uctyCelkem': 6,
+                    'zarizeni': [{'day': den(0), 'n': 5}], 'zarizeniVerze': [{'ver': 'v440', 'n': 5}],
+                    'zarizeniNastroje': [{'k': 'pocasi', 'lidi': 4, 'n': 19}, {'k': 'jr:mapa', 'lidi': 2, 'n': 6}]}
         elif path == '/owner/prehled':
             if 'lite=1' in url:
                 data = {'zadosti': 2, 'zpravy': 1, 'serverTime': NOW}
@@ -285,6 +287,7 @@ async def main():
                await page.evaluate("() => document.getElementById('agv-body').textContent.slice(0, 300)"))
             await page.click('#agv-body [data-dni="7"]')
             ok('C2 prepnuti na 7 dni = GET /owner/grafy?dni=7', await pockej(page, "() => /posledních 7 dní/.test(document.getElementById('agv-body').textContent)") and any('dni=7' in l[2] for l in srv.log if l[1] == '/owner/grafy'))
+            ok('C2b nastroje u vsech zarizeni (hlaseni provozu) a seznam neotevrenych', await page.evaluate("() => { const t = document.getElementById('agv-body').textContent; return /Co lidé v appce otevírají/.test(t) && /Jednoduchý režim: mapa/.test(t) && /Nikdo neotevřel \\(\\d+\\)/.test(t); }"))
             ok('C3 tlacitka CSV a Trychtyr', await page.evaluate("() => !!document.getElementById('agvp-g-csv') && !!document.getElementById('agvp-g-tr')"))
             await snimek(page, 'k2-03-grafy')
 

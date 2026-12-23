@@ -73,7 +73,7 @@ async def hlavni2(p, url):
         await page.wait_for_timeout(250)
     ok('H1 po startu odejde hlášení', len(hl) == 1, hl)
     h = hl[0] if hl else {}
-    ok('H2 jen povolená pole (dev, ver, tarif, lang, os, ucet), bez polohy', set(h.keys()) <= {'dev', 'ver', 'tarif', 'lang', 'os', 'ucet'} and 'lat' not in json.dumps(h), h)
+    ok('H2 jen povolená pole (dev, ver, tarif, lang, os, ucet, nastroje), bez polohy', set(h.keys()) <= {'dev', 'ver', 'tarif', 'lang', 'os', 'ucet', 'nastroje'} and 'lat' not in json.dumps(h), h)
     ok('H3 kód zařízení je náhodný, verze a tarif Pro sedí', len(h.get('dev', '')) >= 12 and h.get('ver', '').startswith('v') and h.get('tarif') == 'pro' and h.get('ucet') == 'TESTACC1', h)
     await page.reload(wait_until='domcontentloaded')
     await V.cekej(page, "document.body.classList.contains('app-started') && !!window.AGHlaseni", 60)

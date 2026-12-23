@@ -13,6 +13,10 @@
 //   lang   jazyk appky
 //   os     systém (iOS 18.1 PWA, Android 15…)
 //   ucet   kód účtu, je-li člověk přihlášený (aby mu vlastník mohl dát Pro)
+//   nastroje  { klíč nástroje: kolikrát otevřen } od posledního hlášení (23. 12. 2026,
+//          vlastník: „chci vědět, co lidi v appce používají") — jen klíč a počet, nic
+//          o tom, co v nástroji dělali. Počítá se klepnutí na dlaždici nebo řádek nástroje,
+//          otevření odloženého nástroje (js/lazy-tools.js) a stránky Jednoduchého režimu (jr:…).
 // Žádná poloha, body, jméno ani obsah. Server drží jeden řádek na zařízení a den.
 //
 // VYPNUTÍ: Nastavení → Účet a aplikace → Soukromí → „Hlášení provozu". ROZHODNUTÍ VLASTNÍKA: kdo si
@@ -32,6 +36,7 @@
     var LS_VYP = 'agHlaseni_v1';        // '0' = vypnuto (čte i js/licence.js, proto jednoduchý klíč)
     var LS_DEV = 'agHlaseniDev_v1';     // náhodný kód zařízení
     var LS_DEN = 'agHlaseniDen_v1';     // den posledního úspěšného hlášení (YYYY-MM-DD)
+    var LS_NAS = 'agHlaseniNastroje_v1'; // { klíč: počet } otevřených nástrojů od posledního hlášení
     var API_FALLBACK = 'https://ar-geodet-api.ar-geodet.workers.dev';
 
     function swallow(e, kde) { try { if (window.AG && AG.swallow) AG.swallow(e, 'hlaseni-provozu:' + kde); } catch (e2) { /* nic */ } }
@@ -80,6 +85,34 @@
         return null;
     }
 
+    // ---- počty otevřených nástrojů ---------------------------------------------------
+    var _posl = { k: '', t: 0 };
+    function nastroj(k) {
+        try {
+            k = String(k || '').replace(/[^\w:.\-]/g, '').slice(0, 40);
+            if (!k || vypnuto()) return;
+            var ted = Date.now();
+            if (_posl.k === k && ted - _posl.t < 1500) return;   // klepnutí na dlaždici + otevření téhož = jednou
+            _posl = { k: k, t: ted };
+            var o = {}; try { o = JSON.parse(ls(LS_NAS) || '{}') || {}; } catch (e) { o = {}; }
+            if (!o[k] && Object.keys(o).length >= 80) return;
+            o[k] = Math.min(999, (o[k] || 0) + 1);
+            ls(LS_NAS, JSON.stringify(o));
+        } catch (e) { swallow(e, 'nastroj'); }
+    }
+    function klicDlazdice(el) {
+        var k = el.getAttribute('data-tool') || el.getAttribute('data-k');
+        if (k) return k;
+        var m = /^\s*([A-Za-z_$][\w$]*)\s*\(/.exec(el.getAttribute('onclick') || '');
+        return m ? m[1] : '';
+    }
+    document.addEventListener('click', function (e) {
+        try {
+            var el = e.target && e.target.closest && e.target.closest('.tool-tile, .ag-uk-i[data-k], .ag-uk-sub-i[data-k]');
+            if (el) nastroj(klicDlazdice(el));
+        } catch (err) { swallow(err, 'klik'); }
+    }, true);
+
     var _bezi = false;
     // AUTOMATICKÝ PROHLÍŽEČ (testy v CI, Playwright: navigator.webdriver) NIC NEHLÁSÍ — jinak by
     // každý běh testů přidal do grafů vlastníka „zařízení", která nikdo nedrží v ruce.
@@ -96,9 +129,21 @@
             lang: (function () { try { return (window.AGJazyk && AGJazyk.get && AGJazyk.get()) || 'cs'; } catch (e) { return 'cs'; } })(),
             os: system(), ucet: ucet()
         };
+        var poslane = null;
+        try { poslane = JSON.parse(ls(LS_NAS) || 'null'); } catch (e) { poslane = null; }
+        if (poslane && Object.keys(poslane).length) telo.nastroje = poslane;
         try {
             fetch(api() + '/alive', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(telo), cache: 'no-store', keepalive: true })
-                .then(function (r) { if (r && r.ok) ls(LS_DEN, dnes()); })
+                .then(function (r) {
+                    if (!(r && r.ok)) return;
+                    ls(LS_DEN, dnes());
+                    // odečíst jen to, co odešlo — co se mezitím otevřelo, zůstane na příště
+                    if (poslane) {
+                        var o = {}; try { o = JSON.parse(ls(LS_NAS) || '{}') || {}; } catch (e) { o = {}; }
+                        Object.keys(poslane).forEach(function (k) { o[k] = (o[k] || 0) - poslane[k]; if (!(o[k] > 0)) delete o[k]; });
+                        ls(LS_NAS, Object.keys(o).length ? JSON.stringify(o) : null);
+                    }
+                })
                 .catch(function () { /* bez signálu — zkusí se příště */ })
                 .then(function () { _bezi = false; });
         } catch (e) { _bezi = false; swallow(e, 'fetch'); }
@@ -109,7 +154,7 @@
     // ---- přepínač v Nastavení → Soukromí ------------------------------------------
     function popisek() {
         return '<span class="st-lab">' + T('Hlášení provozu') + '<small>'
-            + T('Jednou denně pošle jen náhodný kód zařízení, verzi appky, Základ/Pro, jazyk a systém — žádnou polohu, body ani jméno. Bez něj nejde mít Pro.')
+            + T('Jednou denně pošle jen náhodný kód zařízení, verzi appky, Základ/Pro, jazyk, systém a které nástroje kolikrát otevřel — žádnou polohu, body ani jméno. Bez něj nejde mít Pro.')
             + ' ' + T('Kód zařízení:') + ' <b id="ag-hl-kod">' + kodCitelny() + '</b></small></span>';
     }
     // Nastavení → Účet a aplikace, nová sekce „Soukromí" nad „Aplikace"
@@ -149,7 +194,7 @@
         var msg = maPro
             ? T('<b>Přijdeš o verzi Pro.</b> Pro platí jen se zapnutým hlášením — bez něj tě autor appky nevidí a nemůže ti Pro ověřit. Zámky Pro se vrátí hned po vypnutí; po zapnutí se Pro zase obnoví.')
             : T('<b>Nebudeš moct dostat verzi Pro.</b> Pro jde mít jen se zapnutým hlášením — bez něj tě autor appky nevidí, takže ti Pro nemůže dát ani ověřit.');
-        msg += '<br><br>' + T('Hlášení posílá jen náhodný kód zařízení, verzi appky, Základ/Pro, jazyk a systém — žádnou polohu, body ani jméno.');
+        msg += '<br><br>' + T('Hlášení posílá jen náhodný kód zařízení, verzi appky, Základ/Pro, jazyk, systém a které nástroje kolikrát otevřel — žádnou polohu, body ani jméno.');
         var o = { title: T('Vypnout hlášení provozu?'), message: msg, okText: maPro ? T('Vypnout a přijít o Pro') : T('Vypnout'), cancelText: T('Nechat zapnuté'), danger: true };
         try { if (typeof window.agAsk === 'function') return Promise.resolve(window.agAsk(msg, o)); } catch (e) { swallow(e, 'ask'); }
         return Promise.resolve(window.confirm(msg.replace(/<[^>]+>/g, '')));
@@ -157,6 +202,7 @@
     function vypni() {
         var predtim = window.AGLic && AGLic.isPro && AGLic.isPro();
         ls(LS_VYP, '0');
+        ls(LS_NAS, null);   // vypnuto = nic nepočítat a nic neposlat
         if (predtim) zmenaPro();
         try { if (typeof quickToast === 'function') quickToast(T('Hlášení provozu vypnuto.')); } catch (e) { swallow(e, 'toast'); }
     }
@@ -175,7 +221,8 @@
     window.addEventListener('online', function () { setTimeout(function () { nahlas(false); }, 2000); });
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') nahlas(false); });   // přes půlnoc otevřená appka
 
-    window.AGHlaseni = { vypnuto: vypnuto, nahlas: nahlas, kod: kodCitelny, zarizeni: kodZarizeni };
+    window.AGHlaseni = { vypnuto: vypnuto, nahlas: nahlas, kod: kodCitelny, zarizeni: kodZarizeni, nastroj: nastroj,
+        pocty: function () { try { return JSON.parse(ls(LS_NAS) || '{}') || {}; } catch (e) { return {}; } } };
     if (document.body && document.body.classList.contains('app-started')) start();
     else window.addEventListener('ag:app-started', start, { once: true });
 })();

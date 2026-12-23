@@ -2,6 +2,17 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "Weather on one card, clearer map, less clutter",
+      "body": [
+        "Weather is now one clear card: at the top you see right away whether you can measure today (rain, thunderstorm, wind gusts on the tripod, frost, heat), then wind, pressure, humidity, the next 12 hours and 3 days.",
+        "Point labels on the map no longer overlap or hide under the side buttons. Where points are dense, the closer point keeps its label and the others come back when you zoom in. The navigated point always has a label.",
+        "Games and practice for students (mascot, cards, quizzes, trainer, point hunters, badges) are gone. The app is smaller and faster; Formulas and Regulations stay.",
+        "The daily usage ping now also sends which tools you opened and how often — only the tool name and a count, nothing about what you do in it. The author can see what is really used and what can go. You can turn it off in Settings → Privacy."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Only one label while navigating",

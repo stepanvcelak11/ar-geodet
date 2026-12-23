@@ -104,7 +104,7 @@
                 if (!btn) {
                     btn = document.createElement('button');
                     btn.id = 'aggd-btn'; btn.className = 'btn btn-secondary';
-                    btn.innerHTML = '<svg class="icon"><use href="#i-crosshair"/></svg> Geodetické údaje (ČÚZK)';
+                    btn.innerHTML = '<svg class="icon"><use href="#i-crosshair"/></svg> ' + (function () { try { return window.AGJazyk ? AGJazyk.t('Geodetické údaje (ČÚZK)') : 'Geodetické údaje (ČÚZK)'; } catch (e) { return 'Geodetické údaje (ČÚZK)'; } })();
                     var anchor = document.getElementById('highlight-btn') || document.getElementById('close-card-btn');
                     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(btn, anchor);
                 }

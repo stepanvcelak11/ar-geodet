@@ -3,7 +3,7 @@ u"""Regrese k v381 (19. 9. 2026) — NIZOZEMŠTINA (E7, 4. kolo hodnocení, výb
 
   N1  data: jádro (data/jazyky.json) má nl v 'jazyky' i 'poradi' a 7 překladů u každého klíče
       a 8 sloupců u vzorů; rozšíření data/jazyky-nl.json má stejné klíče jako en (názvy zemí včetně);
-      navody/predpisy/ulohy/co-je-noveho-nl.json existují a co-je-noveho-nl má stejná vydání jako česky
+      navody/predpisy/co-je-noveho-nl.json existují a co-je-noveho-nl má stejná vydání jako česky
       (test_jazyky_data hlídá strukturu a české zbytky obecně).
   N2  js/jazyky.js: LANGS má nl, detect() zná nl, locale() dá nl-NL; test_jazyky_data.py má nl v LANGS;
       build-zpravodaj.mjs zná nizozemštinu.
@@ -51,7 +51,7 @@ def staticke():
     zb = [k for k, v in nl['t'].items() if v == k and len(k) > 3 and ceska_slova(k)]
     ok('N1 jazyky-nl.json: nepřeložené klíče s diakritikou', not zb, zb[:5])
     ok(u'N1 názvy zemí nizozemsky (Nizozemsko → Nederland, Česko → Tsjechië, Švýcarsko → Zwitserland)', nl['t'].get(u'Nizozemsko') == 'Nederland' and nl['t'].get(u'Česko') == u'Tsjechië' and nl['t'].get(u'Švýcarsko') == 'Zwitserland', [nl['t'].get(k) for k in (u'Nizozemsko', u'Česko', u'Švýcarsko')])
-    for f in ('navody', 'predpisy', 'ulohy', 'co-je-noveho'):
+    for f in ('navody', 'predpisy', 'co-je-noveho'):   # ulohy-*.json zmizely ve v440 (bez cvičení)
         ok('N1 data/%s-nl.json existuje' % f, os.path.exists(os.path.join(ROOT, 'data/%s-nl.json' % f)))
     cjn = nacti('data/co-je-noveho-nl.json'); cs = nacti('data/co-je-noveho.json')
     ok('N1 co-je-noveho-nl: stejná vydání jako česky', [v['v'] for v in cjn['verze']] == [v['v'] for v in cs['verze']])

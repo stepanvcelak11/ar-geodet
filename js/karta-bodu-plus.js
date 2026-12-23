@@ -205,32 +205,29 @@
                     : tx('Z průměru {n} měření, ± {s} m.', { n: me.n, s: n2(me.sterr) }))) + '</em>';
     }
 
+    // popisek tlačítka přeložený celý („Kontrolní bod"), zlom řádku až po překladu — jinak
+    // by DOM překladač viděl dvě slova zvlášť a „bod" by se nepřeložilo (v440)
+    function _T(cs) { try { return window.AGJazyk ? AGJazyk.t(cs) : cs; } catch (e) { return cs; } }
+    function _dva(cs) { var s = _T(cs), i = s.indexOf(' '); return i > 0 ? esc(s.slice(0, i)) + '<br>' + esc(s.slice(i + 1)) : esc(s); }
     function actsHtml(pt) {
         var nav = (g('highlightedPointId') === pt.id);
         var staked = false;
         try { if (typeof window.isStaked === 'function') staked = !!window.isStaked(pt.id); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'karta-bodu:actsHtml'); }
         var h = '<button type="button" data-a="nav" class="' + (nav ? 'on' : '') + '">'
-            + '<svg class="icon"><use href="#i-navigation"/></svg><span>' + (nav ? 'Navádí' : 'Doveď mě') + '</span></button>'
-            + '<button type="button" data-a="check"><svg class="icon"><use href="#i-crosshair"/></svg><span>Kontrolní<br>bod</span></button>';
+            + '<svg class="icon"><use href="#i-navigation"/></svg><span>' + esc(_T(nav ? 'Navádí' : 'Doveď mě')) + '</span></button>'
+            + '<button type="button" data-a="check"><svg class="icon"><use href="#i-crosshair"/></svg><span>' + _dva('Kontrolní bod') + '</span></button>';
         // OPRAVIT GPS PODLE BODU (15. 9. 2026 večer): čtvereček rovnou v kartě, ať se nástroj
         // „Posun GPS na známý bod" nemusí hledat v Nástrojích. Upozornění „musíš stát na
         // bodě" a výpočet dělá js/ref-calibration.js (agRefCalibrateFromPoint), i s výškou.
         // tíhový bod: poloha v ČÚZK jen orientačně (bod bývá v budově) → GPS podle něj neopravovat
         if (isFinite(pt.lat) && isFinite(pt.lng) && pt.cat !== 'TIHA') {
-            h += '<button type="button" data-a="ref" title="Stoupni si na bod a oprav podle něj GPS (polohu i výšku)"><svg class="icon"><use href="#i-locate"/></svg><span>Opravit<br>GPS</span></button>';
+            h += '<button type="button" data-a="ref" title="' + esc(_T('Stoupni si na bod a oprav podle něj GPS (polohu i výšku)')) + '"><svg class="icon"><use href="#i-locate"/></svg><span>' + _dva('Opravit GPS') + '</span></button>';
         }
         // „Vytyčeno" dává smysl jen u VLASTNÍHO bodu (vytyčuju svoje body, ne bodové
         // pole ČÚZK) — u úředního bodu tlačítko i dlaždice „Stav" zrušeny 16. 9. 2026.
         if (typeof window.toggleStaked === 'function' && pt.type === 'custom') {
             h += '<button type="button" data-a="staked" class="' + (staked ? 'on' : '') + '">'
-                + '<svg class="icon"><use href="#i-check"/></svg><span>' + (staked ? 'Vytyčeno ✓' : 'Vytyčeno') + '</span></button>';
-        }
-        // LOVCI BODŮ (js/lovci-bodu.js): „Našel jsem ho" jen u ÚŘEDNÍHO bodu; text
-        // tlačítka si modul přepisuje sám každé 2 s (kolik metrů / sekund ještě chybí).
-        if (window.AGLovci && pt.cat !== 'CUSTOM' && pt.rawData) {
-            var lid = AGLovci.idBodu(pt), lst = AGLovci.stav(lid);
-            h += '<button type="button" data-a="nalez" data-id="' + esc(lid) + '" class="' + (lst.done ? 'on' : (lst.ok ? 'ready' : '')) + '">'
-                + '<svg class="icon"><use href="#i-star"/></svg><span>' + lst.label + '</span></button>';
+                + '<svg class="icon"><use href="#i-check"/></svg><span>' + esc(_T('Vytyčeno')) + (staked ? ' ✓' : '') + '</span></button>';
         }
         return h;
     }
@@ -248,8 +245,6 @@
                 render(_pt);
             } else if (a === 'check') {
                 newCheckPoint(_pt);
-            } else if (a === 'nalez') {
-                if (window.AGLovci && AGLovci.klik(_pt)) render(_pt);
             } else if (a === 'ref') {
                 opravitGps(_pt);
             }
@@ -587,7 +582,7 @@
             // přepínač na náčrt z appky (sousední body a oměrné) — na přání zůstává oficiální jako výchozí
             if (window.L && typeof L.map === 'function') {
                 var app = document.createElement('button'); app.type = 'button'; app.id = 'ag-kb-app'; app.className = 'ag-kb-app';
-                app.textContent = 'Ukázat náčrt z appky (sousední body a oměrné)';
+                app.textContent = _T('Ukázat náčrt z appky (sousední body a oměrné)');
                 app.addEventListener('click', function () { _appNacrt[link] = 1; nacrt(pt, body); });
                 (document.getElementById('ag-kb-om') || sk).insertAdjacentElement('afterend', app);
             }

@@ -53,7 +53,7 @@
     var MANIFEST = [
         {
             id: 'pocasi', src: 'js/pocasi.js', label: 'Počasí', cat: 'Pomůcky', order: 7,
-            open: 'agOpenPocasi', icon: I_SUN, css: 'css/pocasi.css'
+            open: 'agOpenPocasi', icon: I_SUN
         },
         {
             id: 'zapisnik', src: 'js/zapisnik.js', label: 'Zápisníky (nivelace, směry)', order: 4,
@@ -82,12 +82,6 @@
             id: 'mistopisny-nacrt', src: 'js/mistopisny-nacrt.js', label: 'Místopisný náčrt', cat: 'Katastr a data', order: 10,
             open: 'agOpenMistopisnyNacrt', css: 'css/mistopisny-nacrt.css',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 16l3-5 3 3 2-2 2 4"/><circle cx="9" cy="8" r="1.4"/></svg>'
-        },
-        {
-            // SCROLLUJ A UČ SE (17. 9. 2026): kartičky z pojmů, vzorců, předpisů, úloh a nástrojů; svislý feed
-            id: 'scroll-uceni', src: 'js/scroll-uceni.js', label: 'Geo kartičky', cat: 'Pomůcky', order: 2,
-            open: 'agOpenScrollUceni', css: 'css/scroll-uceni.css',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M12 1v2M12 21v2"/></svg>'
         },
         {
             id: 'vrstvy', src: 'js/vrstvy.js', label: 'Vrstvy / pokládka', order: 7,
@@ -231,11 +225,6 @@
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l1.7-4.2A2 2 0 0 1 8.6 5.5h6.8a2 2 0 0 1 1.9 1.3L19 11v5"/><path d="M5 16h14M7.5 16v2M16.5 16v2M7 11.5h10"/></svg>'
         },
         {
-            id: 'trenazer', src: 'js/trenazer.js', label: 'Terénní trenažér', cat: 'Pomůcky', order: 64,
-            open: 'AGTrenazer.open',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
-        },
-        {
             id: 'rocenka', src: 'js/rocenka.js', label: 'Ročenka',
             open: 'openRocenka',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/><circle cx="19" cy="6" r="1.6"/></svg>'
@@ -254,31 +243,6 @@
             id: 'hidden-points', src: 'js/hidden-points.js', label: 'Skryté body',
             cat: 'Katastr a data', order: 50,
             open: 'agOpenHiddenPoints', icon: '<svg class="icon"><use href="#i-eye-off"/></svg>'
-        },
-        {
-            id: 'odhadovacka', src: 'js/odhadovacka.js', label: 'Odhadni to', cat: 'Pomůcky',
-            open: 'agOpenOdhad',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>'
-        },
-        // ---- 15. 9. 2026 (plynulost 2. kolo, bod 01): tři studentské nástroje ----
-        // Ověřeno čtením: register() končí u agRegisterFieldTool, tělo IIFE jen
-        // definuje globály; zvenku je otevírá jen student-start.js přes `open` níž.
-        // (chybovy-rozpocet zůstává v ag/lazy — otevírá ho stavový pruh přes AGLazy.need.)
-        {
-            // CESTA UČENÍ (25. 9. 2026, f3): lekce po tématech, denní cíl, série dnů
-            id: 'cesta-uceni', src: 'js/cesta-uceni.js', label: 'Cesta učení', cat: 'Pomůcky', order: 1,
-            open: 'agOpenCesta',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>'
-        },
-        {
-            id: 'poznavacka', src: 'js/poznavacka.js', label: 'Poznávačka bodů', cat: 'Pomůcky', order: 5,
-            open: 'agOpenPoznavacka',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21h6"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/><path d="M12 8v3M10.5 9.5h3"/></svg>'
-        },
-        {
-            id: 'cvicne-ulohy', src: 'js/cvicne-ulohy.js', label: 'Cvičné úlohy', cat: 'Pomůcky', order: 4,
-            open: 'agOpenCvicneUlohy',
-            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12l4 4v12H4z"/><path d="M8 13l2.5 2.5L16 10"/></svg>'
         },
         {
             id: 'vzorce', src: 'js/vzorce.js', label: 'Vzorce', cat: 'Pomůcky', order: 3,
@@ -388,6 +352,7 @@
     }
 
     function openTool(t, args) {
+        try { if (window.AGHlaseni && AGHlaseni.nastroj) AGHlaseni.nastroj(t.id); } catch (e) { /* počítadlo nesmí zastavit otevření */ }
         // Kontrola i tady, ne jen ve stubApi(): vypínač může dorazit ze serveru AŽ
         // ZA BĚHU (tick v priznaky.js), kdy zástupce dávno existuje — a přes
         // window.AGLazyTools.open(id) se sem dá vejít i mimo něj.

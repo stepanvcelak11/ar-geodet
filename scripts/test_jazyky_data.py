@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 u"""Regrese k překladům 18. 9. 2026 (v356) — DATOVÉ soubory po jazyce a slovník:
 
-  D1  data/navody-xx.json, predpisy-xx.json, ulohy-xx.json existují pro en/de/pl/es/it, mají stejné klíče
+  D1  data/navody-xx.json, predpisy-xx.json existují pro en/de/pl/es/it, mají stejné klíče
       jako české originály a neobsahují český text (mimo jména ČÚZK, Křovák, Kokeš…).
   D2  Všech 5 rozšíření slovníku má STEJNOU sadu klíčů (es/it dřív o 27 klíčů chudší).
   D3  sw.js: jazykové soubory (jazyky-xx, navody-xx, …) jdou stale-while-revalidate do DICT_CACHE
@@ -94,7 +94,7 @@ def texty(o, acc=None, key=None):
 
 
 def staticke():
-    for base in ('navody', 'predpisy', 'ulohy'):
+    for base in ('navody', 'predpisy'):   # ulohy-*.json zmizely ve v440
         cs = nacti('data/%s.json' % base)
         for l in LANGS:
             p = 'data/%s-%s.json' % (base, l)
@@ -182,7 +182,7 @@ def staticke():
        and sw.index('if (isLangData(url)) {') < sw.index('caches.open(isFont(url) ? FONT_CACHE : (isDict(url) ? DICT_CACHE :'))
     jz = io.open(os.path.join(ROOT, 'js/jazyky.js'), encoding='utf-8').read()
     ok('D3 js/jazyky.js: AGJazyk.fetchData/dataUrl', 'fetchData: fetchData' in jz and 'dataUrl: dataUrl' in jz)
-    for f, needle in (('js/tools-registry.js', 'AGJazyk.fetchData'), ('js/predpisy.js', 'AGJazyk.fetchData'), ('js/cvicne-ulohy.js', 'AGJazyk.fetchData'), ('js/scroll-uceni.js', 'AGJazyk.fetchData')):
+    for f, needle in (('js/tools-registry.js', 'AGJazyk.fetchData'), ('js/predpisy.js', 'AGJazyk.fetchData')):
         ok('D3 %s čte data přes AGJazyk.fetchData' % f, needle in io.open(os.path.join(ROOT, f), encoding='utf-8').read())
 
 
@@ -218,19 +218,6 @@ async def beh(url):
         prd = await page.evaluate("() => { const s = document.querySelector('.prd-sheet'); return s ? s.textContent.replace(/\\s+/g, ' ').slice(0, 600) : null; }")
         ok('B1 Předpisy italsky (Tolleranze e precisione)', prd and 'Tolleranze' in prd and 'Mezní odchylky' not in prd, (prd or '')[:200])
         await page.evaluate("() => { const b = document.querySelector('.prd-sheet [data-close], .prd-sheet .prd-close, .prd-sheet button'); if (b) b.click(); }")
-        # Cvičné úlohy
-        await page.evaluate("() => AGLazyTools.open('cvicne-ulohy')")
-        await page.wait_for_timeout(3500)
-        await page.evaluate("() => { const b = document.querySelector('#ag-ul-modal .ul-row[data-ul]'); if (b) b.click(); }")
-        await page.wait_for_timeout(800)
-        ul = await page.evaluate("() => { const m = document.getElementById('ag-ul-modal'); return m ? m.textContent.replace(/\\s+/g, ' ').slice(0, 800) : null; }")
-        ok('B1 Cvičné úlohy italsky (Dalle coordinate dei punti)', ul and ('Dalle coordinate' in ul or 'determina' in ul.lower()) and 'Ze souřadnic' not in ul, (ul or '')[:200])
-        await page.evaluate("() => { if (window.AGUlohy) AGUlohy.close(); }")
-        # Geo kartičky
-        await page.evaluate("() => AGLazyTools.open('scroll-uceni')")
-        await page.wait_for_timeout(4000)
-        su = await page.evaluate("() => { const k = AGScrollUceni.karty(); const o = k.filter(x => x.typ === 'otazka' || (x.nh || '').indexOf('loha') >= 0)[0]; return { n: k.length, nh: o ? o.nh : null, txt: document.body.textContent.indexOf('Dalle coordinate') >= 0 || document.body.textContent.indexOf('Nella stazione') >= 0 }; }")
-        ok('B1 Geo kartičky: otázky z italských úloh', su.get('n', 0) > 0 and su.get('txt'), su)
         # B2 Historie aktualizací + Zpravodaj italsky
         DUMP = """(sel) => { const root = document.querySelector(sel); if (!root) return null;
             const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const out = [];

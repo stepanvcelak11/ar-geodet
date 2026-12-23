@@ -196,7 +196,6 @@ async def beh(url):
         ok('B3b kalibrace chůzí po hraně je položka rozcestníku Opravit GPS (ne samostatný řádek)', 'kalibrace-hranou' not in b and inhub == 'opravit-gps', inhub)
         ok('B4 řádek „Podklady a katastr" vypisuje stažení okresu', 'podklady-katastr' in b and 'okres' in b['podklady-katastr'], b.get('podklady-katastr'))
         ok('B5 řádek „Počasí a světlo" vypisuje počasí a slunce, Dnešek v terénu už ne (schovaný 18. 9. 2026)', 'pocasi-svetlo' in b and 'počasí' in b['pocasi-svetlo'] and 'dnešek' not in b['pocasi-svetlo'], b.get('pocasi-svetlo'))
-        ok('B6 Lovci bodů bez Pokémon Go', 'lovci-bodu' in b and 'Pok' not in b['lovci-bodu'], b.get('lovci-bodu'))
         await page.evaluate("() => { var m = document.getElementById('tools-modal'); if (m) m.style.display = 'none'; }")
 
         # ---- C: klik do parcely -----------------------------------------------------------
@@ -304,7 +303,7 @@ async def beh(url):
             s = '\n'.join(l for l in s.split('\n') if not l.strip().startswith('//'))
             ok('E1 bez „Pokémon" v ' + f, 'okémon' not in s and 'okemon' not in s.lower())
         emo = re.compile(u'[\U0001F300-\U0001FAFF]')
-        for f in ['js/akusticky-dalkomer.js', 'js/kalibrace-hranou.js', 'js/dgps.js', 'js/lovci-bodu.js', 'js/oblasti-offline.js', 'js/parcela-klik.js']:
+        for f in ['js/akusticky-dalkomer.js', 'js/kalibrace-hranou.js', 'js/dgps.js', 'js/oblasti-offline.js', 'js/parcela-klik.js']:
             s = io.open(os.path.join(ROOT, f), encoding='utf-8').read()
             s = '\n'.join(l for l in s.split('\n') if not l.strip().startswith('//'))
             ok('E2 bez emoji v ' + f, not emo.search(s), [m.group(0) for m in emo.finditer(s)][:5])

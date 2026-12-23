@@ -77,7 +77,6 @@ def staticke():
     ok(u'E2 nastroje-ukony.js: skryto() = hidden nebo mimo zemi, otisk zná zemi', 'function mimoZemi(' in nu and 'function skryto(' in nu and "'|z:' + zemeKod()" in nu and 'HIDDEN[k]' not in nu.replace('HIDDEN[k] || mimoZemi(k)', ''))
     ok(u'E2 zdroje-zemi.js: PORTALY + portal()', 'var PORTALY = {' in zz and 'function portal()' in zz and 'zbgis.skgeodesy.sk' in zz and 'geoportail.gouv.fr' in zz)
     ok(u'E2 grafika.js: openKatastr → AGZdroje.portal()', 'AGZdroje.portal()' in src('js/grafika.js'))
-    ok(u'E2 pocasi.js: Bright Sky jen u DWD zemí', 'bsZde' in src('js/pocasi.js') and "j && parseBrightsky(j)" in src('js/pocasi.js'))
 
 
 async def beh(url):
