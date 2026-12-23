@@ -13,6 +13,7 @@
 Spusteni: python scripts/test_v358.py [port]
 """
 import os
+import re
 import sys
 import io
 import json
@@ -137,9 +138,11 @@ async def beh(url):
         await page.evaluate("() => { const pt = arPoints.find(x => x && x.id === 'p_ppbp'); showDetails(pt, 40); }")
         # ⚠ tlačítko přidává ODLOŽENÝ js/karta-bodu-plus.js — od v389 je ve frontě o 10 modulů víc a na pomalém
         #   runneru CI se za pevných 3,5 s nestihlo (lokálně ano) → čekat na tlačítko, ne na hodiny (23. 9. 2026)
-        await T.cekej(page, "Array.from(document.querySelectorAll('#bottom-sheet button')).some(b => /found/i.test(b.textContent))", 40)
-        c2 = await page.evaluate("() => Array.from(document.querySelectorAll('#bottom-sheet button')).map(b => b.textContent.replace(/\\s+/g, ' ').trim()).find(t => /found/i.test(t))")
-        ok('C2 tlacitko „I found it" v karte bez ceskeho zbytku', c2 and 'ještě' not in c2 and 'to go' in c2, c2)
+        # v440: tlačítko „Našel jsem ho" (lovci bodů) je pryč — hlídá se, že žádné tlačítko karty nemá český zbytek
+        await T.cekej(page, "!!document.getElementById('ag-kb-acts')", 40)
+        await page.wait_for_timeout(1200)   # DOM překladač běží dávkově, chvilku po vykreslení
+        c2 = await page.evaluate("() => Array.from(document.querySelectorAll('#bottom-sheet button')).filter(b => b.offsetParent).map(b => b.textContent.replace(/\\s+/g, ' ').trim()).filter(t => t)")
+        ok('C2 tlacitka karty bodu v EN bez ceskeho zbytku', c2 and not [t for t in c2 if re.search('[ěščřžůĚŠČŘŽŮ]', t.replace('ČÚZK', ''))], c2)
         await br.close()
 
 

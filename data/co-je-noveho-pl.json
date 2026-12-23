@@ -2,6 +2,17 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "Pogoda na jednej karcie, czytelniejsza mapa, mniej balastu",
+      "body": [
+        "Pogoda to teraz jedna przejrzysta karta: na górze od razu widać, czy dziś da się mierzyć (deszcz, burza, porywy wiatru na statyw, mróz, upał), pod spodem wiatr, ciśnienie, wilgotność, najbliższe 12 godzin i 3 dni.",
+        "Etykiety punktów na mapie już się nie nakładają i nie chowają pod bocznymi przyciskami. Gdy punktów jest dużo, etykietę ma bliższy punkt, a pozostałe wracają po przybliżeniu. Punkt nawigowany ma etykietę zawsze.",
+        "Z aplikacji zniknęły gry i ćwiczenia dla studentów (maskotka, fiszki, quizy, trenażer, łowcy punktów, odznaki). Aplikacja jest mniejsza i szybsza; Wzory i Przepisy zostają.",
+        "Raport działania wysyła teraz też, które narzędzia ile razy otworzyłeś — tylko nazwę narzędzia i liczbę, nic o tym, co w nim robisz. Autor widzi, co jest naprawdę używane, a co może zniknąć. Wyłączysz to w Ustawienia → Prywatność."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Podczas nawigacji tylko jedna etykieta",

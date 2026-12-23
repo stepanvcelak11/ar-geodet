@@ -51,7 +51,6 @@ EXTRA_ASSETS = [
                                    #   v predcache byt MUSI, jinak cizojazycna appka
                                    #   po prvnim spusteni offline spadne zpatky do cestiny)
     './data/navody.json',
-    './data/ulohy.json',           # cte js/cvicne-ulohy.js pres fetch (cvicne ulohy s klicem)
     # GEOID a HRANICE ZEMI uz pri instalaci (24. 9. 2026, test_offline B3): driv se ukladaly az pri prvnim
     # stazeni online (DICT_CACHE) a stahuje je odlozeny js/zeme-svet.js az po startu — kdo appku nainstaloval
     # a hned jel do terenu bez signalu, mel vysku z GPS bez EGM2008 (v Brne o 1,7 m vedle) a nepoznal zemi.
@@ -64,9 +63,8 @@ EXTRA_ASSETS = [
     './css/dvoji-mereni.css',
     './css/balicek-zakazky.css',
     './css/oblasti-offline.css',        # js/oblasti-offline.js — okres/kraj/ČR v telefonu
-    './css/lovci-bodu.css',             # js/lovci-bodu.js — sbírka objevených bodů
     './css/duvera.css',                   # js/duvera.js — jednotny vzhled "jak moc verit cislu"
-    './css/rocenka.css',                  # js/rocenka.js + js/odznaky.js
+    './css/rocenka.css',                  # js/rocenka.js
     './css/kolize-bodu.css',              # js/kolize-bodu.js          # tela navodu pod "?" — cte js/tools-registry.js pres fetch
     './css/motivy-teren.css',             # palety Modrotisk + nocni rezim; pripojuje si je js/motivy-teren.js
     './js/lib/qrcode.min.js',      # line (lazy) nacitani QR generatoru

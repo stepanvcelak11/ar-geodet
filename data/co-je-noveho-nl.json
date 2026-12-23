@@ -2,6 +2,17 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "Weer op één kaart, duidelijkere kaart, minder ballast",
+      "body": [
+        "Het weer is nu één overzichtelijke kaart: bovenaan zie je meteen of je vandaag kunt meten (regen, onweer, windstoten op het statief, vorst, hitte), daaronder wind, luchtdruk, vochtigheid, de komende 12 uur en 3 dagen.",
+        "Puntlabels op de kaart overlappen niet meer en verdwijnen niet onder de zijknoppen. Waar punten dicht op elkaar liggen, houdt het dichtstbijzijnde zijn label en komen de andere terug bij inzoomen. Het navigatiepunt heeft altijd een label.",
+        "Spellen en oefeningen voor studenten (mascotte, kaartjes, quizzen, trainer, puntenjagers, badges) zijn verwijderd. De app is kleiner en sneller; Formules en Voorschriften blijven.",
+        "De dagelijkse gebruiksmelding stuurt nu ook welke hulpmiddelen je hoe vaak opende — alleen de naam en een aantal, niets over wat je erin doet. Zo ziet de maker wat echt gebruikt wordt en wat weg kan. Uitzetten via Instellingen → Privacy."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Maar één label tijdens navigatie",

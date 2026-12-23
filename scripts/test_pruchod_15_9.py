@@ -75,7 +75,6 @@ def staticke():
     ok('E1 Deník dne: patička zalamuje', 'flex-wrap:wrap' in src('js/denik-dne.js'))
     ok('E2 Offset bod: tlačítko Z kompasu nebere celou šířku', 'flex:0 0 auto;width:auto;" id="agof-compass"' in src('js/offset-point.js'))
     ok('E3 st-slider-head platí i mimo Nastavení', re.search(r'^\.st-slider-head \{', src('css/style.css'), re.M) is not None)
-    ok('E4 Poznávačka: popisek mimo SVG', 'pz-cap' in src('js/poznavacka.js'))
     ok('E5 Parcela: vlastní ✕ schovaný, místo pro křížek modal-close', '#agpc-close{display:none;}' in src('js/parcela.js'))
     ok('E6 Slunce: štítek řádku na vlastním řádku', 'flex:1 1 100%' in src('js/slunce.js'))
     ok('E7 student-start.js (Kdo jsi) je od 18. 9. 2026 večer odpojený', 'src="js/student-start.js"' not in src('index.html'))

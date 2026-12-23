@@ -2,7 +2,7 @@
 u"""Regrese k v368 (18. 9. 2026) — FRANCOUZŠTINA + mapa Evropy po zemích + počasí po zemích:
 
   F1  data: jádro (data/jazyky.json) má fr v 'jazyky' i 'poradi' a 6 překladů u každého klíče;
-      rozšíření data/jazyky-fr.json má stejné klíče jako en; navody/predpisy/ulohy/co-je-noveho-fr.json
+      rozšíření data/jazyky-fr.json má stejné klíče jako en; navody/predpisy/co-je-noveho-fr.json
       existují a bez českých zbytků (test_jazyky_data to hlídá obecně, tady jen že fr je v LANGS).
   F2  js/jazyky.js: LANGS má fr, detect() vrátí fr pro telefon ve francouzštině, locale() dá fr-FR.
   F3  V prohlížeči (locale fr-FR, bez uložené volby): appka běží francouzsky (detect), Nastavení
@@ -57,7 +57,7 @@ def staticke():
     ok('F1 jazyky-fr.json: jazyk fr, stejné klíče jako en (%d)' % len(en['t']), fr.get('jazyk') == 'fr' and set(fr['t']) == set(en['t']))
     zb = [k for k, v in fr['t'].items() if v == k and len(k) > 3 and ceska_slova(k)]
     ok('F1 jazyky-fr.json: nepřeložené klíče s diakritikou', not zb, zb[:5])
-    for f in ('navody', 'predpisy', 'ulohy', 'co-je-noveho'):
+    for f in ('navody', 'predpisy', 'co-je-noveho'):   # ulohy-*.json zmizely ve v440 (bez cvičení)
         ok('F1 data/%s-fr.json existuje' % f, os.path.exists(os.path.join(ROOT, 'data/%s-fr.json' % f)))
     cjn = nacti('data/co-je-noveho-fr.json'); cs = nacti('data/co-je-noveho.json')
     ok('F1 co-je-noveho-fr: stejná vydání jako česky', [v['v'] for v in cjn['verze']] == [v['v'] for v in cs['verze']])
@@ -72,8 +72,6 @@ def staticke():
     ok('M1 mapa-vektor.js: díly po zemi (data/mapa-dily.json, dil())', 'mapa-dily.json' in mv and 'function dil(' in mv)
     ok('M1 scripts/mapa-evropa.py existuje', os.path.exists(os.path.join(ROOT, 'scripts/mapa-evropa.py')))
     ok('M1 data/mapa-dily.json je JSON se zeměmi', isinstance(nacti('data/mapa-dily.json'), dict))
-    pc = io.open(os.path.join(ROOT, 'js/pocasi.js'), encoding='utf-8').read()
-    ok('P1 pocasi.js: modelyZde + zeme u regionálních modelů', 'function modelyZde(' in pc and "zeme:" in pc and 'meteofrance' in pc)
 
 
 async def beh(url):
@@ -118,11 +116,6 @@ async def beh(url):
         await page.wait_for_timeout(1500)
         t = await page.evaluate("() => AGJazyk.t('Nastavení')")
         ok(u'F3 po přepnutí na cs zase česky', t == u'Nastavení', t)
-        # P1 počasí: regionální modely jen ve své zemi (podle místa předpovědi, ne telefonu)
-        pm = await page.evaluate("() => new Promise(res => { const go = () => res({ cz: agPocasiModely(50.08, 14.43), fr: agPocasiModely(48.86, 2.35), no: agPocasiModely(60.39, 5.32) }); if (window.agPocasiModely) return go(); const sc = document.createElement('script'); sc.src = 'js/pocasi.js?t=' + Date.now(); sc.onload = go; document.head.appendChild(sc); })")
-        ok('P1 Praha: ALADIN ano, AROME France ne', 'chmi_aladin_cz_1km' in pm['cz'] and 'meteofrance_arome_france_hd' not in pm['cz'], pm['cz'])
-        ok(u'P1 Paříž: AROME France ano, ALADIN ne', 'meteofrance_arome_france_hd' in pm['fr'] and 'chmi_aladin_cz_1km' not in pm['fr'], pm['fr'])
-        ok('P1 Bergen: MET Norway ano, globální modely všude', 'metno_nordic' in pm['no'] and 'ecmwf_ifs025' in pm['no'] and 'ecmwf_ifs025' in pm['fr'], pm['no'])
         # S1 úřední body CH / NL (podstrčené odpovědi služeb — tvar zachycený naostro 18. 9. 2026)
         CH_ODP = {'results': [
             {'featureId': 'CH030000116611667410', 'layerBodId': 'ch.swisstopo.fixpunkte-lfp1', 'geometry': {'x': 2600000.0, 'y': 1200000.0, 'spatialReference': {'wkid': 2056}},

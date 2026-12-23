@@ -2,6 +2,17 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "El tiempo en una tarjeta, mapa más claro, menos lastre",
+      "body": [
+        "El tiempo es ahora una tarjeta clara: arriba ves enseguida si hoy se puede medir (lluvia, tormenta, rachas en el trípode, helada, calor), y debajo viento, presión, humedad, las próximas 12 horas y 3 días.",
+        "Las etiquetas de los puntos en el mapa ya no se solapan ni quedan bajo los botones laterales. Donde hay muchos puntos, el más cercano conserva su etiqueta y las demás vuelven al acercar. El punto navegado siempre tiene etiqueta.",
+        "Se han quitado los juegos y ejercicios para estudiantes (mascota, tarjetas, cuestionarios, entrenador, cazadores de puntos, insignias). La app es más pequeña y rápida; Fórmulas y Normativa se quedan.",
+        "El aviso diario de uso envía ahora también qué herramientas abriste y cuántas veces — solo el nombre y un número, nada de lo que haces dentro. Así el autor ve qué se usa de verdad y qué puede quitarse. Se desactiva en Ajustes → Privacidad."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Solo una etiqueta al navegar",

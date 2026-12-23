@@ -672,6 +672,7 @@
         dny.forEach(function (d) { L.push([d, m.lide[d] || 0, m.akce[d] || 0, m.body[d] || 0, m.ucty[d] || 0, m.chyby[d] || 0, m.dotazy[d] || 0].join(';')); });
         L.push(''); L.push('verze;uctu'); (g.verze || []).forEach(function (v) { L.push((v.ver || 'neznama') + ';' + v.n); });
         L.push(''); L.push('nastroj;pouziti'); (g.nastroje || []).forEach(function (v) { L.push(v.k + ';' + v.n); });
+        L.push(''); L.push('nastroj_vsichni;zarizeni;otevreni'); (g.zarizeniNastroje || []).forEach(function (v) { L.push(v.k + ';' + v.lidi + ';' + v.n); });
         return '\ufeff' + L.join('\r\n');
     }
     function dnyOsa(od, doD) {
@@ -703,6 +704,30 @@
             var l = r[klic] == null || r[klic] === '' ? '(bez údaje)' : String(r[klic]);
             return '<div class="agvp-hb"><span class="l" title="' + esc(l) + '">' + esc(l) + '</span><span class="b"><i style="width:' + (max ? Math.round((+r.n || 0) / max * 100) : 0) + '%"></i></span><span class="n">' + (+r.n || 0) + '</span></div>';
         }).join('');
+    }
+    // NÁSTROJE U VŠECH ZAŘÍZENÍ (worker v34, 23. 12. 2026): z hlášení provozu — i lidé bez účtu.
+    // Pruh = kolik ZAŘÍZENÍ nástroj otevřelo (ne kolik kliknutí — jeden nadšenec by jinak
+    // přebil deset lidí). Pod tím nástroje z registru, které za okno NIKDO neotevřel:
+    // podklad k rozhodnutí, co z appky odstranit.
+    function nastrojeVsech(g, D) {
+        if (!g.zarizeniNastroje) return '<div class="agvp-star">Nástroje u všech zařízení ukáže až worker v34 (appka v440 a novější).</div>';
+        var reg = window.AGReg || null;
+        var jm = function (k) {
+            if (/^jr:/.test(k)) return 'Jednoduchý režim: ' + k.slice(3);
+            try { var t = reg && reg.get ? reg.get(k) : null; return t && t.vl ? t.vl : k; } catch (e) { return k; }
+        };
+        var rows = g.zarizeniNastroje.map(function (r) { return { k: jm(r.k), n: +r.lidi || 0, raw: r.k, klik: +r.n || 0 }; });
+        var h = '<div class="agvp-g"><b>Co lidé v appce otevírají</b><small>hlášení provozu za ' + D + ' dní · délka pruhu = počet zařízení, číslo = zařízení</small>'
+            + pruhy(rows.slice(0, 40), 'k', 'Zatím žádná data — chodí od appky v440.');
+        if (reg && reg.all && rows.length) {
+            var pouzite = {}; rows.forEach(function (r) { pouzite[r.raw] = 1; });
+            var nikdo = reg.all().filter(function (t) { return t && t.k && !t.hide && !pouzite[t.k] && !(t.fn && pouzite[t.fn]); });
+            h += nikdo.length
+                ? '<details style="margin-top:10px;"><summary class="agv-sec" style="cursor:pointer;">Nikdo neotevřel (' + nikdo.length + ') — kandidáti na odstranění</summary>'
+                    + '<div class="agv-p">' + nikdo.map(function (t) { return esc(t.vl || t.k); }).join(' · ') + '</div></details>'
+                : '<div class="agv-p">Každý nástroj někdo otevřel.</div>';
+        }
+        return h + '</div>';
     }
     function viewGrafy(b) {
         var x = X(); styly();
@@ -736,6 +761,7 @@
         } else {
             h.push('<div class="agvp-star">Hlášení provozu (i lidé bez účtu) ukáže až worker v33 — zatím tu jsou jen lidé ve firemním režimu.</div>');
         }
+        h.push(nastrojeVsech(g, D));
         var lideTed = mn.lideTed != null ? mn.lideTed : null;
         h.push('<div class="agvp-g"><b>Lidé, kteří appku ten den použili</b><small>' + sum(g.lide) + ' člověko-dnů' + (lideTed != null ? ' · různých lidí ' + lideTed + ' (minule ' + (mn.lide || 0) + ', ' + pct(lideTed, mn.lide) + ')' : '') + '</small>' + sloupce(dny, g.lide, '#e6bd76') + '</div>');
         h.push('<div class="agvp-g"><b>Akce v appce</b><small>otevřené nástroje, uložené body… ' + sum(g.akce) + ' · minule ' + (mn.akce || 0) + ' · ' + pct(sum(g.akce), mn.akce) + '</small>' + sloupce(dny, g.akce, '#e6bd76') + '</div>');
@@ -744,7 +770,7 @@
         h.push('<div class="agvp-g"><b>Chyby hlášené appkou</b><small>' + sum(g.chyby) + ' · minule ' + (mn.chyby || 0) + ' · ' + pct(sum(g.chyby), mn.chyby) + ' · podrobně v „Chyby od lidí"</small>' + sloupce(dny, g.chyby, '#e0574a') + '</div>');
         h.push('<div class="agvp-g"><b>Dotazy na server za den</b><small>hrubá zátěž workeru · ' + sum(g.dotazy) + ' · minule ' + (mn.dotazy || 0) + '</small>' + sloupce(dny, g.dotazy, 'rgba(230,189,118,.6)') + '</div>');
         h.push('<div class="agvp-g"><b>Kdo jede na které verzi</b><small>podle posledního dotazu každého účtu (verze se hlásí od v302)</small>' + pruhy(g.verze || [], 'ver', 'Zatím nikdo verzi nehlásil — přijde s v302.') + '</div>');
-        h.push('<div class="agvp-g"><b>Nejpoužívanější nástroje</b><small>za 30 dní, podle záznamů užívání</small>' + pruhy(g.nastroje || [], 'k', 'Zatím žádné záznamy.') + '</div>');
+        h.push('<div class="agvp-g"><b>Nejpoužívanější nástroje ve firmách</b><small>za 30 dní, podle záznamů užívání (jen firemní režim)</small>' + pruhy(g.nastroje || [], 'k', 'Zatím žádné záznamy.') + '</div>');
         b.innerHTML = h.join('');
         x.wireZpet(b);
         var rf = b.querySelector('#agvp-g-rf'); if (rf) rf.addEventListener('click', function () { _grafy = null; viewGrafy(b); });
@@ -767,7 +793,9 @@
                 var kod = String(d.dev || '').slice(1, 9).toUpperCase(); kod = kod.slice(0, 4) + '-' + kod.slice(4);
                 return '<div class="agv-p" style="border-top:1px solid rgba(255,255,255,.08);padding-top:6px;"><b>' + esc(kod) + '</b> · ' + esc(datum(d.ts))
                     + ' · ' + (+d.dni || 0) + ' dní · ' + esc(d.ver || '?') + ' · ' + (d.tarif === 'pro' ? '<b>Pro</b>' : 'Základ')
-                    + ' · ' + esc(d.os || '') + ' · ' + esc(d.lang || '') + (d.ucet ? ' · účet <b>' + esc(d.ucet) + '</b>' : ' · bez účtu') + '</div>';
+                    + ' · ' + esc(d.os || '') + ' · ' + esc(d.lang || '') + (d.ucet ? ' · účet <b>' + esc(d.ucet) + '</b>' : ' · bez účtu')
+                    + ((d.nastroje && d.nastroje.length) ? '<br><span style="opacity:.75">nejčastěji: ' + d.nastroje.map(function (n) { var t = window.AGReg && AGReg.get ? AGReg.get(n.k) : null; return esc((t && t.vl) || n.k) + ' ' + (+n.n || 0) + '×'; }).join(', ') + '</span>' : '')
+                    + '</div>';
             }).join('');
         });
     }

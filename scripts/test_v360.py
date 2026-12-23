@@ -178,7 +178,7 @@ async def beh(url):
             var hubRow = hub && hub.textContent;
             var gnss = host.querySelector('.ag-uk-i[data-k="gnss-signal"]'); if (gnss) gnss.click();
             var procRow = host.querySelector('.ag-uk-sub-i[data-k="chybovy-rozpocet"]');
-            return { strany: strany, vsechny: vsechny, hubRow: hubRow, proc: procRow && procRow.textContent, hubItems: AGReg.hubItems('gnss-signal'), pod: AGReg.hubItems('podklady-katastr'), lovci: AGReg.get('lovci-bodu').verb, skryte: AGReg.get('hidden-points').verb, dosah: AGReg.hubOf('ar-dosah') }; }""")
+            return { strany: strany, vsechny: vsechny, hubRow: hubRow, proc: procRow && procRow.textContent, hubItems: AGReg.hubItems('gnss-signal'), pod: AGReg.hubItems('podklady-katastr'), skryte: AGReg.get('hidden-points').verb, dosah: AGReg.hubOf('ar-dosah') }; }""")
         schov_v_seznamu = [k for k in SCHOVANE if c and k in c['vsechny']]
         ok('C1 žádný schovaný nástroj v seznamu úkonů', c and not schov_v_seznamu, schov_v_seznamu)
         ok('C2 Srovnat AR = jen Kompas + Srovnat sever', c and c['strany'].get('Srovnat AR') == ['kompas', 'agOpenCalibrate'], c and c['strany'].get('Srovnat AR'))
@@ -187,7 +187,7 @@ async def beh(url):
         ok('C5 „Proč ±2,7 m?" bere živou přesnost GPS (rozbalený Signál GNSS)', c and c['proc'] and 'Proč ±2,7 m?' in c['proc'], c and c['proc'])
         ok('C6 hubItems bez schovaných (sky-obstruction), Podklady mají ar-dosah, ne prohlidku', c and 'sky-obstruction' not in c['hubItems'] and 'ar-dosah' in c['pod'] and 'prohlidka' not in c['pod'] and 'vektor-mapa' not in c['pod'], c and (c['hubItems'], c['pod']))
         # „Učit se" je sekce na stránce Další (sloučená slovesa, test_v332 A3b)
-        ok('C7 Lovci bodů v Učit se (stránka Další), Skryté body v Zaznamenat, Vzdálené body v rozcestníku Podklady', c and c['lovci'] == 'Učit se' and c['skryte'] == 'Zaznamenat' and c['dosah'] == 'podklady-katastr' and 'lovci-bodu' in c['strany'].get('dalsi', []) and 'lovci-bodu' not in c['strany'].get('Zaznamenat', []) and 'hidden-points' in c['strany'].get('Zaznamenat', []) and 'hidden-points' not in c['strany'].get('Katastr a podklady', []), c and (c['lovci'], c['skryte'], c['dosah'], c['strany'].get('dalsi')))
+        ok('C7 Skryté body v Zaznamenat, Vzdálené body v rozcestníku Podklady', c and c['skryte'] == 'Zaznamenat' and c['dosah'] == 'podklady-katastr' and 'hidden-points' in c['strany'].get('Zaznamenat', []) and 'hidden-points' not in c['strany'].get('Katastr a podklady', []), c and (c['skryte'], c['dosah'], c['strany'].get('dalsi')))
         await page.evaluate("() => { document.getElementById('tools-modal').style.display = 'none'; }")
 
         # ================= D: Nastavení → Záloha a údržba + Účet a aplikace (18. 9. večer: stránky místo záložky Aplikace) ====

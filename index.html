@@ -136,8 +136,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=439">
-    <link rel="stylesheet" href="css/style.css?v=439">
+    <link rel="stylesheet" href="css/tokens.css?v=440">
+    <link rel="stylesheet" href="css/style.css?v=440">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -268,7 +268,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=439">
+    <link rel="stylesheet" href="css/vylepseni.css?v=440">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -1322,12 +1322,7 @@
          radek 'chybovy-rozpocet' v js/tools-registry.js a data/navody.json, tlacitko „Proc ±?"
          v js/stavovy-pruh.js) — rozpocet chyby GPS + kompas na vzdalenost bodu, s elipsou. -->
     <script type="ag/lazy" data-src="js/chybovy-rozpocet.js"></script>
-    <!-- UCIT SE (odpojitelne: smaz radky a soubory js/cvicne-ulohy.js + data/ulohy.json,
-         js/poznavacka.js, js/vzorce.js; zaznamy v sw.js, js/tools-registry.js a data/navody.json;
-         'vzorce' z rozcestniku Prirucka v js/tools-hub.js) — cvicne ulohy s klicem, poznavacka
-         stabilizaci, tahak vzorcu. Vsechno v Zakladu, bez zamku.
-         15. 9. 2026: vsechny tri se stahuji az na klepnuti — jsou v MANIFESTu js/lazy-tools.js,
-         ne tady (do klepnuti jen registrovaly dlazdici). -->
+    <!-- VZORCE (Příručka): stahuje se až na klepnutí — MANIFEST v js/lazy-tools.js. -->
     <!-- PRVNI MERENI (odpojitelne: smaz tento radek, js/prvni-mereni.js, zaznam v sw.js a dve
          mista v js/tutorial-pro.js oznacena „prvni mereni") — pruvodce peti kroky nad zivou
          appkou na prvnim spusteni; kroky se odskrtavaji samy. -->
@@ -1498,6 +1493,8 @@
     <!-- PANEL „MAPA" VE TŘECH PATRECH (17. 9. 2026): záložky Podklad · Vrstvy · Nástroje, karty podkladu,
          přepínače Překážky / Trasa terénem. (Dočasné tlačítko „Zkouška mapy" tím skončilo.) -->
     <script type="ag/lazy" data-src="js/mapa-panel.js"></script>
+    <!-- POPISKY V MAPĚ BEZ PŘEKRYVU (odpojitelné: smaž tento řádek + js/mapa-popisky.js) — schová text popisku, který by překryl jiný popisek, značku nebo boční sloupec -->
+    <script type="ag/lazy" data-src="js/mapa-popisky.js"></script>
     <!-- PARCELA (odpojitelné: smaž tento řádek + js/parcela.js) — geometrie & dělení parcel; styly injektované z JS -->
     <script type="ag/lazy" data-src="js/parcela.js"></script>
     <!-- REGISTR NÁSTROJŮ (odpojitelné: smaž tento řádek + js/tools-registry.js) — jeden
@@ -1796,8 +1793,7 @@
          Všechno ODLOŽENĚ (ag/lazy): nic z toho nepotřebuje běžet do prvního
          vykreslení a rozpočet startu (scripts/check_start_budget.py) je těsný.
          POŘADÍ JE ZÁVAZNÉ — lazy-load.js vkládá skripty v pořadí z dokumentu:
-         ag-store.js musí být PŘED fronta.js a rocenka.js (obě z něj čtou),
-         odznaky.js PŘED rocenka.js (ta se ho ptá na sekci s odznaky). -->
+         ag-store.js musí být PŘED fronta.js a rocenka.js (obě z něj čtou). -->
     <!-- ÚLOŽIŠTĚ NA TĚŽKÁ DATA (odpojitelné) — jedno API nad IndexedDB místo
          sedmi ručně psaných databází; navíc přehled zabraného místa a úklid
          sirotků po smazané zakázce napříč všemi databázemi -->
@@ -1805,8 +1801,6 @@
     <!-- OBLASTI V TELEFONU: okres / kraj / celá ČR (odpojitelné: smaž tento řádek + js/oblasti-offline.js
          + css/oblasti-offline.css + data/oblasti.json). Musí být ZA ag-store.js (ukládá do jeho police). -->
     <script type="ag/lazy" data-src="js/oblasti-offline.js"></script>
-    <!-- LOVCI BODŮ: sbírka objevených bodů, ocenění, lov (odpojitelné: smaž tento řádek + js/lovci-bodu.js + css/lovci-bodu.css) -->
-    <script type="ag/lazy" data-src="js/lovci-bodu.js"></script>
     <!-- UVOLNIT MÍSTO: přehled a mazání stažené mapy / oblastí v Nastavení → Údržba (odpojitelné: smaž tento řádek + js/uvolnit-misto.js) -->
     <script type="ag/lazy" data-src="js/uvolnit-misto.js"></script>
     <!-- POČÍTÁNÍ VEDLE (odpojitelné) — první Web Worker v appce; triangulace
@@ -1819,8 +1813,6 @@
     <!-- FRONTA NA SIGNÁL (odpojitelné) — co appka dluží serveru, přežije zavření;
          napojený firemní chat, který dřív zprávy bez signálu ztrácel -->
     <script type="ag/lazy" data-src="js/fronta.js"></script>
-    <!-- ODZNAKY (odpojitelné) — tiché, jen v Ročence, nic za rychlost -->
-    <script type="ag/lazy" data-src="js/odznaky.js"></script>
     <!-- ROČENKA (odpojitelné) — rok a měsíc v číslech, mapa "kde jsem byl" -->
     <!-- js/rocenka.js → dělené načítání: položka v MANIFESTu js/lazy-tools.js, stáhne se až na klepnutí na dlaždici -->
     <!-- BODY NA SOBĚ (odpojitelné) — dva lidi na jedné zakázce změřili týž bod;
@@ -1835,7 +1827,6 @@
     <script type="ag/lazy" data-src="js/prohlidka.js"></script>
     <!-- TERÉNNÍ TRENAŽÉR (odpojitelné) — cvičné vytyčení venku i doma. Smyšlená poloha
          ZŮSTÁVÁ UVNITŘ modulu: nepřepisuje userLat/userLng ani AGFix a neukládá body -->
-    <!-- js/trenazer.js → dělené načítání: položka v MANIFESTu js/lazy-tools.js, stáhne se až na klepnutí na dlaždici -->
     <!-- VEKTOROVÁ MAPA OFFLINE (odpojitelné) — geometrie z OpenStreetMap do IndexedDB
          a vlastní canvas vrstva v mapě; sbalení výřezu funguje i z kanceláře -->
     <script type="ag/lazy" data-src="js/vektor-mapa.js"></script>
@@ -1856,7 +1847,6 @@
     <!-- BOD ZE DVOU FOTEK (odpojitelné) — protínání vpřed, kde se na cíl klepe
          do zmrzlého obrazu místo živého míření křížem. -->
     <script type="ag/lazy" data-src="js/foto-protinani.js"></script>
-    <script type="ag/lazy" data-src="js/maskot.js"></script>
     <script type="ag/lazy" data-src="js/zaloha-ucet.js"></script>
     <script type="ag/lazy" data-src="js/pristupnost.js"></script>
     <script type="ag/lazy" data-src="js/moje-presnost.js"></script>
@@ -1870,7 +1860,6 @@
     <script type="ag/lazy" data-src="js/ucty-okna.js"></script>
     <!-- ODHADNI TO (odpojitelné) — cvičiště odhadu vzdálenosti a azimutu proti
          skutečným senzorům. -->
-    <!-- js/odhadovacka.js → dělené načítání: položka v MANIFESTu js/lazy-tools.js, stáhne se až na klepnutí na dlaždici -->
     <script>
         // Přepínač zobrazení v doku (AR / Split / Mapa) — využívá globální viewMode a applyViewMode() z grafika.js
         function setView(mode, btn) {

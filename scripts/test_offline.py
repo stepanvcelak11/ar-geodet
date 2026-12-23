@@ -98,7 +98,7 @@ async def beh(url):
         }""")
         ok('B6 offline: každý odložený modul a nástroj na klepnutí je v mezipaměti (%d souborů)' % vse['n'], vse['n'] > 100 and not vse['bad'], vse['bad'][:10])
         data = await page.evaluate("""async () => { const bad = [];
-            for (const u of ['data/egm2008.bin', 'data/zeme-hranice.json', 'data/mapa-dily.json', 'data/jazyky.json', 'data/navody.json', 'data/predpisy.json', 'data/ulohy.json', 'data/co-je-noveho.json']) {
+            for (const u of ['data/egm2008.bin', 'data/zeme-hranice.json', 'data/mapa-dily.json', 'data/jazyky.json', 'data/navody.json', 'data/predpisy.json', 'data/co-je-noveho.json']) {
                 try { const r = await fetch(u); if (!r.ok) bad.push(u + ' ' + r.status); } catch (e) { bad.push(u); } }
             return bad; }""")
         ok('B7 offline: datové soubory (geoid, hranice zemí, díly mapy, slovník, návody, předpisy) jsou v mezipaměti', not data, data)

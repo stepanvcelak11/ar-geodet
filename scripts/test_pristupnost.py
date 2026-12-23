@@ -34,8 +34,6 @@ OBRAZOVKY = [
     ('Nastavení → Vzhled', "() => { openSettings(); switchTab('tab-vzhled'); }"),
     ('Mé body', "() => openManageModal()"),
     ('karta bodu', "() => { const p = arPoints.find(x => x.cat === 'TB') || arPoints[0]; if (p) showDetails(p, 20); }"),
-    ('Cesta učení', "() => AGLazyTools.load('js/cesta-uceni.js').then(() => agOpenCesta())"),
-    ('panel Totiho', "() => AGMaskot.nastaveni()"),
 ]
 
 
@@ -56,7 +54,7 @@ async def beh(url):
         await page.add_init_script(boot(tarif='pro') + "localStorage.setItem('agZemeUvod_v1','CZ'); localStorage.setItem('agSlabsiTelefon_v1','off');")
         await page.goto(url, wait_until='domcontentloaded', timeout=90000)
         ok('A0 start', await V.cekej(page, "document.body.classList.contains('app-started')", 60))
-        await page.evaluate("() => Promise.all(['js/pristupnost.js', 'js/maskot.js'].map(s => new Promise(r => AGLazy.need(s, r))))")
+        await page.evaluate("() => Promise.all(['js/pristupnost.js'].map(s => new Promise(r => AGLazy.need(s, r))))")
         ok('A1 modul přístupnosti běží', await V.cekej(page, "!!window.AGPristupnost", 60))
         await page.wait_for_timeout(2500)
         await page.add_script_tag(url=AXE)

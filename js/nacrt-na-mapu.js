@@ -577,7 +577,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.id = 'ag-kb-nm'; b.className = 'ag-kb-nm';
         var on = active() === pt.id;
         b.classList.toggle('on', on);
-        b.innerHTML = '<svg class="icon"><use href="#i-map"/></svg>' + (on ? 'Náčrt leží na mapě — nastavit / sundat' : 'Položit náčrt na mapu (dvě klepnutí)');
+        b.innerHTML = '<svg class="icon"><use href="#i-map"/></svg>' + tr(on ? 'Náčrt leží na mapě — nastavit / sundat' : 'Položit náčrt na mapu (dvě klepnutí)');
         b.addEventListener('click', function () {
             if (active() === pt.id) { try { if (typeof closeBottomSheet === 'function') closeBottomSheet(); } catch (e) { swallow(e, 'close'); } ensureMapVisible(); bar('ctl'); }
             else start(pt, url, role);

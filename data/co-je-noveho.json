@@ -2,6 +2,17 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 440,
+   "datum": "2026-12-23",
+   "nadpis": "Počasí na jedné kartě, čitelnější mapa, méně balastu",
+   "body": [
+    "Počasí je teď jedna přehledná karta: nahoře hned vidíš, jestli se dnes dá měřit (déšť, bouřka, nárazy větru na stativ, mráz, vedro), pod tím vítr, tlak, vlhkost, příštích 12 hodin a 3 dny.",
+    "Popisky bodů v mapě se už nepřekrývají a nelezou pod boční tlačítka. Kde je bodů moc, ukáže se popisek u bližšího bodu a po přiblížení se vrátí ostatní. Navigovaný bod má popisek vždy.",
+    "Z appky odešly hry a cvičení pro studenty (maskot, kartičky, kvízy, trenažér, lovci bodů, odznaky). Appka je menší a rychlejší, Vzorce a Předpisy zůstávají.",
+    "Hlášení provozu nově posílá i to, které nástroje kolikrát otevřeš — jen název nástroje a počet, nic z toho, co v něm děláš. Autor tak vidí, co se opravdu používá a co z appky může pryč. Vypnout jde v Nastavení → Soukromí."
+   ]
+  },
+  {
    "v": 439,
    "datum": "2026-12-22",
    "nadpis": "Při navigaci jen jeden štítek",

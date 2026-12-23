@@ -29,7 +29,7 @@ URL = 'http://127.0.0.1:%d/index.html' % PORT
 # vubec nedostane.
 FAKE = {
     'firms': {'firms': [], 'requests': [], 'days': [], 'notice': None,
-              'flags': {'off': ['brutal-gps', 'js/trenazer.js'], 'ts': 1}},
+              'flags': {'off': ['brutal-gps', 'js/vzorce.js'], 'ts': 1}},
     'errors': {'dni': 14, 'total': 41, 'rows': [
         {'sig': 'a', 'msg': 'map.on is not a function', 'src': 'js/grafika.js', 'line': 812,
          'n': 33, 'firms': 3, 'last': 1788000000000, 'ver': 'v265'},
@@ -47,7 +47,7 @@ BOOT = """
   localStorage.setItem('agBrifinkAuto','0'); localStorage.setItem('agDomov_v1',JSON.stringify({auto:false}));
   localStorage.setItem('agVlastnik_v1','1');
   localStorage.setItem('agFbKey_v1','klic-na-zkousku');
-  localStorage.setItem('agPriznaky_v1', JSON.stringify({off:['brutal-gps','js/trenazer.js'], ts:1}));
+  localStorage.setItem('agPriznaky_v1', JSON.stringify({off:['brutal-gps','js/vzorce.js'], ts:1}));
   window.__put = [];
   (function () {
     var FAKE = __FAKE__;
@@ -113,8 +113,8 @@ async def main():
             ok('priznaky.js nacten', await page.evaluate("() => typeof window.AGFlags") == 'object')
             m = await page.evaluate("""() => ({
                 tool: AGFlags.off('brutal-gps'),
-                soubor: AGFlags.off('js/trenazer.js'),
-                tecka: AGFlags.off('./js/trenazer.js'),
+                soubor: AGFlags.off('js/vzorce.js'),
+                tecka: AGFlags.off('./js/vzorce.js'),
                 jiny: AGFlags.off('js/kompas-check.js'),
                 kratke: AGFlags.off('gps')
             })""")
@@ -127,16 +127,16 @@ async def main():
             await page.evaluate("() => window.AGLazy && AGLazy.flush()")
             await page.wait_for_timeout(1200)
             skr = await page.evaluate("""() => ({
-                trenazer: !!document.querySelector('script[src*="trenazer"]'),
+                vzorce: !!document.querySelector('script[src*="vzorce"]'),
                 jiny: !!document.querySelector('script[src*="kalkulacka"]')
             })""")
-            ok('vypnuty lazy modul se NESTAHL', not skr['trenazer'])
+            ok('vypnuty lazy modul se NESTAHL', not skr['vzorce'])
             ok('ostatni lazy moduly se stahly dal', skr['jiny'])
 
             # need() na vypnutem modulu nesmi zustat viset
             cb = await page.evaluate("""() => new Promise(res => {
                 let hotovo = false;
-                AGLazy.need('js/trenazer.js', () => { hotovo = true; res('zavolano'); });
+                AGLazy.need('js/vzorce.js', () => { hotovo = true; res('zavolano'); });
                 setTimeout(() => res(hotovo ? 'zavolano' : 'VISI'), 2500);
             })""")
             ok('AGLazy.need na vypnutem modulu callback spusti (nezasekne se)', cb == 'zavolano', cb)
@@ -185,7 +185,7 @@ async def main():
 
             # rucne pridat soubor a ulozit -> co se posle na server
             await page.evaluate("""() => {
-                document.getElementById('agv-add').value = 'js/odhadovacka.js';
+                document.getElementById('agv-add').value = 'js/rocenka.js';
                 document.getElementById('agv-addb').click();
             }""")
             await page.wait_for_timeout(400)
@@ -194,9 +194,9 @@ async def main():
             put = await page.evaluate("() => window.__put")
             poslano = (put[-1] or {}).get('off', []) if put else []
             ok('ulozeni posle na server cely seznam', sorted(poslano) == sorted(
-                ['brutal-gps', 'js/trenazer.js', 'js/odhadovacka.js']), poslano)
+                ['brutal-gps', 'js/vzorce.js', 'js/rocenka.js']), poslano)
             ok('ucinek je hned i v tomhle telefonu',
-               await page.evaluate("() => AGFlags.off('js/odhadovacka.js')"))
+               await page.evaluate("() => AGFlags.off('js/rocenka.js')"))
 
             # zavrit hlasku a vratit se
             await page.evaluate("""() => {

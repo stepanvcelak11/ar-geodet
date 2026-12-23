@@ -2,6 +2,17 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+      "v": 440,
+      "datum": "2026-12-23",
+      "nadpis": "Wetter auf einer Karte, klarere Karte, weniger Ballast",
+      "body": [
+        "Das Wetter ist jetzt eine übersichtliche Karte: oben siehst du sofort, ob heute gemessen werden kann (Regen, Gewitter, Böen am Stativ, Frost, Hitze), darunter Wind, Luftdruck, Feuchte, die nächsten 12 Stunden und 3 Tage.",
+        "Punktbeschriftungen in der Karte überlappen nicht mehr und verschwinden nicht unter den Seitenknöpfen. Bei vielen Punkten behält der nähere seine Beschriftung, die anderen kommen beim Hineinzoomen zurück. Der Navigationspunkt hat immer eine Beschriftung.",
+        "Spiele und Übungen für Studierende (Maskottchen, Karteikarten, Quiz, Trainer, Punktjäger, Abzeichen) sind entfernt. Die App ist kleiner und schneller; Formeln und Vorschriften bleiben.",
+        "Die tägliche Betriebsmeldung sendet jetzt auch, welche Werkzeuge du wie oft geöffnet hast — nur Name und Anzahl, nichts darüber, was du darin tust. So sieht der Autor, was wirklich genutzt wird und was weg kann. Abschalten unter Einstellungen → Datenschutz."
+      ]
+    },
+    {
       "v": 439,
       "datum": "2026-12-22",
       "nadpis": "Beim Navigieren nur ein Schild",

@@ -166,9 +166,6 @@
                     if (!p || typeof p.lat !== 'number' || typeof p.lng !== 'number') return;
                     var ts = (p.prov && p.prov.ts) || p.t || null;
                     // `kontrola` = bod byl změřen podruhé s odstupem (js/dvoji-mereni.js).
-                    // Nese ho js/odznaky.js pro odznak „Dvakrát měř" — jediný
-                    // výkonnostní odznak, který v appce je, protože odměňuje
-                    // pečlivost, ne rychlost.
                     out.push({ lat: p.lat, lng: p.lng, ts: ts, kontrola: !!(p.prov && p.prov.recheck) });
                 });
             } catch (e) { swallow(e, 'rocenka:pridej'); }
@@ -415,11 +412,6 @@
                 '</div>';
         });
         h += '</div>';
-
-        // odznaky (js/odznaky.js) — když vrstva není, sekce se prostě neukáže
-        try {
-            if (window.AGOdznaky && AGOdznaky.html) h += AGOdznaky.html(d);
-        } catch (e) { swallow(e, 'rocenka:odznaky'); }
 
         return h;
     }

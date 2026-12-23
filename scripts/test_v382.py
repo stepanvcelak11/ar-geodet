@@ -3,7 +3,7 @@ u"""Regrese k v382 (19. 9. 2026) — PORTUGALŠTINA (E7, 2. část; 4. kolo hodn
 
   N1  data: jádro (data/jazyky.json) má pt v 'jazyky' i 'poradi' a 8 překladů u každého klíče
       a 9 sloupců u vzorů; rozšíření data/jazyky-pt.json má stejné klíče jako en (názvy zemí včetně);
-      navody/predpisy/ulohy/co-je-noveho-pt.json existují a co-je-noveho-pt má stejná vydání jako česky
+      navody/predpisy/co-je-noveho-pt.json existují a co-je-noveho-pt má stejná vydání jako česky
       (test_jazyky_data hlídá strukturu a české zbytky obecně).
   N2  js/jazyky.js: LANGS má pt, detect() zná pt, locale() dá pt-PT; test_jazyky_data.py má pt v LANGS;
       build-zpravodaj.mjs zná portugalštinu.
@@ -51,7 +51,7 @@ def staticke():
     zb = [k for k, v in nl['t'].items() if v == k and len(k) > 3 and ceska_slova(k)]
     ok('N1 jazyky-pt.json: nepřeložené klíče s diakritikou', not zb, zb[:5])
     ok(u'N1 názvy zemí portugalsky (Portugalsko → Portugal, Česko → Chéquia, Nizozemsko → Países Baixos)', nl['t'].get(u'Portugalsko') == 'Portugal' and nl['t'].get(u'Česko') == u'Chéquia' and nl['t'].get(u'Nizozemsko') == u'Países Baixos', [nl['t'].get(k) for k in (u'Portugalsko', u'Česko', u'Nizozemsko')])
-    for f in ('navody', 'predpisy', 'ulohy', 'co-je-noveho'):
+    for f in ('navody', 'predpisy', 'co-je-noveho'):   # ulohy-*.json zmizely ve v440 (bez cvičení)
         ok('N1 data/%s-pt.json existuje' % f, os.path.exists(os.path.join(ROOT, 'data/%s-pt.json' % f)))
     cjn = nacti('data/co-je-noveho-pt.json'); cs = nacti('data/co-je-noveho.json')
     ok('N1 co-je-noveho-pt: stejná vydání jako česky', [v['v'] for v in cjn['verze']] == [v['v'] for v in cs['verze']])

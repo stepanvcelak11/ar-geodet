@@ -320,6 +320,7 @@
     function ukaz(kam) {
         var bylo = aktivni;
         aktivni = kam;
+        try { if (kam !== bylo && window.AGHlaseni && AGHlaseni.nastroj) AGHlaseni.nastroj('jr:' + kam); } catch (e) { /* počítadlo hlášení provozu */ }
         Object.keys(stranky).forEach(function (k) {
             if (stranky[k]) stranky[k].classList.toggle('jr-vidno', k === kam);
         });

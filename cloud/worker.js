@@ -219,6 +219,10 @@ async function ensureAliveSchema(env) {
         await env.DB.prepare('CREATE TABLE IF NOT EXISTS alive (day TEXT NOT NULL, dev TEXT NOT NULL, ts INTEGER NOT NULL, ver TEXT, tarif TEXT, lang TEXT, os TEXT, ucet TEXT, '
             + 'PRIMARY KEY (day, dev))').run();
         await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_alive_dev ON alive(dev)').run();
+        // v:34 (23. 12. 2026): kolikrát zařízení ten den otevřelo který nástroj — jen klíč
+        // nástroje a počet, nic o tom, co v něm dělalo. Vlastník z toho pozná, co se používá.
+        await env.DB.prepare('CREATE TABLE IF NOT EXISTS alive_tools (day TEXT NOT NULL, dev TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, '
+            + 'PRIMARY KEY (day, dev, k))').run();
     } catch (e) {}
     _aliveMig = true;
 }
@@ -1674,6 +1678,8 @@ export default {
                 // hlášení provozu: 12 měsíců (slíbeno v soukromi.html#hlaseni)
                 ctx.waitUntil(env.DB.prepare('DELETE FROM alive WHERE day<?')
                     .bind(new Date(Date.now() - 370 * 864e5).toISOString().slice(0, 10)).run().catch(() => {}));
+                ctx.waitUntil(env.DB.prepare('DELETE FROM alive_tools WHERE day<?')
+                    .bind(new Date(Date.now() - 370 * 864e5).toISOString().slice(0, 10)).run().catch(() => {}));
                 ctx.waitUntil(env.DB.prepare('DELETE FROM stats_firm WHERE day<?')
                     .bind(new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10)).run().catch(() => {}));
                 // chyby starsi nez 90 dni uz nikomu nic nereknou (a ta tabulka roste nejrychleji)
@@ -1713,7 +1719,8 @@ export default {
             // worker.js zmeni tak, ze na tom klientovi zalezi, BUMPNI `v` — a po
             // nasazeni to overi:  python scripts/check_worker_deployed.py
             // v:33 = POST /alive (hlášení provozu bez přihlášení) + /owner/zarizeni + grafy.zarizeni.
-            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 33, alive: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
+            // v:34 = /alive přijímá počty otevřených nástrojů (alive_tools) + grafy.zarizeniNastroje.
+            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 34, alive: true, aliveTools: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
 
             // ---------------- HLÁŠENÍ PROVOZU (v:33) — bez přihlášení ----------------
             if (req.method === 'POST' && path === '/alive') {
@@ -1728,7 +1735,19 @@ export default {
                 await env.DB.prepare('INSERT INTO alive(day,dev,ts,ver,tarif,lang,os,ucet) VALUES(?,?,?,?,?,?,?,?) '
                     + 'ON CONFLICT(day,dev) DO UPDATE SET ts=excluded.ts, ver=excluded.ver, tarif=excluded.tarif, lang=excluded.lang, os=excluded.os, ucet=COALESCE(excluded.ucet, alive.ucet)')
                     .bind(day, dev, Date.now(), t(b.ver, 12), b.tarif === 'pro' ? 'pro' : 'zaklad', t(b.lang, 5), t(b.os, 20), t(b.ucet, 20)).run();
-                return json({ ok: true });
+                // v:34: počty otevření nástrojů od posledního hlášení { klíč: počet } — max 80 klíčů
+                let nN = 0;
+                if (b.nastroje && typeof b.nastroje === 'object' && !Array.isArray(b.nastroje)) {
+                    const st = [];
+                    for (const [k, v] of Object.entries(b.nastroje).slice(0, 80)) {
+                        const n = Math.round(+v);
+                        if (!/^[\w:.\-]{1,40}$/.test(k) || !(n >= 1)) continue;
+                        st.push(env.DB.prepare('INSERT INTO alive_tools(day,dev,k,n) VALUES(?,?,?,?) ON CONFLICT(day,dev,k) DO UPDATE SET n=MIN(999, alive_tools.n + excluded.n)')
+                            .bind(day, dev, k, Math.min(999, n)));
+                    }
+                    if (st.length) { try { await env.DB.batch(st); nN = st.length; } catch (e) { nN = 0; } }
+                }
+                return json({ ok: true, nastroje: nN });
             }
 
             // ---------------- PŘESNOST PODLE MODELU TELEFONU (a1, 25. 9. 2026) — bez přihlášení ----------------
@@ -2544,7 +2563,9 @@ export default {
                     minule.zarizeni = await cnt1('SELECT COUNT(DISTINCT dev) AS n FROM alive WHERE day>=? AND day<?', new Date(tsMin).toISOString().slice(0, 10), d30);
                     minule.zarizeniTed = await cnt1('SELECT COUNT(DISTINCT dev) AS n FROM alive WHERE day>=?', d30);
                     const zarizeniVerze = await rada('SELECT ver, COUNT(DISTINCT dev) AS n FROM alive WHERE day>=? GROUP BY ver ORDER BY n DESC LIMIT 12', d30);
-                    return json({ od: d30, do: new Date(ted).toISOString().slice(0, 10), dni: dniG, minule, dotazy, lide, akce, ucty, body, chyby, verze, nastroje, uctyCelkem: uctyCelkem.n || 0, zarizeni, zarizeniVerze });
+                    // v:34: nástroje u VŠECH zařízení (i bez účtu) — kolik zařízení ho otevřelo a kolikrát
+                    const zarizeniNastroje = await rada('SELECT k, COUNT(DISTINCT dev) AS lidi, SUM(n) AS n FROM alive_tools WHERE day>=? GROUP BY k ORDER BY lidi DESC, n DESC LIMIT 300', d30);
+                    return json({ od: d30, do: new Date(ted).toISOString().slice(0, 10), dni: dniG, minule, dotazy, lide, akce, ucty, body, chyby, verze, nastroje, uctyCelkem: uctyCelkem.n || 0, zarizeni, zarizeniVerze, zarizeniNastroje });
                 }
 
                 // SEZNAM ZAŘÍZENÍ z hlášení provozu (v:33): poslední hlášení každého zařízení za ?dni (1–90)
@@ -2557,7 +2578,12 @@ export default {
                         rows = (await dbAll(env, 'SELECT dev, MAX(ts) AS ts, COUNT(*) AS dni, MIN(day) AS prvni FROM alive WHERE day>=? GROUP BY dev ORDER BY ts DESC LIMIT 500', odZ)) || [];
                         const posl = (await dbAll(env, 'SELECT a.dev, a.ver, a.tarif, a.lang, a.os, a.ucet FROM alive a JOIN (SELECT dev, MAX(ts) AS ts FROM alive WHERE day>=? GROUP BY dev) m ON m.dev=a.dev AND m.ts=a.ts', odZ)) || [];
                         const pm = {}; posl.forEach(r => { pm[r.dev] = r; });
-                        rows = rows.map(r => Object.assign({}, pm[r.dev] || {}, r));
+                        // v:34: pět nejčastějších nástrojů každého zařízení za okno
+                        const nz = {};
+                        try {
+                            ((await dbAll(env, 'SELECT dev, k, SUM(n) AS n FROM alive_tools WHERE day>=? GROUP BY dev, k', odZ)) || []).forEach(r => { (nz[r.dev] = nz[r.dev] || []).push({ k: r.k, n: r.n }); });
+                        } catch (e) { /* tabulka ještě není */ }
+                        rows = rows.map(r => Object.assign({}, pm[r.dev] || {}, r, { nastroje: (nz[r.dev] || []).sort((a, b) => b.n - a.n).slice(0, 5) }));
                     } catch (e) { rows = []; }
                     return json({ dni: dniZ, n: rows.length, zarizeni: rows });
                 }
