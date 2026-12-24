@@ -2,6 +2,15 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+      "v": 446,
+      "datum": "2026-12-23",
+      "nadpis": "Nawigacja na mapie po trasie",
+      "body": [
+        "Prowadź mnie znów prowadzi na mapie trasą po terenie — drogami, wokół domów, wody i płotów — zamiast prostej linii; strzałka w AR wskazuje następne załamanie.",
+        "Ustawienia → Konto i aplikacja: elementy dla właściciela aplikacji są w osobnej sekcji, niewidocznej dla innych."
+      ]
+    },
+    {
       "v": 445,
       "datum": "2026-12-23",
       "nadpis": "Pełny kataster, warstwy pół na pół",

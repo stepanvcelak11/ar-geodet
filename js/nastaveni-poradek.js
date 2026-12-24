@@ -102,16 +102,21 @@
         },
         // ÚČET A APLIKACE (nová stránka): tlačítka modulů z bývalé Aplikace + zrcadlo bočního
         // panelu (viz mirrorMenu níž).
+        // v446 (uživatel: „ta část nastavení ať je viditelná jen pro vlastníka"): všechno, co patří
+        //   vlastníkovi appky, ve VLASTNÍ sekci „Vlastník aplikace" — dřív bylo rozházené v Účtu
+        //   a Aplikaci a vypadalo jako pro všechny. Bez režimu vlastníka je sekce schovaná celá
+        //   (vlastnikHlidac níž), i kdyby v telefonu zůstal klíč.
         'tab-ucet': {
-            order: ['Účet', 'Aplikace'],
+            order: ['Účet', 'Aplikace', 'Vlastník aplikace'],
             put: {
                 'set-about-btn': { s: 'Aplikace', i: 1 },
                 'hist-set-btn': { s: 'Aplikace', i: 2 },      // Co je nového / historie (js/historie-aktualizaci.js)
                 'set-navod-btn': { s: 'Aplikace', i: 3 },
-                'set-sdilet-app': { s: 'Aplikace', i: 4 },
-                'ag-fb-inbox-btn': { s: 'Aplikace', i: 8 },   // schránka vzkazů — jen vlastník (js/zpetna-vazba.js)
-                'ag-sa-set-btn': { s: 'Aplikace', i: 9 },     // Správa aplikace — jen vlastník (js/sprava-appky.js)
-                'agv-set-btn': { s: 'Aplikace', i: 10 }       // konzole vlastníka (js/vlastnik.js)
+                'agv-set-btn': { s: 'Vlastník aplikace', i: 1 },          // konzole vlastníka (js/vlastnik.js)
+                'ag-fb-inbox-btn': { s: 'Vlastník aplikace', i: 2 },      // schránka vzkazů (js/zpetna-vazba.js)
+                'ag-sa-set-btn': { s: 'Vlastník aplikace', i: 3 },        // Správa aplikace (js/sprava-appky.js)
+                'set-mirror-ag-pk-menu-btn': { s: 'Vlastník aplikace', i: 4 }, // Klíče Pro (js/pro-klice.js)
+                'set-sdilet-app': { s: 'Vlastník aplikace', i: 5 }        // Sdílet aplikaci (QR) — jen vlastník (js/ucty.js)
             }
         }
     };
@@ -198,7 +203,53 @@
     // Tady se pro každé existující tlačítko udělá stejnojmenné tlačítko na stránce Účet
     // a aplikace; klepnutí předá klik originálu (jeho handler je jediný zdroj pravdy) a
     // zavře panel, kdyby ho handler otevřel (ucty-admin volá toggleMenu naslepo).
-    var MIRROR = ['ag-prostory-btn', 'agfa-switch-btn', 'agfa-admin-btn', 'ag-pro-menu-btn', 'ag-prehled-menu-btn', 'ag-pk-menu-btn'];
+    var MIRROR = ['ag-prostory-btn', 'agfa-switch-btn', 'agfa-admin-btn', 'ag-pro-menu-btn', 'ag-prehled-menu-btn'];
+    // zrcadla vlastníka nejdou do „Účet" (proxy), ale samostatně na stránku — LAYOUT je dá do sekce Vlastník
+    var MIRROR_VL = ['ag-pk-menu-btn'];
+    function mirrorVlastnik() {
+        var tab = document.getElementById('tab-ucet'); if (!tab) return;
+        MIRROR_VL.forEach(function (id) {
+            var src = document.getElementById(id), pid = 'set-mirror-' + id, b = document.getElementById(pid);
+            if (!src || src.hidden || (src.style && src.style.display === 'none')) { if (b) b.remove(); return; }
+            if (!b) {
+                b = document.createElement('button');
+                b.type = 'button'; b.id = pid; b.className = 'btn btn-secondary';
+                b.setAttribute('data-mirror', id);
+                b.addEventListener('click', function () {
+                    var o = document.getElementById(id); if (!o) return;
+                    var m = document.getElementById('settings-modal'); if (m) m.style.display = 'none';
+                    try { o.click(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'nastaveni-poradek:mirrorVl'); }
+                    try { var sm = document.getElementById('side-menu'); if (sm) sm.classList.remove('open'); } catch (e2) { window.AG && AG.swallow && AG.swallow(e2, 'nastaveni-poradek:mirrorVl'); }
+                });
+                tab.appendChild(b);
+            }
+            if (b.innerHTML !== src.innerHTML) b.innerHTML = src.innerHTML;
+        });
+    }
+    // Bez režimu vlastníka se sekce Vlastník aplikace neukáže vůbec (ani nadpis, ani tlačítka)
+    var SEK_VL = 'Vlastník aplikace';
+    var VL_IDS = ['agv-set-btn', 'ag-fb-inbox-btn', 'ag-sa-set-btn', 'set-mirror-ag-pk-menu-btn', 'set-sdilet-app'];
+    function jeVlastnik() {
+        try { if (window.AGVlastnik && AGVlastnik.isOn) return !!AGVlastnik.isOn(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'nastaveni-poradek:jeVlastnik'); }
+        try { return localStorage.getItem('agVlastnik_v1') === '1'; } catch (e2) { return false; }
+    }
+    function vlastnikHlidac() {
+        var tab = document.getElementById('tab-ucet'); if (!tab) return;
+        var on = jeVlastnik(), vidim = false;
+        VL_IDS.forEach(function (id) {
+            var el = document.getElementById(id); if (!el) return;
+            if (!on) { if (el.style.display !== 'none') el.style.display = 'none'; el.setAttribute('data-ag-vl-skryto', '1'); }
+            else if (el.getAttribute('data-ag-vl-skryto')) { el.style.display = ''; el.removeAttribute('data-ag-vl-skryto'); }
+            if (on && !el.hidden && el.style.display !== 'none') vidim = true;
+        });
+        var kids = tab.children;
+        for (var i = 0; i < kids.length; i++) {
+            if (isHead(kids[i]) && norm(headText(kids[i])) === norm('Vlastník aplikace')) {
+                var d = vidim ? '' : 'none';
+                if (kids[i].style.display !== d) kids[i].style.display = d;
+            }
+        }
+    }
     function mirrorMenu() {
         var host = document.getElementById('set-ucet-proxy'); if (!host) return;
         var want = [];
@@ -319,6 +370,7 @@
             var el = rowOf(document.getElementById(id), tab);
             if (!el || isTail(el)) continue;                 // modul odpojený, vkládá jinam, nebo je to prvek uvnitř „Pokročilé"
             detach(model, el);
+            if (el.getAttribute && el.getAttribute('data-ag-vl-skryto')) { model.tail.push(el); continue; }   // v446: vlastníkovo, ale nejsem vlastník → do ocasu, sekce nevznikne
             planned.push({ el: el, r: spec.put[id] });
         }
         planned.sort(function (a, b) { return (a.r.i || 0) - (b.r.i || 0); });
@@ -358,6 +410,12 @@
         (spec.order || []).forEach(function (t) {
             var s = findSec(model, t);
             if (s && used.indexOf(s) === -1) { wantSecs.push(s); used.push(s); }
+        });
+        // v446: sekce vlastníka bez jediného tlačítka (nejsem vlastník) zmizí i s nadpisem
+        wantSecs = wantSecs.filter(function (s) {
+            if (s.t !== norm(SEK_VL) || s.items.length) return true;
+            if (s.h && s.h.parentNode) s.h.parentNode.removeChild(s.h);
+            return false;
         });
         model.secs.forEach(function (s) {
             if (used.indexOf(s) !== -1) return;
@@ -438,9 +496,12 @@
             // Seznam záložek se bere z LAYOUT, ne natvrdo. Dřív tu byly vypsané čtyři
             // ids — nová záložka „Profily" se pak sice do LAYOUT zapsala, ale nikdy
             // se nesrovnala, takže její sekce vůbec nevznikly (8.8.2026).
+            vlastnikHlidac();   // nejdřív označit vlastníkovo (data-ag-vl-skryto), ať ho srovnání dá do ocasu
+            mirrorVlastnik();   // zrcadla vlastníka musí být na stránce PŘED srovnáním (sekce Vlastník)
             var ids = Object.keys(LAYOUT);
             for (var i = 0; i < ids.length; i++) arrangeTab(ids[i]);
             mirrorMenu();
+            vlastnikHlidac();
         } catch (e) { console.warn('[nastaveni-poradek]', e); }
         _busy = false;
     }

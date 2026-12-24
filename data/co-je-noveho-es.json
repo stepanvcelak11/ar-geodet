@@ -2,6 +2,15 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+      "v": 446,
+      "datum": "2026-12-23",
+      "nadpis": "Navegación en el mapa por una ruta",
+      "body": [
+        "Guíame vuelve a llevarte en el mapa por una ruta del terreno — por caminos, rodeando casas, agua y vallas — en lugar de una línea recta; la flecha de RA apunta al siguiente quiebre.",
+        "Ajustes → Cuenta y app: lo del propietario de la app está en su propia sección, oculta para los demás."
+      ]
+    },
+    {
       "v": 445,
       "datum": "2026-12-23",
       "nadpis": "Catastro completo, capas a partes iguales",

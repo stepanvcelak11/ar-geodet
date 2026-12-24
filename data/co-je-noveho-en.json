@@ -2,6 +2,15 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+      "v": 446,
+      "datum": "2026-12-23",
+      "nadpis": "Map navigation along a route",
+      "body": [
+        "Guide me again leads along a terrain route on the map — along paths, around houses, water and fences — instead of a straight line; the AR arrow points to the next bend.",
+        "Settings → Account and app: items for the app owner are in their own section, hidden from everyone else."
+      ]
+    },
+    {
       "v": 445,
       "datum": "2026-12-23",
       "nadpis": "Full cadastre, layers split evenly",

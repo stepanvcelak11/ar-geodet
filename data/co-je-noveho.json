@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 446,
+   "datum": "2026-12-23",
+   "nadpis": "Navigace v mapě po trase",
+   "body": [
+    "Doveď mě vede v mapě zase po trase terénem — po cestách, kolem domů, vody a plotů — místo rovné čáry; šipka v AR míří na další lom trasy.",
+    "Nastavení → Účet a aplikace: věci pro vlastníka aplikace jsou ve vlastní sekci a ostatní je nevidí."
+   ]
+  },
+  {
    "v": 445,
    "datum": "2026-12-23",
    "nadpis": "Katastr celý, vrstvy půl na půl",

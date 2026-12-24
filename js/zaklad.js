@@ -35,6 +35,7 @@
         'dxf-export.js', 'csv-validate.js', 'zaloha.js', 'zaloha-ucet.js', 'cuzk-geodata.js', 'nacrt-na-mapu.js',
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině
         'cil-navigace.js', 'nejistota.js', 'body-sk.js', 'body-svet.js',
+        'trasa-terenem.js', 'hrany.js',   // v446: Doveď mě v mapě vede po trase terénem (cesty, obejde domy a vodu), ne přímkou
         // mapa: tvůj styl, panel Mapa a vrstvy, katastr a parcely, ortofoto mimo ČR, popisky, offline
         'mapa-styl.js', 'mapa-vektor.js', 'mapa-data.js', 'mapa-parcely.js', 'mapa-panel.js', 'mapa-popisky.js',
         'cadastre-vector.js', 'parcela-klik.js', 'zdroje-zemi.js', 'oblasti-offline.js', 'ag-store.js',
