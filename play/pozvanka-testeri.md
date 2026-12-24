@@ -47,7 +47,7 @@ Než rozešleš: v `ODKAZ` níže nahraď **opt-in odkaz** z Play Console
 > co chybí, co spadlo. Piš rovnou mně.
 >
 > Díky moc,
-> Štěpán
+> Mezi-Gap
 
 ---
 

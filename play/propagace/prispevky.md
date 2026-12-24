@@ -142,7 +142,7 @@ a `play/en/tester-invitation.md` (EN).
 >
 > Budu rád za zpětnou vazbu.
 > S pozdravem,
-> Štěpán
+> Mezi-Gap
 
 ---
 

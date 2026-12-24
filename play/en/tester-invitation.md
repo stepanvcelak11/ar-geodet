@@ -35,7 +35,7 @@ account and a real Android phone.
 > Just write to me directly.
 >
 > Thanks a lot,
-> Štěpán
+> Mezi-Gap
 
 ---
 
