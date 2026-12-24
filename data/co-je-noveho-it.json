@@ -2,6 +2,15 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+      "v": 446,
+      "datum": "2026-12-23",
+      "nadpis": "Navigazione sulla mappa lungo un percorso",
+      "body": [
+        "Guidami torna a guidare sulla mappa lungo un percorso sul terreno — per sentieri, attorno a case, acqua e recinzioni — invece di una linea retta; la freccia AR punta alla prossima svolta.",
+        "Impostazioni → Account e app: le voci per il proprietario dell'app sono in una sezione a parte, nascosta agli altri."
+      ]
+    },
+    {
       "v": 445,
       "datum": "2026-12-23",
       "nadpis": "Catasto completo, livelli metà e metà",

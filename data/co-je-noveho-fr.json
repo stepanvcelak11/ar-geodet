@@ -2,6 +2,15 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+      "v": 446,
+      "datum": "2026-12-23",
+      "nadpis": "Navigation sur la carte par un itinéraire",
+      "body": [
+        "Guidez-moi suit de nouveau un itinéraire sur le terrain — par les chemins, autour des maisons, de l'eau et des clôtures — au lieu d'une ligne droite ; la flèche RA vise le prochain virage.",
+        "Réglages → Compte et appli : les éléments du propriétaire de l'appli sont dans leur propre section, invisible pour les autres."
+      ]
+    },
+    {
       "v": 445,
       "datum": "2026-12-23",
       "nadpis": "Cadastre complet, calques moitié-moitié",
