@@ -1,10 +1,58 @@
 {
-  "vydani": "2026-12-24",
-  "uvodnik": "Vydání 24. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
+  "vydani": "2026-12-25",
+  "uvodnik": "Vydání 25. 12. 2026 — 8 zpráv z geodézie (zahraniční zdroje v původním znění).",
   "polozky": [
     {
-      "rubrika": "Technologie",
+      "rubrika": "Ze světa",
       "top": true,
+      "nadpis": "OpenPlanMap: A New Way to Share and Compare Land-Use Plans",
+      "perex": "By Ryan Perkl Nearly every local government drafts a plan to chart its future.",
+      "telo": "By Ryan Perkl Nearly every local government drafts a plan to chart its future. Often, it is a land-use plan that shows where housing will rise, where industry will roar, and what land will stay protected. These plans shape more about your daily life than almost any other piece of government paperwork: home values, commute times, and whether a park sits within walking distance. Yet most plans appear once a decade and then fade from view. Most state and local governments publish them because they must. The plan lands as a 400-page PDF on a city website, and that’s it. People don’t really know what the plan says or what is decided—we can do better. A Common Language for Land Use Planners balanc",
+      "body": [],
+      "proc": "",
+      "zdroj": "xyHt",
+      "odkaz": "https://www.xyht.com/magazine/magazine-magazine/openplanmap-a-new-way-to-share-and-compare-land-use-plans/",
+      "datum": "2026-12-25"
+    },
+    {
+      "rubrika": "Ze světa",
+      "top": false,
+      "nadpis": "Real World, Real Data, Real Decisions",
+      "perex": "Where Geospatial Is Headed At the INTERGEO 2026 press conference, Autodesk, Trimble, Hexagon and Esri said capturing geodata is no longer the hard part.",
+      "telo": "Where Geospatial Is Headed At the INTERGEO 2026 press conference, Autodesk, Trimble, Hexagon and Esri said capturing geodata is no longer the hard part. Connecting it, trusting it and acting on it is. Richard Thomas At INTERGEO 2026 in Munich, the show’s annual press conference reduced a crowded week of product launches to a single message: the geospatial industry has largely solved how to capture data, and the work now is connecting it, trusting it and acting on it. Held on the Main Stage and moderated by Christopher Wirtgen, the hour brought together executives from Autodesk, Trimble, Hexagon and Esri with the leaders of the host and organizing bodies, under the theme Real World, Real Data",
+      "body": [],
+      "proc": "",
+      "zdroj": "xyHt",
+      "odkaz": "https://www.xyht.com/magazine/magazine-magazine/real-world-real-data-real-decisions/",
+      "datum": "2026-12-25"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "Gaussian Splats You Can Measure",
+      "perex": "SimActive’s Philippe Simard on locking splat geometry to the point cloud, and why a new 3D format takes years to earn its place.",
+      "telo": "SimActive’s Philippe Simard on locking splat geometry to the point cloud, and why a new 3D format takes years to earn its place. By Richard Thomas Among the technologies SimActive showed at INTERGEO 2026 in Munich was the Gaussian splatting capability added to Correlator3D, its photogrammetry software, with Version 11 in April. The module turns the same imagery used for orthomosaics and surface models into photorealistic 3D scenes and, according to CEO Philippe Simard, does so without giving up the positional integrity surveyors depend on. A Military Brief Becomes a Platform SimActive was founded in 2003 by brothers Philippe and Louis Simard, both of whom hold graduate degrees in computer vi",
+      "body": [],
+      "proc": "",
+      "zdroj": "xyHt",
+      "odkaz": "https://www.xyht.com/magazine/magazine-magazine/gaussian-splats-you-can-measure/",
+      "datum": "2026-12-25"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
+      "nadpis": "The Failure Atlas",
+      "perex": "Reading tilting, layering, and ghosting in a handheld SLAM point cloud — before you re-scan Most bad handheld SLAM scans show their cause on the screen, if you know how to read it.",
+      "telo": "Reading tilting, layering, and ghosting in a handheld SLAM point cloud — before you re-scan Most bad handheld SLAM scans show their cause on the screen, if you know how to read it. A leaning floor, a wall that appears twice, a ghost in the lobby: each symptom points to a short list of causes, and the trajectory, the RTK log, and the control residuals tell you which one you have. Here is the diagnostic vocabulary we teach — and a recovery ladder that starts with the cheapest fix rather than the longest drive back to site. By Peter Yang and Mark Chen Anyone who spends time on the support side of handheld SLAM scanning notices the same thing eventually. The calls sound different, but the point",
+      "body": [],
+      "proc": "",
+      "zdroj": "xyHt",
+      "odkaz": "https://www.xyht.com/magazine/magazine-magazine/the-failure-atlas/",
+      "datum": "2026-12-24"
+    },
+    {
+      "rubrika": "Technologie",
+      "top": false,
       "nadpis": "Beyond the Fence Line",
       "perex": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house.",
       "telo": "Security professionals should view data centers as self-contained ecosystems that demand protection as sophisticated as the advanced technology they house. Yet many of the perimeter security strategies historically deployed to protect these massive campuses were developed decades ago. As operators invest billions of dollars in building some of the world’s most technologically advanced facilities, an important question must be asked: Why protect them with yesterday’s perimeter detection technology when modern spatial technologies offer so much more? Three-dimensional light detection and ranging (3D lidar) is changing how security professionals think about perimeter protection. When combined w",
@@ -49,54 +97,6 @@
       "zdroj": "The American Surveyor",
       "odkaz": "https://amerisurv.com/2026/12/15/trimble-accelerates-growth-as-a-global-construction-technology-leader-with-2-2-billion-sale-of-transportation-logistics-segment/?utm_source=rss&utm_medium=rss&utm_campaign=trimble-accelerates-growth-as-a-global-construction-technology-leader-with-2-2-billion-sale-of-transportation-logistics-segment",
       "datum": "2026-12-16"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "Voyager Search Closes 2026 With Continued Work Across U.S. Defense and Intelligence",
-      "perex": "The National Geospatial-Intelligence Agency and U.S.",
-      "telo": "The National Geospatial-Intelligence Agency and U.S. Army use the Voyager Platform to make mission data discoverable across systems while enforcing access policies at the point of discovery Tysons Corner, Virginia – December 15, 2026 – The National Geospatial-Intelligence Agency (NGA) and the U.S. Army use the Voyager Platform to find, understand, and govern mission data – such as geospatial intelligence (GEOINT), ISR data, and text-based intelligence reports – across disparate and disconnected systems. Voyager indexes and enriches metadata so analysts and operators can see what data exists, where it came from, and how current it is, while access policies govern what they can discover. That",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/15/voyager-search-closes-2026-with-continued-work-across-u-s-defense-and-intelligence/?utm_source=rss&utm_medium=rss&utm_campaign=voyager-search-closes-2026-with-continued-work-across-u-s-defense-and-intelligence",
-      "datum": "2026-12-15"
-    },
-    {
-      "rubrika": "Z praxe",
-      "top": false,
-      "nadpis": "Original Survey Solutions Names Zach Wheeler Director of Field Operations",
-      "perex": "Original Survey Solutions (OSS) has named Zach Wheeler, P.E., ENV SP, Director of Field Operations.",
-      "telo": "Original Survey Solutions (OSS) has named Zach Wheeler, P.E., ENV SP, Director of Field Operations. Wheeler joins the firm at a time when its growth and involvement in larger, more complex projects have placed greater demands on its field operations. Wheeler brings extensive construction industry experience to OSS, having most recently led a construction inspection division with offices throughout California. Based in Long Beach, he oversees the systems and processes that support the firm’s field operations, including crew scheduling, equipment logistics, operational standards, and the adoption of new technology. “Zach is working closely with our field teams to improve coordination and bring",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/15/original-survey-solutions-names-zach-wheeler-director-of-field-operations/?utm_source=rss&utm_medium=rss&utm_campaign=original-survey-solutions-names-zach-wheeler-director-of-field-operations",
-      "datum": "2026-12-15"
-    },
-    {
-      "rubrika": "Ze světa",
-      "top": false,
-      "nadpis": "In Passing: Don Wilson",
-      "perex": "https://www.brewittfuneralhome.com/obituaries/Donald-Alfred-Wilson?obId=50528819#/obituaryInfo The post In Passing: Don Wilson appeared first on The American Surveyor .",
-      "telo": "https://www.brewittfuneralhome.com/obituaries/Donald-Alfred-Wilson?obId=50528819#/obituaryInfo The post In Passing: Don Wilson appeared first on The American Surveyor .",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/08/in-passing-don-wilson/?utm_source=rss&utm_medium=rss&utm_campaign=in-passing-don-wilson",
-      "datum": "2026-12-09"
-    },
-    {
-      "rubrika": "Technologie",
-      "top": false,
-      "nadpis": "Carlson Takeoff R14 Introduces New Tools and Enhancements",
-      "perex": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material c…",
-      "telo": "Maysville, Kentucky, USA (November 13, 2026) – Carlson Software announces the release of Carlson Takeoff R14 , featuring new tools and improvements designed to enhance earthwork estimating, material calculations, and construction project workflows. Version R14 includes the AutoCAD 2026 engine built-in, and includes Carlson Point Cloud features not found in other versions of Carlson Takeoff. One of the major additions in R14 is improved Surface Management through Custom Layer Targets, giving users more flexibility when organizing and calculating project quantities. Users can now define custom targets for non-surface design features, such as landscaping and lighting, as well as calculate volum",
-      "body": [],
-      "proc": "",
-      "zdroj": "The American Surveyor",
-      "odkaz": "https://amerisurv.com/2026/12/08/carlson-takeoff-r14-introduces-new-tools-and-enhancements/?utm_source=rss&utm_medium=rss&utm_campaign=carlson-takeoff-r14-introduces-new-tools-and-enhancements",
-      "datum": "2026-12-09"
     }
   ]
 }
