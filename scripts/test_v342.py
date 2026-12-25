@@ -132,7 +132,8 @@ async def beh(url):
         await page.wait_for_timeout(2500)
         c = await page.evaluate("() => ({ raw: window.AGFixRaw, u: [userLat, userLng], zp: window.agZivyPosun() })")
         dE = (c['u'][1] - c['raw']['lng']) * MLNG; dN = (c['u'][0] - c['raw']['lat']) * MLAT
-        ok('C2 novy fix: userLat/userLng = surovy fix + 3 m vychodne (AGFixRaw nezmeneny)', abs(dE - 3.0) < 0.05 and abs(dN) < 0.05 and abs(c['raw']['lat'] - (LAT + 10.0 / MLAT)) < 1e-7 and c['zp'], {'dE': dE, 'dN': dN, 'zp': c['zp']})
+        ok('C2 novy fix: userLat/userLng = surovy fix + 3 m vychodne (AGFixRaw nezmeneny)', abs(dE - 3.0) < 0.05 and abs(dN) < 0.05 and abs(c['raw']['lat'] - (LAT + (10.0 - 0.58) / MLAT)) < 3e-7   # posun desky −0,58 m (js/souradnice-cz.js)
+           and c['zp'], {'dE': dE, 'dN': dN, 'zp': c['zp']})
         await page.evaluate("() => window.agRefShiftWatch()")
         pill = await page.evaluate("() => { var p = document.getElementById('agref-pill'); return p ? p.textContent : ''; }")
         ok('C3 pilulka: Korekce GPS ~3 m, jeste ~10 min', 'Korekce GPS' in pill and 'min' in pill, pill)

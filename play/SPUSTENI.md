@@ -1,9 +1,9 @@
-# Spuštění v Google Play — kontrolní seznam (18. 12. 2026)
+# Spuštění v Google Play — kontrolní seznam (18. 12. 2026, upraveno 25. 12. 2026)
 
 Všechno, co je potřeba k tomu, aby šel QTRIG do Google Play česky i anglicky a pak už jen
 přibývali testeři. Postupuj odshora. Soubory jsou v repu (na GitHubu: složka `play/`).
 
-**Stav appky:** verze v438 (Pro zdarma na žádost, bez plateb a příspěvků). Před přípravou prošla celá sada 85 regresních testů a jádro
+**Stav appky:** verze v448 (základní verze bez povinného účtu, bez plateb a příspěvků). Před přípravou prošla celá sada 85 regresních testů a jádro
 výpočtů. Nově přibyla kontrola jednoduchého režimu v cizím jazyce (viz `docs/AUDIT-PLAY-EVROPA-2026-12-01.md`).
 Nový `.aab` **nahrávat netřeba**. Appka si nové verze bere z webu sama, balíček je jen obal.
 Výjimka je v kroku 6.
@@ -12,17 +12,16 @@ Výjimka je v kroku 6.
 
 ## 0. Než začneš (5 minut)
 
-- [ ] **Demo účet pro kontrolora Googlu** se pořád přihlásí: na telefonu „Přihlásit (mám kód účtu)“,
-      kód `SUQP2D36`, heslo `Geodet-Demo-2026`. Heslo se obnovit nedá. Kdyby nešel, založ nový účet
-      a údaje přepiš v kroku 3. (Ze sandboxu se to ověřit nedalo, server tam není dostupný.)
+- [ ] **Založ nový demo účet pro kontrolora Googlu.** Starý měl kód i heslo tady v repu, a to je veřejné.
+      Nový založ v appce, kód a heslo vlož **jen do Play Console** (krok 3), sem je nepiš. Starý účet v appce smaž.
 - [ ] Na serveru **nenastavuj `PRODEJ_IBAN`**. Bez něj appka nic neprodává a Pro je jen „na žádost“.
 
 ## 1. Záznam v obchodě — čeština
 
 *Play Console → QTRIG → Růst uživatelů → Prezentace v obchodě → Hlavní záznam v obchodě*
 
-- [ ] **Krátký a dlouhý popis**: bloky z `play/texty.md`. Dlouhý popis je přepsaný: jednoduchý režim,
-      výška z DMR 5G, kde co funguje, Pro zdarma. Má 3 096 znaků z 4 000.
+- [ ] **Krátký a dlouhý popis**: bloky z `play/texty.md`. Dlouhý popis je přepsaný podle
+      základní verze: Můj pozemek, body, mapa, přesnost narovinu, bez povinného účtu.
 - [ ] **Snímky telefonu** (volitelně vyměnit): `play/cs/screenshots/01-map.png … 07-tools.png`
       (7 kusů, 1080 × 1920, nové ze živé appky v436). Starší sada z iPhonu s AR pohledem je v `play/snimky/`.
       Doporučení: první nech AR fotku z `play/snimky/01-ar.png` a za ni dej nové snímky. Pořadí jde v Console přetahovat.
@@ -35,7 +34,7 @@ Stejná obrazovka, vpravo nahoře **Spravovat překlady → Přidat vlastní př
 **angličtina (Spojené státy) – en-US** a **angličtina (Spojené království) – en-GB**.
 ⚠ Nezapínej strojový překlad.
 
-- [ ] **App name, Short description, Full description**: bloky z `play/en/listing.md` (3 630 znaků).
+- [ ] **App name, Short description, Full description**: bloky z `play/en/listing.md`.
 - [ ] **Phone screenshots**: `play/en/screenshots/01-map.png … 07-tools.png` (7 kusů, v tomhle pořadí).
 - [ ] **Feature graphic**: `play/en/feature.png`.
 - [ ] Totéž pro en-GB (texty i obrázky jsou stejné).

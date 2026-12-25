@@ -17,7 +17,10 @@ html body #ag-sp .ag-sp-head, html body #ag-sp .ag-sp-num { font-size: calc(14px
 
 html body #ag-sp .ag-sp-v, html body #ag-sp .ag-sp-k { font-size: calc(14px * var(--ag-font-scale, 1)); }
 html body #ag-sp .ag-sp-k { width: 66px; }
-html body #ag-sp button { font-size: calc(14px * var(--ag-font-scale, 1)); min-height: 44px; }
+html body #ag-sp button:not(.ag-sp-x) { font-size: calc(14px * var(--ag-font-scale, 1)); min-height: 44px; }
+/* křížek hlášky: pilulka zůstane nízká, klepnout jde i kolem něj */
+html body #ag-sp .ag-sp-x { position: relative; }
+html body #ag-sp .ag-sp-x::after { content: ''; position: absolute; inset: -12px; }
 
 /* karta bodu */
 html body #bottom-sheet #det-subtitle .ag-kb-chip { font-size: calc(14px * var(--ag-font-scale, 1)); color: var(--text-color); padding: 6px 11px; }
@@ -29,7 +32,7 @@ html body .ag-kb-sk .lg, html body .ag-kb-sk .pz { font-size: calc(14px * var(--
 
 /* Mé body, Nový bod */
 html body #manage-modal label, html body #manage-modal .modal-body p, html body #manage-modal #exp-fmt-name { font-size: calc(15px * var(--ag-font-scale, 1)); }
-html body .agmc-x { min-width: 44px; min-height: 44px; }
+html body .agmc-x { width: 44px !important; height: 44px !important; min-width: 44px; min-height: 44px !important; }
 
 /* Mapa a vrstvy */
 html body #map-sheet .ms-title, html body.ag-mapa-panel #map-sheet .ms-title { font-size: calc(16px * var(--ag-font-scale, 1)); color: var(--text-color); }

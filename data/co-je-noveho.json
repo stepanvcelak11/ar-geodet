@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 448,
+   "datum": "2026-12-25",
+   "nadpis": "Můj pozemek, hranice v kameře a přesnější body",
+   "body": [
+    "<b>Můj pozemek:</b> najdi ho podle adresy nebo parcely, appka tě dovede na roh a ukáže hranici v kameře. Najdeš ho ve Vrstvách, hranice jsou zdarma.",
+    "<b>Kamera</b> ukazuje body tam, kde opravdu jsou: opravený kompas i zorný úhel, sedí i telefon nakloněný nebo na šířku.",
+    "<b>Nový bod</b> uložíš jedním klepnutím. „Změřit přesněji“ změří bod třikrát s odstupem.",
+    "<b>Souřadnice</b> S-JTSK a výšky se počítají s mřížkami ČÚZK. U bodu vidíš, v jakém okruhu hledat.",
+    "Appka jde spustit bez účtu, má větší písmo a tlačítka. Kódy kvality jsou pryč, telefon na ně nemá přesnost."
+   ]
+  },
+  {
    "v": 446,
    "datum": "2026-12-23",
    "nadpis": "Navigace v mapě po trase",

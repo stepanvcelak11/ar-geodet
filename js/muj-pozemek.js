@@ -184,8 +184,9 @@
     function btn(a, t, trida) { return '<button type="button" class="btn ' + (trida || 'btn-secondary') + '" data-a="' + a + '">' + t + '</button>'; }
     function zadani() {
         var p = _p[0], v = _p.reduce(function (s, x) { return s + x.vymera; }, 0);
-        return T('Dobrý den, potřebuji vytyčit hranici pozemku.') + '\n' + T('Parcela: {c}', { c: _p.map(function (x) { return x.cislo; }).join(', ') }) + '\n' + T('Katastrální území: {k}', { k: (p.kuNazev || '') + ' (' + p.ku + ')' })
-            + '\n' + T('Výměra: {v} m², rohů: {n}', { v: v.toLocaleString('cs-CZ'), n: rohy().length }) + '\n' + T('Kolik by to stálo a kdy by to šlo?');
+        // česky v každém jazyce appky: čte to český geodet
+        return 'Dobrý den, potřebuji vytyčit hranici pozemku.\nParcela: ' + _p.map(function (x) { return x.cislo; }).join(', ') + '\nKatastrální území: ' + (p.kuNazev || '') + ' (' + p.ku + ')'
+            + '\nVýměra: ' + v.toLocaleString('cs-CZ') + ' m², rohů: ' + rohy().length + '\nKolik by to stálo a kdy by to šlo?';
     }
     function vykresli(s) {
         _stav = s; var h = '<button type="button" class="x" data-a="zavri" aria-label="' + T('Zavřít') + '">×</button>';

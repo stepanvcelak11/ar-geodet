@@ -106,7 +106,7 @@ async def beh(url):
         ok('W3 na obrazovce je průběh', await page.evaluate("() => !!document.querySelector('#ag-jr-hr-info .jr-hr-prubeh') && /prošel jsi/.test(document.getElementById('ag-jr-hr-info').textContent)"))
         await page.click('#ag-jr-hr-btn')
         r = await page.evaluate("() => AGHrana.pruvodce.vysledek()")
-        ok('W4 výsledek ≈ 2 m na sever', r and not r.get('err') and abs(r['vN'] - 2) < 0.4 and abs(r['vE']) < 0.6, r)
+        ok('W4 výsledek ≈ 1,4 m na sever (2 m − 0,58 m posun desky)', r and not r.get('err') and abs(r['vN'] - 1.42) < 0.4 and abs(r['vE']) < 0.6, r)
         ok('W5 obrazovka výsledku: číslo a ZAPNOUT', await page.evaluate("() => /[12],\\d m/.test(document.getElementById('ag-jr-hr-info').textContent) && /ZAPNOUT/.test(document.getElementById('ag-jr-hr-btn').textContent)"),
            await page.evaluate("() => document.getElementById('ag-jr-hr-info').textContent"))
 
@@ -117,7 +117,7 @@ async def beh(url):
            await page.evaluate("() => [...document.querySelectorAll('.ag-dlg-overlay.open')].map(d => d.innerText.slice(0, 80))"))
         await page.evaluate(ZAVRI)
         s = await page.evaluate("() => window.agRefShift")
-        ok('A1 korekce zapnutá z hrany, posun ≈ −2 m', s and s.get('on') and s.get('src') == 'hrana' and abs(s['dlat'] * M + 2) < 0.4, s)
+        ok('A1 korekce zapnutá z hrany, posun ≈ −1,4 m', s and s.get('on') and s.get('src') == 'hrana' and abs(s['dlat'] * M + 1.42) < 0.4, s)
         ok('A2 zpátky na domovské stránce', await page.evaluate("() => AGJednoduchy.stranka() === 'home'"))
         ok('A3 podklad se vrátil', await V.cekej(page, "visSettings.baseLayer === %r" % podklad0, 5), await page.evaluate("() => visSettings.baseLayer"))
         ok('A4 stav GPS ukazuje korekci', await V.cekej(page, "/korekce/.test(document.getElementById('ag-jr-stav').textContent)", 3))

@@ -2,6 +2,18 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "Mi terreno, límites en la cámara y puntos más precisos",
+     "body": [
+      "<b>Mi terreno:</b> búscalo por dirección o parcela, la app te lleva a una esquina y muestra el límite en la cámara. Está en Capas y los límites son gratis.",
+      "<b>La cámara</b> muestra los puntos donde están de verdad: brújula y campo de visión corregidos, también con el teléfono inclinado o en horizontal.",
+      "<b>Nuevo punto</b> se guarda con un toque. «Medir con más precisión» lo mide tres veces con pausas.",
+      "<b>Las coordenadas</b> S-JTSK y las alturas usan las mallas de ČÚZK. En cada punto ves en qué radio buscar.",
+      "La app arranca sin cuenta y tiene letra y botones más grandes. Los códigos de calidad ya no están, un teléfono no tiene esa precisión."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Navegación en el mapa por una ruta",

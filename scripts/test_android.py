@@ -127,6 +127,8 @@ async def stranka(pw, br, url, init, chyby):
     # senzorů vrací 'denied' — test ale emuluje Chrome na Androidu, kde se na kompas neptá.
     await page.add_init_script("""try { ['DeviceOrientationEvent', 'DeviceMotionEvent'].forEach(function (n) {
         var E = window[n]; if (E && 'requestPermission' in E) Object.defineProperty(E, 'requestPermission', { value: undefined, configurable: true, writable: true }); }); } catch (e) {}""")
+    # video na výšku jako skutečný telefon (umělá kamera Chromia ho dává na šířku a zorný úhel by vyšel 21°)
+    await page.add_init_script("Object.defineProperty(HTMLVideoElement.prototype,'videoWidth',{get(){return 720}});Object.defineProperty(HTMLVideoElement.prototype,'videoHeight',{get(){return 1280}});")
     await page.add_init_script(init)
     await page.goto(url, wait_until='domcontentloaded', timeout=60000)
     await page.wait_for_timeout(3000)
@@ -156,7 +158,7 @@ async def beh(url):
         await page.evaluate("() => { window.__agAlpha = 270; }")
         await page.wait_for_timeout(2500)
         hx = await page.evaluate("() => ({ h: currentHeading, e: (%s)('p_east'), n: (%s)('p_north') })" % (MARKER_X, MARKER_X))
-        ok('A2 alpha 270 → heading ≈ 90 (360 − alpha), bod na vychode uprostred displeje', hx['h'] is not None and abs(((hx['h'] - 90 + 180) % 360) - 180) < 12 and hx['e'] is not None and abs(hx['e'] - W / 2) < 60, hx)
+        ok('A2 alpha 270 → heading ≈ 90 (360 − alpha), bod na vychode uprostred displeje', hx['h'] is not None and abs(((hx['h'] - 90 + 180) % 360) - 180) < 12 and hx['e'] is not None and abs(hx['e'] - W / 2) < 75, hx)   # kompas je magnetický, appka přičítá deklinaci 5,2° (v448)
         await page.evaluate("() => { window.__agAlpha = 315; }")   # heading 45 → vychod vpravo od stredu, sever vlevo
         await page.wait_for_timeout(2500)
         hx2 = await page.evaluate("() => ({ h: currentHeading, e: (%s)('p_east'), n: (%s)('p_north') })" % (MARKER_X, MARKER_X))

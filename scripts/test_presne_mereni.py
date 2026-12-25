@@ -225,7 +225,7 @@ async def beh(url):
         u = await page.evaluate("""() => { const pM = persistentCustomPoints.find(p => p.id === 'cp_M'); const s = window.agRefShift;
             return { dM: (pM.lat - %r) * 111320, interp: pM.refShift && pM.refShift.interp === s.t, src: s.src, dN: s.dlat * 111320, f: pM.refShift && pM.refShift.f, fOcek: (5 * 60000) / (s.t - %r),
                      ls: JSON.parse(getStoredData('arCustomPoints12')).find(p => p.id === 'cp_M').refShift.interp === s.t }; }""" % (PM['lat'] + PREV_DLAT, TPREV))
-        ok('U6 bod mezi chůzemi posunut podle času (podíl 5 min z doby mezi chůzemi) a uložen', 1.7 < u['dN'] < 2.3 and abs(u['f'] - u['fOcek']) < 0.03 and abs(u['dM'] - u['fOcek'] * (u['dN'] - 1.0)) < 0.12 and u['interp'] and u['ls'], u)
+        ok('U6 bod mezi chůzemi posunut podle času (podíl 5 min z doby mezi chůzemi) a uložen', 2.25 < u['dN'] < 2.95 and abs(u['f'] - u['fOcek']) < 0.03 and abs(u['dM'] - u['fOcek'] * (u['dN'] - 1.0)) < 0.12 and u['interp'] and u['ls'], u)
         await page.click('#ag-hr-close')
 
         # ---- D: DGPS dočasná základna ----------------------------------------------------------

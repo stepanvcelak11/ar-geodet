@@ -78,6 +78,7 @@ async def beh(url):
         r1b = await page.evaluate("() => ((document.getElementById('custom-acc-note') || {}).innerText || '')")
         ok('R1 poznámka se obnovuje živě (n = 12)', '12' in r1b and '0,21' in r1b.replace('.', ','), r1b)
         # ruční přepsání Y automatiku zastaví
+        await page.evaluate("() => { const v = document.getElementById('nb-vic'); if (v && v.offsetHeight) v.click(); }")   # v448: pole jsou pod „Podrobnosti"
         await page.fill('#custom-y', '600000,00')
         await page.evaluate("() => { gpsAvgResult.n = 20; }")
         await page.wait_for_timeout(1400)
@@ -159,7 +160,7 @@ async def beh(url):
         await p2.evaluate("() => document.getElementById('agg-show-join').click()")
         await p2.wait_for_timeout(300)
         g = await p2.evaluate("() => { const b = document.getElementById('agg-forgot'); const n = document.querySelector('#ag-gate .agg-note'); return { btn: !!b, videt: !!(b && b.offsetParent), note: n ? n.textContent : '' }; }")
-        ok('R3 brána: tlačítko „Zapomenuté heslo? Mám obnovovací kód“ je vidět po rozbalení přihlášení, poznámka mluví o obnovovacím kódu', g['btn'] and g['videt'] and 'obnovovací kód' in g['note'] and 'nejde obnovit' not in g['note'], g)
+        ok('R3 brána: tlačítko „Zapomenuté heslo? Mám obnovovací kód“ je vidět po rozbalení přihlášení, poznámka říká, k čemu účet je (v448)', g['btn'] and g['videt'] and 'zálohu' in g['note'] and 'nejde obnovit' not in g['note'], g)
         await p2.fill('#agg-code', 'abcdefgh')
         await p2.evaluate("() => document.getElementById('agg-forgot').click()")
         await p2.wait_for_timeout(400)

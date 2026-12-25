@@ -29,7 +29,7 @@
             + '<h2 id="ag-bp-h" style="margin:0 0 10px;font-size:calc(24px * var(--ag-font-scale,1));line-height:1.2;">' + T('Appka nevidí, kde jsi') + '</h2>'
             + '<p style="margin:0 0 14px;">' + T('Poloha je pro ni zakázaná. Bez ní neumí ukázat body kolem tebe ani navést v kameře.') + '</p>'
             + '<p style="margin:0 0 20px;padding:12px 14px;border-radius:12px;background:var(--surface-2,rgba(255,255,255,.07));">' + postup() + '</p>'
-            + '<button type="button" class="btn" id="ag-bp-znovu" style="min-height:52px;width:100%;">' + T('Zkusit znovu') + '</button>'
+            + '<button type="button" class="btn btn-primary" id="ag-bp-znovu" style="min-height:52px;width:100%;">' + T('Zkusit znovu') + '</button>'
             + '<button type="button" class="btn btn-secondary" id="ag-bp-mapa" style="min-height:48px;width:100%;margin-top:10px;">' + T('Pokračovat jen s mapou') + '</button></div>';
         document.body.appendChild(_el);
         document.getElementById('ag-bp-znovu').addEventListener('click', function () {

@@ -302,9 +302,9 @@ async def main():
                         dolu: T.angles(shot, 0.5, 0.75).down};
             }""")
             ok('projekce: stred obrazu = smer kamery', abs(proj['stred'] - 100) < 0.01, proj['stred'])
-            ok('projekce: ctvrtina vpravo = +22,5 stupne', abs(proj['vpravo'] - 122.5) < 0.01, proj['vpravo'])
-            ok('projekce: ctvrtina vlevo = -22,5 stupne', abs(proj['vlevo'] - 77.5) < 0.01, proj['vlevo'])
-            ok('projekce: ctvrtina dolu = 18,75 stupne pod horizont', abs(proj['dolu'] - 18.75) < 0.01, proj['dolu'])
+            ok('projekce: ctvrtina vpravo = +26,57 stupne (perspektiva)', abs(proj['vpravo'] - 126.565) < 0.01, proj['vpravo'])
+            ok('projekce: ctvrtina vlevo = -26,57 stupne', abs(proj['vlevo'] - 73.435) < 0.01, proj['vlevo'])
+            ok('projekce: ctvrtina dolu = 20,99 stupne pod horizont', abs(proj['dolu'] - 20.99) < 0.01, proj['dolu'])
 
             # nesmyslna geometrie se musi odmitnout, ne vratit cislo
             bad = await page.evaluate("""() => {

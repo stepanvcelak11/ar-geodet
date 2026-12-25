@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "Mon terrain, limites dans la caméra et points plus précis",
+     "body": [
+      "<b>Mon terrain :</b> trouve-le par adresse ou parcelle, l'appli te guide jusqu'à un coin et montre la limite dans la caméra. C'est dans Couches, et les limites sont gratuites.",
+      "<b>La caméra</b> montre les points là où ils sont vraiment : boussole et champ corrigés, même téléphone incliné ou à l'horizontale.",
+      "<b>Nouveau point</b> s'enregistre d'une touche. « Mesurer plus précisément » le mesure trois fois, avec des pauses.",
+      "<b>Les coordonnées</b> S-JTSK et les altitudes utilisent les grilles du ČÚZK. Pour chaque point, tu vois dans quel rayon chercher.",
+      "L'appli démarre sans compte, avec un texte et des boutons plus grands. Les codes de qualité ont disparu : un téléphone n'est pas assez précis."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Navigation sur la carte par un itinéraire",

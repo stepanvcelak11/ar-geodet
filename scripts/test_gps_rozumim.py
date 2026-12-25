@@ -167,9 +167,9 @@ async def main():
             }""")
             ok('A2 pilulka nese text hlasky', 'Slabá GPS' in st['text'], st['text'][:60])
             ok('A3 krizek .ag-sp-x je videt', st['x'] and st['xVidet'])
-            # vyska pilulky se krizkem nesmi hnout (12px pismo + 2x5px odsazeni
-            # + ramecek ~ 24 px; strop 26 px necha rezervu na zaokrouhlovani)
-            ok('A4 pilulka zustala nizka (<=26 px)', 0 < st['vyska'] <= 26, st['vyska'])
+            # vyska pilulky se krizkem nesmi hnout (14px pismo + 2x5px odsazeni
+            # + ramecek ~ 28 px; strop 30 px necha rezervu na zaokrouhlovani)
+            ok('A4 pilulka zustala nizka (<=30 px)', 0 < st['vyska'] <= 30, st['vyska'])
 
             # ---- B) klepnuti na krizek hlasku vyskrtne ---------------------------
             # Nejdriv z cesty dialog, ktery patri JEN do testovaciho Chromia:

@@ -82,24 +82,25 @@ async def beh(url):
         ok('R1 Bukurešť ve Stereo 70 sedí s PROJ (587904,32 / 325824,39) do 0,5 m', abs(r['x'] - 587904.32) < 0.5 and abs(r['y'] - 325824.39) < 0.5, r)
         # ---- D dronové zóny: DronView ŘLP pokrývá jen Česko
         d = await page.evaluate("""() => { let otevreno = null; const o = window.open; window.open = (u) => { otevreno = u; return null; };
-            AGSour.nastav('FR'); window.openDronView(); window.open = o; AGSour.nastav('auto');
-            const dlg = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
+            AGSour.nastav('FR'); window.openDronView(); window.open = o;
+            const dlg = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');   // číst hned: změna země otevře vlastní kartu
+            AGSour.nastav('auto');
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click());
             return { otevreno, dlg }; }""")
         ok('D1 dronové zóny ve Francii neotevřou českou mapu ŘLP, ale poradí (německy)', d['otevreno'] is None and 'Tschechien' in d['dlg'] and 'Frankreich' in d['dlg'], d)
         # ---- K karta „Měříš v zemi": i výška terénu (7. 12. 2026, oznámení před vydáním v celé Evropě)
         await page.evaluate("() => new Promise(r => { if (window.AGZdroje) return r(); if (window.AGLazy && AGLazy.need) AGLazy.need('js/zdroje-zemi.js', r); else r(); })")
-        k = await page.evaluate("""() => { AGZdroje.uvod('FR', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
+        k = await page.evaluate("""() => { AGZdroje.uvod('FR', true); document.querySelectorAll('.ag-dlg-overlay.open details').forEach(x => { x.open = true; }); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
         ok('K1 karta Francie: řádek Geländehöhe s RGE ALTI', 'Geländehöhe' in k and 'RGE ALTI' in k, k[:300])
         ok('K1b karta Francie: úřední body ANO (IGN), i když modul bodů ještě nebyl načtený', 'IGN (géodésie)' in k, k[:400])
-        k = await page.evaluate("""() => { AGZdroje.uvod('PL', true); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
+        k = await page.evaluate("""() => { AGZdroje.uvod('PL', true); document.querySelectorAll('.ag-dlg-overlay.open details').forEach(x => { x.open = true; }); const t = [...document.querySelectorAll('.ag-dlg-overlay.open')].map(x => x.innerText).join(' ');
             document.querySelectorAll('.ag-dlg-overlay.open .ag-dlg-btn').forEach(b => b.click()); return t; }""")
         ok('K2 karta Polska: výška terénu jen orientačně', 'Geländehöhe' in k and '±5' in k, k[:300])
         # dlouhá karta na malém telefonu (360 × 640): nadpis i tlačítko musí být na obrazovce (18. 12. 2026)
         await page.set_viewport_size({'width': 360, 'height': 640})
         await page.wait_for_timeout(300)
-        g = await page.evaluate("""() => { AGZdroje.uvod('FR', true);
+        g = await page.evaluate("""() => { AGZdroje.uvod('FR', true); document.querySelectorAll('.ag-dlg-overlay.open details').forEach(x => { x.open = true; });
             const t = document.querySelector('.ag-dlg-overlay.open .ag-dlg-title').getBoundingClientRect();
             const b = document.querySelector('.ag-dlg-overlay.open .ag-dlg-ok').getBoundingClientRect();
             const m = document.querySelector('.ag-dlg-overlay.open .ag-dlg-msg');

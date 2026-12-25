@@ -165,7 +165,7 @@ async def main():
             print('A) STAVOVA BUBLINA:', json.dumps(b))
             # 30 px nechava rezervu na vetsi pismo v nastaveni, ale druhy radek
             # (kvuli kteremu z bubliny byl "tlusty pruh") se pod nej uz nevejde.
-            ok('bublina je hubena (< 30 px)', b and b['v'] < 30, b and b['v'])
+            ok('bublina je hubena (<= 30 px)', b and b['v'] <= 30, b and b['v'])
             ok('bublina je pilulka (999px)', b and b['radius'].startswith('999'), b and b['radius'])
             ok('hlavicka se nezalamuje', b and b['wrap'] == 'nowrap', b and b['wrap'])
             ok('bublina je vystredena', b and b['stred'] <= 2, b and b['stred'])

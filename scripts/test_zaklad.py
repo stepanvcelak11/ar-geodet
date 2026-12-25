@@ -74,6 +74,8 @@ async def hlavni(url):
 
         await page.evaluate("() => { const b = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Nový bod'); b.click(); }")
         await V.cekej(page, "document.getElementById('custom-modal-overlay').style.display !== 'none' && document.getElementById('custom-modal-overlay').getBoundingClientRect().width > 0", 10)
+        await page.evaluate("() => { const v = document.getElementById('nb-vic'); if (v && v.offsetHeight) v.click(); }")   # v448: pole jsou pod „Podrobnosti"
+        await page.wait_for_timeout(300)
         pomocnici = await page.evaluate("() => [...document.querySelectorAll('#custom-modal-overlay .modal-body button')].filter(b => b.getBoundingClientRect().width > 0 && b.querySelector('span')).map(b => b.textContent.replace(/\\s+/g, ' ').trim())")
         ok('B2 Nový bod: Z průměru GPS a Z mapy, bez OCR a Přesné GPS',
            any('průměru' in x for x in pomocnici) and any(x == 'Z mapy' for x in pomocnici) and not any('OCR' in x or 'Přesná' in x for x in pomocnici), pomocnici)

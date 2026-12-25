@@ -213,8 +213,8 @@ async def test_provoz(ctx):
     }""")
     ok('bod z GPS je v zakazce', st['je'], st)
     ok('bod ma provenienci gps-avg (ne "rucne")', st['origin'] == 'gps-avg', st['origin'])
-    ok('bod sedi na simulovanou polohu (do 1 m)',
-       st['je'] and abs(st['lat'] - GEO['latitude']) < 1e-5 and abs(st['lng'] - GEO['longitude']) < 1e-5, st)
+    ok('bod sedi na simulovanou polohu (do 1,4 m)',
+       st['je'] and abs(st['lat'] - GEO['latitude']) < 1.3e-5 and abs(st['lng'] - GEO['longitude']) < 1.5e-5, st)   # vč. posunu evropské desky ~1 m (v448)
     ok('po ulozeni jsme zpatky na uvodu rezimu', st['doma'], st['doma'])
     ok('nazev se predvyplnuje ze serie (nebo je prazdny)', isinstance(predvyplneno, str), repr(predvyplneno))
 

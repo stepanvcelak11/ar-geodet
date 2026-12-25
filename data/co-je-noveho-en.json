@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "My land, boundaries in the camera and more accurate points",
+     "body": [
+      "<b>My land:</b> find it by address or parcel, the app takes you to a corner and shows the boundary in the camera. It is under Layers and boundaries are free.",
+      "<b>The camera</b> shows points where they really are: fixed compass and field of view, also with the phone tilted or in landscape.",
+      "<b>New point</b> is saved with one tap. \"Measure more accurately\" measures it three times, spaced apart.",
+      "<b>Coordinates</b> in S-JTSK and heights use the ČÚZK grids. For each point you see how large a circle to search.",
+      "The app starts without an account and has larger text and buttons. Quality codes are gone, a phone is not accurate enough for them."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Map navigation along a route",
