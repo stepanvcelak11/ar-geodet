@@ -110,7 +110,7 @@
             '#ag-kb-acts button .icon{width:19px;height:19px;}',
             '#ag-kb-hint{margin:-8px 0 12px;font-size:calc(11.5px * var(--ag-font-scale, 1));line-height:1.45;color:var(--text-muted,#9aa1ac);}',
             '#ag-kb-hint b{color:var(--text-color,#eceef2);font-weight:600;}',
-            '#ag-kb-acts button[data-a="nav"]:not(.on){background:var(--accent-grad,var(--accent,#2f9e74));border-color:transparent;color:#fff;font-size:calc(14px * var(--ag-font-scale,1));}',
+            '#ag-kb-acts button[data-a="nav"]:not(.on){background:var(--accent-fill,var(--accent-grad,#21815b));border-color:transparent;color:#fff;font-size:calc(14px * var(--ag-font-scale,1));}',
             '#ag-kb-acts button.on{background:var(--accent,#2f9e74);border-color:transparent;color:#fff;}',
             'body.ag-glove #ag-kb-acts button{padding:14px 4px;font-size:calc(12px * var(--ag-font-scale, 1));}',
             // hlavička: číslo velké, druh a kód jako štítky; původní řádky grafika.js jen schované
