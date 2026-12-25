@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "Moja działka, granice w kamerze i dokładniejsze punkty",
+     "body": [
+      "<b>Moja działka:</b> znajdź ją po adresie lub numerze, aplikacja zaprowadzi do narożnika i pokaże granicę w kamerze. Jest w Warstwach, granice są za darmo.",
+      "<b>Kamera</b> pokazuje punkty tam, gdzie naprawdę są: poprawiony kompas i kąt widzenia, także przy przechylonym telefonie lub w poziomie.",
+      "<b>Nowy punkt</b> zapiszesz jednym stuknięciem. „Zmierz dokładniej” mierzy go trzy razy w odstępach.",
+      "<b>Współrzędne</b> S-JTSK i wysokości liczone są z siatkami ČÚZK. Przy punkcie widzisz, w jakim promieniu szukać.",
+      "Aplikacja startuje bez konta, ma większe litery i przyciski. Kody jakości zniknęły, telefon nie ma na nie dokładności."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Nawigacja na mapie po trasie",

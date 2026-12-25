@@ -173,8 +173,8 @@ function renderSatellitesAR() {
         const angX = Math.atan2(d[0] * r[0] + d[1] * r[1] + d[2] * r[2], fc) * 180 / Math.PI;
         const angY = Math.atan2(d[0] * cu[0] + d[1] * cu[1] + d[2] * cu[2], fc) * 180 / Math.PI;
         if (Math.abs(angX) > pr.halfH + 6 || Math.abs(angY) > pr.halfV + 6) return;
-        const x = 50 + (angX / pr.halfH) * 50;
-        const y = 50 - (angY / pr.halfV) * 50;                  // nahoru = menší top %
+        const x = 50 + Math.tan(angX * DEG) / Math.tan(pr.halfH * DEG) * 50;
+        const y = 50 - Math.tan(angY * DEG) / Math.tan(pr.halfV * DEG) * 50;                  // nahoru = menší top %
         let el = _satElems[o.name];
         if (!el) {
             el = document.createElement('div'); el.className = 'sat-marker';

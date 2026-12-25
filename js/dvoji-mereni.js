@@ -450,7 +450,7 @@
 
     // --------------------------------------------------------------------------------
     // Připomínka, až bod dozraje. Jednou na bod, ne opakovaně — jinak by se z toho
-    // stalo klikání, přesně jako u zrušené „cílené přesnosti" v qc-engine.js.
+    // stalo klikání, přesně jako u zrušené „cílené přesnosti".
     // --------------------------------------------------------------------------------
     function tick() {
         try {

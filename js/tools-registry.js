@@ -351,10 +351,10 @@
         // ── Katastr a podklady ──────────────────────────────────────────
         { k: 'openKatastr', verb: 'Katastr a podklady', vl: 'Katastr — kde právě stojím', keys: 'katastr parcela kn nahlizeni kde stojim mapa cuzk', net: 1, base: 1,
           help: { t: 'Katastr (zde stojím)' } },
-        { k: 'podklady-katastr', pro: 1, w: 1, verb: 'Katastr a podklady', vl: 'Podklady a katastr', vh: 'parcely, body z výřezu, offline mapa, sbalení zakázky', hub: 1,
+        { k: 'podklady-katastr', w: 1, verb: 'Katastr a podklady', vl: 'Podklady a katastr', vh: 'parcely, body z výřezu, offline mapa, sbalení zakázky', hub: 1,
           keys: 'podklady katastr parcely hranice vektor vyrez body offline mapa osm sbalit balicek zakazka prohlidka okoli rozcestnik',
           help: { t: 'Podklady a katastr' } },
-        { k: 'cadastre-vector', zeme: ['CZ'], fn: 'agOpenCadastreVector', pro: 1, w: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Katastr a podklady', vl: 'Parcely do mapy a do AR', keys: 'katastr vektor hranice parcely dxf import mapa kn', net: 1,
+        { k: 'cadastre-vector', zeme: ['CZ'], fn: 'agOpenCadastreVector', w: 1, inhub: 'podklady-katastr', cat: 'Katastr a data', verb: 'Katastr a podklady', vl: 'Parcely do mapy a do AR', keys: 'katastr vektor hranice parcely dxf import mapa kn', net: 1,
           help: { t: 'Katastr — parcely' } },
         { k: 'cadastre-area', zeme: ['CZ'], pro: 1, w: 1, inhub: 'podklady-katastr', verb: 'Katastr a podklady', vl: 'Stáhnout body z výřezu mapy', keys: 'stahnout body vyrez oblast okoli bodove pole import mapa', net: 1,
           help: { t: 'Stáhnout body z výřezu mapy' } },

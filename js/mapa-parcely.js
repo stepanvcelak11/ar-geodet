@@ -65,7 +65,7 @@
         return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).finally(function () { clearTimeout(t); });
     }
     function url(bb, offset) {
-        var p = { where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+        var p = { where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: window.agSR ? agSR() : '4326', spatialRel: 'esriSpatialRelIntersects',
             outFields: 'id,cisloparcely,zdroj,druhpozemkukod', returnGeometry: 'true', geometryPrecision: '7', f: 'json', resultRecordCount: String(STRANKA), resultOffset: String(offset || 0) };
         return SVC + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
     }
@@ -82,6 +82,7 @@
         _stat.dotazy++;
         return fetchTO(url(bb, offset), 15000).then(function (r) { return r.json(); }).then(function (j) {
             if (!j || j.error) throw new Error((j && j.error && j.error.message) || 'RÚIAN neodpověděl');
+            if (window.AGMrizka) AGMrizka.esri(j);   // hranice přišly v S-JTSK (js/souradnice-cz.js)
             (j.features || []).forEach(pridej);
             // RÚIAN vrací víc stran, ať už pozná plný limit podle příznaku, nebo jen podle plné strany
             var dalsiStrana = j.exceededTransferLimit || (j.features || []).length >= STRANKA;

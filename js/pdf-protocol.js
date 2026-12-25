@@ -371,7 +371,7 @@
                 name: '#' + (p.name == null ? 'Bod' : p.name),
                 y: sj ? agFmtM(sj.y) : '—',
                 x: sj ? agFmtM(sj.x) : '—',
-                acc: accVal != null ? '±' + accVal.toFixed(2) + ' m' + (window.AGQc ? window.AGQc.codeSuffix(accVal) : '') : '—',
+                acc: accVal != null ? '±' + accVal.toFixed(2) + ' m' : '—',
                 staked: staked ? 'ANO' : '—'
             };
 

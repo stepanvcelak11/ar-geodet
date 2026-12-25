@@ -131,12 +131,12 @@
     function dotaz(vrstva, lat, lng, pole, geom) {
         var p = {
             geometry: JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } }),
-            geometryType: 'esriGeometryPoint', inSR: '4326', outSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+            geometryType: 'esriGeometryPoint', inSR: '4326', outSR: window.agSR ? agSR() : '4326', spatialRel: 'esriSpatialRelIntersects',
             outFields: pole, returnGeometry: geom ? 'true' : 'false', f: 'json'
         };
         var url = RUIAN + vrstva + '/query?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
         return fetchTO(url, TIMEOUT_MS).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function (j) { if (j && j.error) throw new Error(j.error.message || 'RÚIAN'); return (j && j.features) || []; });
+            .then(function (j) { if (j && j.error) throw new Error(j.error.message || 'RÚIAN'); if (window.AGMrizka) AGMrizka.esri(j); return (j && j.features) || []; });
     }
     // nejbližší adresní místo (bodová vrstva 1) do 40 m — dotaz s distance/units
     function adresa(lat, lng) {
@@ -279,6 +279,7 @@
         _ov.querySelector('#agpk-acts').addEventListener('click', function (e) {
             var b = e.target.closest ? e.target.closest('button[data-act]') : null; if (!b) return;
             var act = b.getAttribute('data-act'), p = _posledni;
+            if (act === 'moje' && p) { close(); if (window.AGPozemek) AGPozemek.vezmi(p.lat, p.lng, true); return; }
             if (act === 'vlastnik') {
                 var u = nahlizeniUrl(p ? p.lat : NaN, p ? p.lng : NaN);
                 if (!u) { toast(T('Nahlížení do KN se nepodařilo otevřít (převod souřadnic).')); return; }
@@ -375,7 +376,7 @@
         h += '<div class="agpk-note">' + T('Vlastníka, LV, věcná břemena a řízení dává jen') + ' <b>' + T('Nahlížení do KN') + '</b> ' + T('(ČÚZK) — tlačítko dole otevře rovnou tuhle parcelu; ČÚZK před vlastníky chce opsat kód z obrázku. Údaje výše jsou z RÚIAN © ČÚZK, poloha klepnutí {lat}, {lng}.', { lat: p.lat.toFixed(6), lng: p.lng.toFixed(6) }) + '</div>';
         body.innerHTML = h;
         var uNahl = nahlizeniUrl(p.lat, p.lng);
-        acts.innerHTML = (uNahl ? '<button type="button" class="btn btn-blue" data-act="vlastnik">Vlastník a LV — Nahlížení do KN ↗</button>' : '')
+        acts.innerHTML = (window.AGPozemek ? '<button type="button" class="btn btn-primary" data-act="moje">Tohle je můj pozemek</button>' : '') + (uNahl ? '<button type="button" class="btn btn-secondary" data-act="vlastnik">Vlastník a LV — Nahlížení do KN ↗</button>' : '')
             + '<button type="button" class="btn btn-secondary" data-act="kopie">Zkopírovat číslo parcely</button>';
     }
 
@@ -469,5 +470,5 @@
         return true;
     }
 
-    window.AGParcelaKlik = { tap: tap, close: close, on: katastrOn, zjisti: zjisti, nahlizeniUrl: nahlizeniUrl, _cis: { DRUH: DRUH, VYUZITI: VYUZITI, STAVBA: STAVBA } };
+    window.AGParcelaKlik = { tap: tap, close: close, on: katastrOn, zjisti: zjisti, dotaz: dotaz, nahlizeniUrl: nahlizeniUrl, _cis: { DRUH: DRUH, VYUZITI: VYUZITI, STAVBA: STAVBA } };
 })();

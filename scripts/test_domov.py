@@ -50,7 +50,7 @@ async def beh(url):
                 return await rt.fulfill(status=200, content_type='application/json', body=json.dumps(WX), headers={'Access-Control-Allow-Origin': '*'})
             return await V.route_vse(rt, rq)
         await page.route('**/*', route)
-        await page.add_init_script(boot(tarif='pro') + "localStorage.setItem('agZemeUvod_v1','CZ'); localStorage.setItem('agSlabsiTelefon_v1','off'); if (!sessionStorage.getItem('agdT')) { sessionStorage.setItem('agdT', '1'); localStorage.removeItem('agDomov_v1'); localStorage.removeItem('agBrifinkLastShown'); }")
+        await page.add_init_script(boot(tarif='pro') + "localStorage.setItem('agZemeUvod_v1','CZ'); localStorage.setItem('agSlabsiTelefon_v1','off'); if (!sessionStorage.getItem('agdT')) { sessionStorage.setItem('agdT', '1'); localStorage.setItem('agDomov_v1', JSON.stringify({ auto: true, rezim: 'vzdy', v: 4 })); localStorage.removeItem('agBrifinkLastShown'); }")
         await page.goto(url, wait_until='domcontentloaded', timeout=90000)
         ok('A0 po přihlášení se ukáže Domů', await V.cekej(page, "document.body.classList.contains('app-started') && !!window.AGDomov && AGDomov.otevreno()", 60))
         ok('A0b dialog svítící při startu (kompas, Face ID…) je NAD Domů, ne pod ním', await page.evaluate("() => { const d = document.querySelector('.ag-dlg-overlay.open, .modal-overlay[style*=\"flex\"]'); if (!d) return true; const r = d.getBoundingClientRect(); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!el && !el.closest('#ag-domov'); }"))

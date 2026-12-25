@@ -249,7 +249,7 @@
     function onFix(pos) {
         if (!_base) return;
         var c = pos.coords, now = Date.now();
-        var acc = c.accuracy, alt = (c.altitude != null && isFinite(c.altitude)) ? c.altitude : null;
+        var acc = c.accuracy, alt = window.agVyskaElips ? agVyskaElips(c) : c.altitude;
         // anti-Fused / hrubé fixy: bez výšky a s velkou kruhovou přesností nebrat
         if (acc == null || acc > ACC_MAX || (alt == null && acc >= 14)) { _rejected++; return; }
         var m = mPerDeg(_base.lat);

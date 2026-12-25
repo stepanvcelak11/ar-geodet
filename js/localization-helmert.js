@@ -207,7 +207,7 @@
         // je střední chyba na JEDNU SOUŘADNICI (mxy), ne polohová chyba bodu. Polohová je
         // o √2 větší (mp = mxy·√2) — ukládáme obě, ať si každý bere, co potřebuje,
         // a nemíchá to. Prahy barev v renderResult zůstávají na sigma0: jsou kalibrované
-        // na střední souřadnicovou chybu (katastrální kód 3 = mxy 0,14 m).
+        // na střední souřadnicovou chybu (katastr: mxy 0,14 m).
         var sigma0 = dof > 0 ? Math.sqrt(sumsq / dof) : null;   // mxy: střední chyba na souřadnici (m)
         var sigmaPos = (sigma0 != null) ? sigma0 * Math.SQRT2 : null;   // mp: polohová chyba bodu (m)
 
@@ -286,7 +286,7 @@
 
     // ---- persistence transformace per zakázka ---------------------------------
     function saveModel(mdl) {
-        try { if (mdl) localStorage.setItem(lsKey(), JSON.stringify({ m: mdl, pairs: _pairs, on: true })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'localization-helmert:saveModel'); }
+        try { if (mdl) localStorage.setItem(lsKey(), JSON.stringify({ m: mdl, pairs: _pairs, on: true, od: Math.min.apply(null, _pairs.map(function (p) { return p.kdy || 0; })) })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'localization-helmert:saveModel'); }
     }
     function loadModel() {
         try {
@@ -459,6 +459,7 @@
         // odeber případný starší pár na stejný bod
         _pairs = _pairs.filter(function (pr) { return pr.id !== p.id; });
         _pairs.push({
+            kdy: Date.now(),   // starší dvojice mají v sobě posun evropské desky (js/souradnice-cz.js)
             id: p.id, name: p.name,
             knownLat: p.lat, knownLng: p.lng, knownY: sj.Y, knownX: sj.X,
             knownH: (isFinite(p.vyska) ? p.vyska : null),

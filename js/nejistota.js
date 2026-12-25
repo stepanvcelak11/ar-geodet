@@ -8,8 +8,8 @@
 // ke kterému se právě naviguje, nakreslí OBLAST, kde bod nejspíš je:
 //   • AR — elipsa na zemi kolem bodu (kružnice σ_bod promítnutá do kamery),
 //   • mapa — přerušovaný kruh σ_GPS kolem bodu (v mapě kompas nehraje roli),
-//   • HUD — pod vzdáleností řádek „hledej v okruhu ±3,8 m“; když už stojíš
-//     uvnitř oblasti, řekne „jsi v oblasti — hledej kolem sebe“.
+//   • řádek dole v obraze kamery „Bod je někde v okruhu 3,8 m“; když už stojíš
+//     uvnitř oblasti, řekne „Jsi na místě. Hledej kolem sebe“.
 //
 // VÝPOČET je TENTÝŽ jako na obrazovce „Proč ±4 m?“ (js/chybovy-rozpocet.js) —
 // střední chyby (68 %), zákon hromadění chyb:
@@ -76,10 +76,12 @@
     function uklidAR() { if (_svg) _svg.innerHTML = ''; if (_hud) _hud.style.display = 'none'; _last = ''; }
     function hudRadek() {
         if (_hud && _hud.isConnected) return _hud;
-        var info = document.getElementById('ar-hud-info'); if (!info) return null;
+        // vlastní řádek nad AR, ne uvnitř #ar-hud-info: ten se schovává, jakmile je cíl v záběru —
+        // tedy přesně ve chvíli, kdy člověk hledá na zemi a tuhle větu potřebuje (v448)
+        var info = document.getElementById('ar-overlay'); info = info && info.parentNode; if (!info) return null;
         _hud = document.createElement('div'); _hud.id = 'ag-nej-hud';
-        // barva textu zůstává po HUD (na slunci má světlé pozadí, žlutá by nebyla čitelná) — žlutá je jen proužek
-        _hud.style.cssText = 'font-size:calc(11.5px * var(--ag-font-scale,1));line-height:1.3;opacity:.9;margin-top:3px;padding-left:6px;border-left:3px solid ' + BARVA + ';font-weight:600;';
+        _hud.style.cssText = 'position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:640;pointer-events:none;max-width:min(62vw,340px);text-align:center;'
+            + 'font:600 calc(15px * var(--ag-font-scale,1))/1.3 var(--font-ui,system-ui);padding:8px 14px;border-radius:12px;background:rgba(14,18,22,.88);color:#fff;border-left:4px solid ' + BARVA + ';';
         info.appendChild(_hud);
         return _hud;
     }
@@ -93,7 +95,7 @@
         // HUD: text se mění jen s polohou / přesností, ne se snímkem kompasu
         var h = hudRadek();
         if (h) {
-            var txt = uvnitr ? t('Jsi v oblasti nejistoty — hledej kolem sebe') : t('hledej v okruhu') + ' ±' + num(r) + ' m';
+            var txt = uvnitr ? t('Jsi na místě. Hledej kolem sebe v okruhu {r} m.').replace('{r}', num(r)) : t('Bod je někde v okruhu {r} m.').replace('{r}', num(r));
             if (h._t !== txt) { h.textContent = txt; h._t = txt; }
             if (h.style.display !== '') h.style.display = '';
         }
@@ -109,7 +111,7 @@
         var body = [], i, a, q, pp;
         for (i = 0; i < 32; i++) {
             a = i * 360 / 32; q = posun(o.lat, o.lng, r, a); pp = o.proj(q.lat, q.lng);
-            if (Math.abs(pp.diff) > 85) { if (_last !== 'x') { _svg.innerHTML = ''; _last = 'x'; } return; }
+            if (!pp.pred) { if (_last !== 'x') { _svg.innerHTML = ''; _last = 'x'; } return; }
             body.push(pp.x.toFixed(2) + ',' + pp.y.toFixed(2));
         }
         var klic = body.join(' ');

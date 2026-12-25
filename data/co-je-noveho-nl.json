@@ -2,6 +2,18 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "Mijn perceel, grenzen in de camera en nauwkeurigere punten",
+     "body": [
+      "<b>Mijn perceel:</b> zoek het op adres of perceelnummer, de app leidt je naar een hoek en toont de grens in de camera. Je vindt het bij Lagen, grenzen zijn gratis.",
+      "<b>De camera</b> toont punten waar ze echt zijn: kompas en beeldhoek verbeterd, ook met een gekantelde telefoon of liggend.",
+      "<b>Nieuw punt</b> sla je met één tik op. 'Nauwkeuriger meten' meet het drie keer met tussenpozen.",
+      "<b>Coördinaten</b> in S-JTSK en hoogten gebruiken de rasters van ČÚZK. Bij elk punt zie je binnen welke straal je moet zoeken.",
+      "De app start zonder account en heeft grotere tekst en knoppen. Kwaliteitscodes zijn weg, daarvoor is een telefoon niet nauwkeurig genoeg."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Kaartnavigatie langs een route",

@@ -81,7 +81,7 @@ async def beh(url):
         ar = await page.evaluate("""() => { const poly = document.querySelector('#ag-nej-ar polygon'); const h = document.getElementById('ag-nej-hud');
             return { n: poly ? poly.getAttribute('points').split(' ').length : 0, hud: h ? h.textContent : '', vid: h ? h.style.display !== 'none' : false }; }""")
         ok('R1 snímek AR nakreslí elipsu kolem navigovaného bodu', ar['n'] == 32, ar)
-        ok('R2 HUD: „hledej v okruhu ±X m“', ar['vid'] and 'hledej v okruhu ±' in ar['hud'], ar)
+        ok('R2 HUD: „Bod je někde v okruhu X m.“', ar['vid'] and 'v okruhu ' in ar['hud'], ar)
         # stojím uvnitř oblasti (bod 2 m daleko, σ ≥ 4 m)
         await page.evaluate("() => { const p = arPoints.find(x => x.name === 'NEJ-1'); p.lat = userLat + 2 / 111320; p.currentDist = null; }")
         await page.evaluate(SNIMEK)

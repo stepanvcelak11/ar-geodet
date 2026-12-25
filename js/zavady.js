@@ -646,11 +646,9 @@
             if (dist > rad) return;
             var bearing = getBearing(oLL.lat, oLL.lng, z.lat, z.lng);
             var diff = ((bearing - hd + 540) % 360) - 180;
-            if (Math.abs(diff) > 60) return;
-            var vV = Math.atan2(1.6, Math.max(dist, 0.5)) * R2D - pitch;   // na zemi (výška očí 1,6 m)
-            var x = 50 + (diff / pj.halfH) * 50;
-            var y = 50 + (vV / pj.halfV) * 50;
-            if (y < -10 || y > 110) return;
+            var q = AGProjekce.bod(dist, diff, 1.6, pj, 0);   // na zemi (výška očí 1,6 m)
+            var x = q.x, y = q.y;
+            if (!q.pred || x < -10 || x > 110 || y < -10 || y > 110) return;
             var sv = SEV[z.sev] || SEV[1];
             // vykřičník v trojúhelníku, velikost mírně klesá se vzdáleností
             var s = Math.max(2.2, 4.6 - dist / 60);

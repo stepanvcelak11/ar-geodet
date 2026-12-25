@@ -1552,6 +1552,12 @@
     // nemusí duplikovat kresba a vždy odpovídá tomu, co uživatel zná).
     // Záloha: icon.svg (stejná grafika jako ikona na ploše).
     // Vydání sestaveného balíčku (zapisuje scripts/vydani.py). Ve zdrojích je 'pro'.
+    // „Face ID" se jmenuje jen u Applu; na Androidu a počítači je to odemčení telefonu (v448)
+    window.agBioText = function (v) {
+        if (/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)) return v;
+        var o = 'odemčení telefonu'; try { o = window.AGJazyk ? AGJazyk.t(o) : o; } catch (e) { /* česky */ }
+        return String(v).replace(/Face ID( \/ Touch ID)?/g, o);
+    };
     function jeVydaniZaklad() {
         try { return (window.__AG_VYDANI || (window.AGLic && AGLic.vydani && AGLic.vydani()) || 'pro') === 'zaklad'; }
         catch (e) { return false; }
@@ -1736,7 +1742,7 @@
             '  box-shadow:0 0 0 3px var(--accent-soft,rgba(47,158,116,0.2));}',
             '#ag-login .agl-err,#ag-gate .agl-err{color:var(--danger,#e5534b);font:600 13px/1.35 var(--font-ui,system-ui);min-height:18px;max-width:300px;text-align:center;}',
             // tlačítka: smaragdový gradient s tmavým textem (návrh „Terén")
-            '#ag-login .agl-btn,#ag-gate .agl-btn{border:none;color:#06130d;border-radius:13px;padding:14px 30px;min-width:230px;box-sizing:border-box;',
+            '#ag-login .agl-btn,#ag-gate .agl-btn{border:none;color:#06130d;border-radius:13px;padding:14px 30px;min-width:230px;min-height:48px;box-sizing:border-box;',
             '  font:800 15px/1 var(--font-ui,system-ui);cursor:pointer;background:linear-gradient(135deg,#4ccd99,#2f9e74);',
             '  box-shadow:0 10px 26px rgba(47,158,116,0.38),inset 0 1px 0 rgba(255,255,255,0.35);transition:transform .12s ease,filter .12s ease;}',
             '#ag-login .agl-btn:active,#ag-gate .agl-btn:active{transform:scale(.97);filter:brightness(1.08);}',
@@ -1787,6 +1793,7 @@
             '#ag-gate .agg-alt:active{transform:scale(.97);border-color:var(--accent,#2f9e74);}',
             // všechna tlačítka brány STEJNĚ ŠIROKÁ (23. 9. 2026: každé měl jinou šířku podle textu = rozházený sloupec)
             '#ag-gate #agg-show-join,#ag-gate #agg-reg,#ag-gate #agg-look,#ag-gate #agg-new{width:min(330px,88vw);}',
+            '#ag-gate .agl-btn.agg-druhy{background:transparent;color:inherit;border:1.5px solid currentColor;box-shadow:none;}',
             '#ag-gate .agg-alt{line-height:1.3;}',
             '#ag-gate .agg-note{max-width:330px;text-align:center;font:500 11.5px/1.5 var(--font-ui,system-ui);color:var(--text-muted,#9aa1ac);}',
             // karta u prazdne mrizky Nastroju (viz applyPerms, bod 4)
@@ -2302,7 +2309,7 @@
                     // pripomene sama, az kontrolni prihlaseni doopravdy prijde.
                     // Vysvetleni zustava v Nastaveni → Firma (js/ucty-admin.js).
                     keepNote.textContent = (u && bioAvailable(u.id))
-                        ? 'Příští spuštění odemkneš Face ID / kódem telefonu.'
+                        ? 'Příští spuštění odemkneš obličejem, otiskem nebo kódem telefonu.'
                         : 'Příště se appka otevře přihlášená.';
                 }
             }
@@ -2553,7 +2560,7 @@
         ov.innerHTML = '<div class="modal-content" style="max-width:420px;">' +
             '<h3 style="margin-top:0;color:var(--accent);">Odemykat appku telefonem?</h3>' +
             '<p style="font-size:calc(13.5px * var(--ag-font-scale, 1));line-height:1.55;color:var(--text-muted,#9aa1ac);">' +
-            'Příště se přihlásíš <b>Face ID / Touch ID nebo kódem zámku obrazovky</b> místo hesla — jeden pohled a jsi v zakázce. ' +
+            'Příště se přihlásíš <b>obličejem, otiskem nebo kódem telefonu</b> místo hesla — jeden pohled a jsi v zakázce. ' +
             // Věta „Každé 20. spuštění se stejně jednou zeptá na heslo" tu BYLA a je
             // pryč (8.8.2026, přání uživatele) — stejně jako z keepNote a z hlášky
             // kontrolního přihlášení. Číslo patří do Nastavení → Firma, ne do dialogu,
@@ -2646,13 +2653,17 @@
                         '<span class="agg-go">›</span></button>';
                 }).join('');
         }
+        // PŘÍSTUPOVÝ KLÍČ (js/passkey.js): navrchu jen tam, kde ho člověk už použil; jinak až po „Přihlásit se"
+        // (přežije přeinstalaci, takže zmizet nesmí). Do v447 ho jako první nabídku viděl každý nový člověk.
+        var pkZnamy = false; try { pkZnamy = Object.keys(JSON.parse(localStorage.getItem('agPasskey_v1') || '{}') || {}).length > 0; } catch (e) { pkZnamy = false; }
+        var pkHtml = (window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) ? '<button type="button" class="agl-btn" id="agg-pk">' + window.agBioText(T('Přihlásit přes Face ID')) + '</button>' : '';
         ov.innerHTML =
             terrainHtml() +
             '<div class="agl-card">' +
             brandHtml() +
-            '<div class="agl-firm">Přihlas se svým kódem účtu, nebo si účet za chvilku založ.</div>' +
+            '<div class="agl-firm">Najdi v terénu body a hranice pozemku.</div>' +
             profHtml +
-            '<div class="agg-box" id="agg-join">' +
+            '<div class="agg-box" id="agg-join">' + (pkZnamy ? '' : pkHtml) +
             '  <input type="text" id="agg-code" maxlength="8" placeholder="Kód účtu" autocapitalize="characters" autocomplete="username" style="text-transform:uppercase;letter-spacing:.15em;">' +
             // Jméno se ptá JEN u šestiznakového kódu firmy (stará cesta pro telefony
             // s neaktualizovanou appkou). U kódu účtu je zbytečné — kód je unikátní
@@ -2666,29 +2677,23 @@
             // účet dostal při založení (nebo si ho vyrobil v O aplikaci → Účet).
             '  <button type="button" class="agl-ghost" id="agg-forgot">Zapomenuté heslo? Mám obnovovací kód</button>' +
             '</div>' +
-            // PASSKEY (25. 9. 2026, f1): přihlášení Face ID, které přežije přeinstalaci appky (js/passkey.js)
-            ((window.PublicKeyCredential && navigator.credentials && navigator.credentials.get) ? '<button type="button" class="agl-btn" id="agg-pk">Přihlásit přes Face ID</button>' : '') +
-            '<button type="button" class="agl-btn" id="agg-show-join">Přihlásit se (mám kód účtu)</button>' +
-            '<button type="button" class="agl-btn" id="agg-reg">Založit účet</button>' +
+            // ZAČÍT BEZ ÚČTU JE PRVNÍ, VE VŠECH VYDÁNÍCH (v448): člověk si appku nejdřív vyzkouší a účet
+            // dostane nabídnutý, až bude mít co zálohovat (js/host-zaloha.js).
+            '<button type="button" class="agl-btn" id="agg-look">Začít bez účtu</button>' +
+            (pkZnamy ? pkHtml : '') +
+            '<button type="button" class="agl-btn agg-druhy" id="agg-show-join">Přihlásit se</button>' +
+            '<button type="button" class="agl-btn agg-druhy" id="agg-reg">Založit účet</button>' +
             // ⚠ „DALŠÍ MOŽNOSTI" JEN VE VYDÁNÍ PRO (11. 9. 2026). Tlačítko otevírá
             //   průvodce z js/ucty-admin.js (založení firmy…), jenže ten modul se do
             //   balíčku Základu nedává (scripts/vydani.py) — klepnutí pak jen tiše
             //   vypsalo „modul není načtený" a uživatel hlásil, že tlačítko nic nedělá.
             //   Firma je Pro, takže v Základu nemá co nabídnout: radši žádné tlačítko
             //   než tlačítko, které nefunguje.
-            // „JEN SE PODÍVAT" (19. 9. 2026, G3 — vybráno uživatelem): bez účtu appka neotevřela nic;
-            //   kdo dostal odkaz v cizině, viděl formulář a musel věřit, že to stojí za to. Tohle NENÍ
-            //   návrat hosta — jedním klepnutím vznikne LOKÁLNÍ účet bez hesla (firma „jen tento telefon",
-            //   admin bez PINu), data zůstávají v telefonu; účet s obnovovacím kódem jde založit kdykoli
-            //   z brány po odhlášení. Ve vydání Základ tlačítko není (lokální firma = ucty-admin, Pro).
-            (jeVydaniZaklad() ? '' : '<button type="button" class="agg-alt" id="agg-look">Jen se podívat — bez účtu, data zůstanou v telefonu</button>') +
+            // Bez účtu = jedním klepnutím LOKÁLNÍ účet bez hesla (firma „jen tento telefon", admin bez PINu),
+            //   data zůstávají v telefonu.
             (jeVydaniZaklad() ? '' : '<button type="button" class="agg-alt" id="agg-new">Další možnosti</button>') +
-            // ⚠ ŽÁDNÁ OBNOVA HESLA (rozhodnutí uživatele): registrace nechce e-mail,
-            //   takže není kam poslat odkaz. Musí to být napsané TADY, u hesla,
-            //   ne až někde v nápovědě — jinak se to člověk dozví ve chvíli, kdy
-            //   už je pozdě.
-            '<div class="agg-note">Registrace je na tři pole a nechce e-mail. Místo něj dostaneš <b>obnovovací kód</b> — ' +
-            'ulož si ho mimo telefon; s ním jde heslo kdykoli nastavit znovu.</div>' +
+            // (poučení o obnovovacím kódu je v okně Založit účet a po založení — tady jen kdy účet potřebuju)
+            '<div class="agg-note">Účet se hodí pro zálohu bodů a pro práci ve víc telefonech.</div>' +
             '</div>';
         document.body.appendChild(ov);
         fillMark(ov);
@@ -2715,10 +2720,10 @@
         if (pkBtn) pkBtn.onclick = function () {
             pkBtn.disabled = true; errEl.textContent = 'Ověřuji…';
             var jdi = function () {
-                if (!window.AGPasskey) { pkBtn.disabled = false; errEl.textContent = 'Přihlášení přes Face ID teď není k dispozici.'; return; }
+                if (!window.AGPasskey) { pkBtn.disabled = false; errEl.textContent = window.agBioText(T('Přihlášení přes Face ID teď není k dispozici.')); return; }
                 AGPasskey.prihlasit(gateApi).then(function (d) {
                     usageLog('login', d && d.ownerOnly ? 'passkey-vlastnik' : 'passkey');
-                }, function (e) { pkBtn.disabled = false; showJoin(); errEl.textContent = (e && e.message) || 'Přihlášení přes Face ID se nepovedlo.'; });
+                }, function (e) { pkBtn.disabled = false; showJoin(); errEl.textContent = (e && e.message) || window.agBioText(T('Přihlášení přes Face ID se nepovedlo.')); });
             };
             if (window.AGPasskey) jdi(); else nactiPasskey(jdi);
         };
@@ -2860,7 +2865,7 @@
                 unprelock();
                 try { applyPerms(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:agg-look'); }
                 enterApp();
-                setTimeout(function () { toast('Appka běží bez účtu — všechno zůstává v tomhle telefonu. Účet s obnovovacím kódem si založíš kdykoli: Nastavení → Účet → Přepnout uživatele / zamknout → Odhlásit → Založit účet.'); }, 1800);
+                setTimeout(function () { toast('Body zůstanou v tomhle telefonu. Účet si založíš kdykoli v Nastavení.'); }, 1800);
             } catch (e) {
                 window.AG && AG.swallow && AG.swallow(e, 'ucty:agg-look');
                 errEl.textContent = 'Nepodařilo se spustit bez účtu — zkus Založit účet.';

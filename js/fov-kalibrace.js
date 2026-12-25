@@ -56,7 +56,7 @@
         try { var p = window._arProj; if (p && typeof p.pitch === 'number' && isFinite(p.pitch)) return p.pitch; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'fov-kalibrace:pitchNow'); }
         return null;
     }
-    function fovH() { try { return +visSettings.fovH || 90; } catch (e) { return 90; } }
+    function fovH() { return AGProjekce.fov().h; }   // co je teď opravdu vidět (js/ar-projekce.js)
     // Zorny uhel plati vzdy pro KONKRETNI rezim kamery. Kdyz telefon spusti jiny rezim
     // (jine rozliseni = jiny vyrez), kalibrace prestane sedet a nebylo jak to poznat.
     function camInfo() {
@@ -67,7 +67,7 @@
                  + (s.frameRate ? ' · ' + Math.round(s.frameRate) + ' fps' : '') + '</span>';
         } catch (e) { return ''; }
     }
-    function fovV() { try { return +visSettings.fovV || 75; } catch (e) { return 75; } }
+    function fovV() { return AGProjekce.fov().v; }
     function median(a) {
         var s = a.slice().sort(function (x, y) { return x - y; });
         var n = s.length; if (!n) return null;
@@ -76,15 +76,12 @@
     function fmt(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); }
 
     // ---- zápis do nastavení (stejnou cestou jako profily kalibrace) -------------
-    function applyFov(h, v) {
-        try {
-            if (typeof visSettings === 'undefined' || !visSettings) return false;
-            if (h != null && isFinite(h)) visSettings.fovH = Math.max(40, Math.min(120, Math.round(h * 10) / 10));
-            if (v != null && isFinite(v)) visSettings.fovV = Math.max(40, Math.min(130, Math.round(v * 10) / 10));
-            if (typeof setStoredData === 'function') setStoredData('arVisSettings12', JSON.stringify(visSettings));
-            if (typeof applyVisualSettings === 'function') applyVisualSettings();
-            return true;
-        } catch (e) { return false; }
+    // Ukládá se jediný stálý údaj telefonu (úhel delší strany obrazu); šířka a výška
+    // výřezu pro celou obrazovku i split se z něj počítají samy.
+    function applyFov(h) {
+        if (h == null || !isFinite(h) || AGProjekce.nastavSirku(h) == null) return false;
+        try { if (typeof applyVisualSettings === 'function') applyVisualSettings(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'fov-kalibrace:applyFov'); }
+        return true;
     }
 
     // =====================================================================
@@ -314,10 +311,6 @@
             html += '<div class="agfov-res">' + T('Vychází <b>{h}°</b> šířka · <b>{v}°</b> výška', { h: fmt(pair.h), v: fmt(pair.v) })
                 + '<div class="agfov-sub">' + (portrait() ? T('telefon držíš na výšku, obraz kamery se do okna vejde na výšku a po strancích se ořezává') : T('telefon držíš na šířku, obraz kamery se do okna vejde na šířku a nahoře a dole se ořezává'))
                 + '<br>' + (portrait() ? T('svislý úhel je z ohniska, druhý dopočtený z poměru stran okna') : T('vodorovný úhel je z ohniska, druhý dopočtený z poměru stran okna'))
-                // applyFov drží jezdce v mezích 40–120 / 40–130°. U hodně úzkého
-                // okna vyjde vodorovný úhel pod 40° a uložilo by se něco jiného,
-                // než co je tu napsané — to musí uživatel vidět dopředu.
-                + (pair.h < 40 ? '<br><span style="color:var(--warning,#fbbf24)">Uloží se ale 40° — appka níž nejde. Zkontroluj to v AR a případně doměř.</span>' : '')
                 + '</div></div>'
                 + '<button class="btn" id="agfov-focal-use">Použít tenhle úhel</button>';
         } else if (_focal != null) {
@@ -338,26 +331,10 @@
         }
         html += '</div>';
 
-        // --- svislý ---
-        html += '<div class="agfov-step"><div class="agfov-step-h">3 · Svislý úhel (výška)</div>';
-        if (_resV) {
-            html += '<div class="agfov-res">' + T('Naměřeno <b>{v}°</b>', { v: fmt(_resV.val) })
-                + '<div class="agfov-sub">' + T('{n} kola, rozptyl {s}°', { n: _resV.n, s: fmt(_resV.spread) })
-                + '<br>' + T('jednotlivá kola: {k}°', { k: _resV.vals.map(fmt).join('° / ') }) + '</div></div>'
-                + '<button class="btn btn-secondary" id="agfov-v-again">Změřit znovu</button>';
-        } else {
-            var derived = _resH ? fovVFromAspect(_resH.val) : null;
-            html += '<p style="font-size:calc(12.5px * var(--ag-font-scale, 1));opacity:.8;margin:0 0 8px;">' + T('Nepovinné. Buď ho změříš stejně (vysoký objekt u horní a dolní hrany, sleduje se sklon telefonu), '
-                + 'nebo ho appka dopočítá z poměru stran obrazu.') + '</p>'
-                + '<button class="btn" id="agfov-v-start">Změřit svislý úhel (2 kola)</button>'
-                + (derived ? '<button class="btn btn-secondary" id="agfov-v-calc" style="margin-top:8px;">' + T('Dopočítat z poměru stran ({v}°)', { v: fmt(derived) }) + '</button>' : '');
-        }
-        html += '</div>';
-
         // --- uložení ---
         if (_resH) {
-            var vv = _resV ? _resV.val : fovVFromAspect(_resH.val);
-            html += '<div class="agfov-save"><div style="font-size:calc(13px * var(--ag-font-scale, 1));margin-bottom:8px;">' + T('Uloží se: <b>{h}°</b> šířka · <b>{v}°</b> výška', { h: fmt(_resH.val), v: (vv ? fmt(vv) : fmt(fovV())) }) + (_resV ? '' : ' <span style="opacity:.7">' + T('(dopočtená)') + '</span>') + '</div>'
+            var vv = fovVFromAspect(_resH.val);
+            html += '<div class="agfov-save"><div style="font-size:calc(13px * var(--ag-font-scale, 1));margin-bottom:8px;">' + T('Uloží se: <b>{h}°</b> šířka · <b>{v}°</b> výška', { h: fmt(_resH.val), v: (vv ? fmt(vv) : fmt(fovV())) }) + ' <span style="opacity:.7">' + T('(dopočtená)') + '</span>' + '</div>'
                 + '<button class="btn" id="agfov-save">Uložit do nastavení</button></div>';
         }
         // Jezdce nechává appka v Nastavení (cte je saveSettings podle id), ale
@@ -387,8 +364,8 @@
             renderModal();
         });
         if ((e = byId('agfov-focal-use'))) e.addEventListener('click', function () {
-            var pr = fovPairFromFocal(_focal), h = pr ? pr.h : null, v = pr ? pr.v : null;
-            if (h && applyFov(h, v)) {
+            var pr = fovPairFromFocal(_focal), h = pr ? pr.h : null;
+            if (h && applyFov(h)) {
                 agAlert('Uloženo', T('Zorný úhel <b>{h}° × {v}°</b> je nastavený z ohniska {f} mm. Zkontroluj to v AR na bodě, který v terénu vidíš: měl by sedět i u kraje obrazu, ne jen uprostřed. '
                     + 'Když je vedle, výrobcem udané ohnisko nesedí na režim, ve kterém kamera běží — pak pomůže měření níž.', { h: fmt(fovH()), v: fmt(fovV()), f: fmt(_focal) }));
                 var m = byId('agfov-modal'); if (m) m.style.display = 'none';
@@ -396,19 +373,12 @@
         });
         if ((e = byId('agfov-manual'))) e.addEventListener('click', function () {
             var m = byId('agfov-modal'); if (m) m.style.display = 'none';
-            try { window.AGSettings.reveal('s-fovh'); } catch (er) { window.AG && AG.swallow && AG.swallow(er, 'fov-kalibrace'); }
+            try { window.AGSettings.reveal('s-fovkam'); } catch (er) { window.AG && AG.swallow && AG.swallow(er, 'fov-kalibrace'); }
         });
         if ((e = byId('agfov-h-start'))) e.addEventListener('click', function () { startAim('h'); });
         if ((e = byId('agfov-h-again'))) e.addEventListener('click', function () { _resH = null; startAim('h'); });
-        if ((e = byId('agfov-v-start'))) e.addEventListener('click', function () { startAim('v'); });
-        if ((e = byId('agfov-v-again'))) e.addEventListener('click', function () { _resV = null; startAim('v'); });
-        if ((e = byId('agfov-v-calc'))) e.addEventListener('click', function () {
-            var d = fovVFromAspect(_resH.val);
-            if (d) { _resV = { val: d, spread: 0, n: 0, vals: [], derived: true }; renderModal(); }
-        });
         if ((e = byId('agfov-save'))) e.addEventListener('click', function () {
-            var vv = _resV ? _resV.val : fovVFromAspect(_resH.val);
-            if (applyFov(_resH.val, vv)) {
+            if (applyFov(_resH.val)) {
                 agAlert('Uloženo', T('Zorný úhel <b>{h}° × {v}°</b> je nastavený. '
                     + 'Zkontroluj to v AR na bodě, který v terénu vidíš: měl by sedět i když ho máš u kraje obrazu, ne jen uprostřed.', { h: fmt(fovH()), v: fmt(fovV()) }));
                 var m = byId('agfov-modal'); if (m) m.style.display = 'none';

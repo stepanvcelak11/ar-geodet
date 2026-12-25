@@ -704,6 +704,9 @@ test('den v terénu: bod → vytyčení → restart appky → nic se neztratilo'
     // ---- 1) nový bod přes SKUTEČNÝ formulář (ne přes API) --------------------
     await page.evaluate(() => openNewPointModal());
     await expect(page.locator('#custom-modal-overlay')).toBeVisible({ timeout: 8000 });
+    // v448: okno je nejdřív malé (Uložit tady), pole se souřadnicemi jsou pod „Podrobnosti"
+    const vic = page.locator('#nb-vic');
+    if (await vic.isVisible()) await vic.click();
 
     // 5 m severně od podvržené polohy; do polí jdou S-JTSK metry s desetinnou ČÁRKOU
     const yx = await page.evaluate(() => {
@@ -714,7 +717,7 @@ test('den v terénu: bod → vytyčení → restart appky → nic se neztratilo'
     await page.fill('#custom-y', yx.y);
     await page.fill('#custom-x', yx.x);
     await page.fill('#custom-z', '312,45');
-    await page.click('#custom-modal-overlay .btn-primary');
+    await page.click('#custom-modal-overlay .btn-primary:visible');
 
     await expect.poll(() => page.evaluate(
         () => persistentCustomPoints.some((p) => p.name === 'DEN1')), { timeout: 8000 }).toBe(true);

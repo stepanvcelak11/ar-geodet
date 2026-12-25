@@ -104,8 +104,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 _agSet('s-auto-compass', 'checked', visSettings.autoCompassCorrection);
                 _agSet('s-tilt-comp', 'checked', visSettings.tiltCompensation !== false);
                 _agSet('s-heading-smooth', 'value', visSettings.headingSmoothing); _agSet('s-heading-smooth-val', 'innerText', visSettings.headingSmoothing);
-                _agSet('s-fovh', 'value', visSettings.fovH); _agSet('s-fovh-val', 'innerText', visSettings.fovH);
-                _agSet('s-fovv', 'value', visSettings.fovV); _agSet('s-fovv-val', 'innerText', visSettings.fovV);
+                { const _zb = window.AGProjekce ? AGProjekce.zaber() : 67; _agSet('s-fovkam', 'value', _zb); _agSet('s-fovkam-val', 'innerText', Math.round(_zb)); }
                 _agSet('s-eyeh', 'value', visSettings.eyeHeight); _agSet('s-eyeh-val', 'innerText', visSettings.eyeHeight);
                 _agSet('v-adaptive-glass', 'checked', visSettings.adaptiveGlass !== false);
                 _agSet('v-theme', 'value', visSettings.theme || 'smaragd');
@@ -450,6 +449,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         }
         let _deniedRetryArmed = false;
 
+        function _agIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); }
         function compassPermissionDenied() {
             compassStarted = false;            // jinak by další startCompass() hned vypadl na stráži nahoře
             window.AGCompassDenied = true;     // čte stavový pruh (arState) -> červený stav „Kompas nepovolen"
@@ -459,7 +459,11 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             if (!_deniedRetryArmed) { _deniedRetryArmed = true; kompasAzPoDoteku(); }
             if (_compassDeniedShown) return;
             _compassDeniedShown = true;
-            const msg = TT('Telefon nepustil aplikaci k <b>pohybu a orientaci</b>, takže kompas mlčí a AR nemá podle čeho otáčet obraz — značky ani šipka se neukážou.<br><br><b>Jak to vrátit:</b><br>• <b>Safari:</b> Nastavení → Safari → <b>Pohyb a orientace</b> zapnout a stránku načíst znovu.<br>• <b>Ikona na ploše (PWA):</b> iOS se už sám znovu nezeptá — ikonu smaž a přidej aplikaci na plochu znovu (uložená data zůstanou).<br><br>Bez kompasu funguje vše ostatní: mapa, měření i ukládání bodů.');
+            const msg = TT('Telefon nepustil aplikaci k <b>pohybu a orientaci</b>, takže kompas mlčí a AR nemá podle čeho otáčet obraz — značky ani šipka se neukážou.<br><br>{jak}<br><br>Bez kompasu funguje vše ostatní: mapa, měření i ukládání bodů.').replace('{jak}', _agIOS()
+                // ⚠ NIKDY neradit „smaž ikonu z plochy" (do v447 tu ta rada byla): iOS s ikonou maže i úložiště
+                //   appky, tedy přihlášení, klíč a neodeslané body.
+                ? TT('<b>Jak to vrátit:</b> zavři appku úplně (vysuň ji z přepínače aplikací nahoru), otevři ji znovu a na dotaz odpověz <b>Povolit</b>. Ikonu z plochy nemaž — smazala by se s ní i data v telefonu.')
+                : TT('<b>Jak to vrátit:</b> otevři nastavení webu (ikona vlevo od adresy, u nainstalované appky podrž její ikonu → Informace o aplikaci), povol <b>Pohybové senzory</b> a appku spusť znovu.'));
             // „Zkusit znovu" musí projít AŽ po compassStarted = false, jinak neudělá nic. Klik na
             // tlačítko je skutečné gesto uživatele, takže requestPermission() smí ven; kdyby iOS
             // aktivaci přesto neuznal, promise spadne a chytí ji .catch() níž (pokus na další ťuknutí).
@@ -485,11 +489,12 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 //    dostane výhradně odpověď na dotaz, který si uživatel vyvolal
                 //    dotekem — a 'denied' z takového dotazu UŽ zamítnutí opravdu je.
                 if (!vGestuUzivatele()) { compassStarted = false; kompasAzPoDoteku(); return; }
-                DeviceOrientationEvent.requestPermission().then(permission => {
+                // `true` = chceme i údaj vztažený k severu (Chrome 151+ na Androidu); iOS argument ignoruje
+                DeviceOrientationEvent.requestPermission(true).then(permission => {
                     if (permission !== 'granted') { compassPermissionDenied(); return; }
                     window.AGCompassDenied = false;
                     _deniedRetryArmed = false;
-                    window.addEventListener('deviceorientation', handleOrientation);
+                    poslouchejKompas();
                     // Kalibrační okno až TEĎ: dřív se otevíralo ještě před odpovědí na oprávnění,
                     // takže na odmítnutém iPhonu viselo „Zkalibrujte kompas" s ukazatelem navždy
                     // na 0 % — jeho postup krmí až události kompasu, které nikdy nepřijdou.
@@ -501,6 +506,16 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 });
             } else {
                 showCompassCalibHint();
+                poslouchejKompas();
+            }
+        }
+        // ZDROJ SMĚRU PODLE TOHO, CO TELEFON UMÍ, ne podle toho, jestli se ptá na povolení (v448).
+        // Chrome 151+ má requestPermission i na Androidu; appka ho dřív podle něj považovala za iPhone
+        // a poslouchala jen relativní 'deviceorientation', který na Androidu nemá žádný sever
+        // (azimut 356° místo 96°). iPhone absolutní událost nezná a sever nese webkitCompassHeading.
+        function poslouchejKompas() {
+            if (!('ondeviceorientationabsolute' in window)) window.addEventListener('deviceorientation', handleOrientation);
+            else {
                 // BATERIE: Chrome na Androidu doručuje 'deviceorientationabsolute' I
                 // 'deviceorientation', obě ~60x/s — se stejným handlerem tedy handleOrientation
                 // běžel 2x na snímek (renderAR sice druhý zahodí přes _orientPending, ale
@@ -584,7 +599,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const t = performance.now();
             if (t - _ovLastT < 200) return _ovVal;
             _ovLastT = t; _ovVal = false;
-            const mods = document.querySelectorAll('.dmt-overlay, .omr-overlay, #ag-bgps-overlay, #ag-lvl-overlay, .qc-gate-ov, #cad-sel-overlay');
+            const mods = document.querySelectorAll('.dmt-overlay, .omr-overlay, #ag-bgps-overlay, #ag-lvl-overlay, #cad-sel-overlay');
             for (let i = 0; i < mods.length; i++) { if (mods[i].getClientRects().length) { _ovVal = true; return true; } }
             const mo = document.querySelectorAll('.modal-overlay');
             for (let j = 0; j < mo.length; j++) { if (mo[j].style.display === 'flex') { _ovVal = true; return true; } }
@@ -1033,6 +1048,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             if (window.AGNacrtMapa && window.AGNacrtMapa.armed) { window.AGNacrtMapa.take(clickLatLng.lat, clickLatLng.lng); return; }
             // PŘEKÁŽKA V MAPĚ (js/hlidac-okoli.js, 16. 9. 2026): dvě klepnutí = obdélník (hromada, výkop…)
             if (window.AGOkoli && window.AGOkoli.armed) { window.AGOkoli.take(clickLatLng.lat, clickLatLng.lng); return; }
+            // MŮJ POZEMEK (js/muj-pozemek.js, v448): otevřená karta = klepnutí vybírá parcelu
+            if (window.AGPozemek && window.AGPozemek.armed) { window.AGPozemek.tap(clickLatLng.lat, clickLatLng.lng); return; }
             if (areaMode) { areaVertices.push({ lat: clickLatLng.lat, lng: clickLatLng.lng }); afterAreaChange(); return; }
             if (connectMode) { handleConnectTap(clickLatLng); return; }
             const clickPoint = map.latLngToContainerPoint(clickLatLng); const nearbyPoints = [];
@@ -1158,7 +1175,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 visSettings.colTb = _agStr('col-tb', visSettings.colTb); visSettings.colZhb = _agStr('col-zhb', visSettings.colZhb); visSettings.colPbpp = _agStr('col-pbpp', visSettings.colPbpp); visSettings.colNivel = _agStr('col-nivel', visSettings.colNivel); visSettings.colCustom = _agStr('col-custom', visSettings.colCustom);
                 visSettings.arrowScale = _agInt('v-arrow-scale', Math.round(visSettings.arrowScale * 100)) / 100; visSettings.arrowOpacity = _agInt('v-arrow-opacity', visSettings.arrowOpacity); visSettings.arrowShape = _agStr('v-arrow-shape', visSettings.arrowShape); visSettings.colArrow = _agStr('col-arrow', visSettings.colArrow);
                 visSettings.panelOpacity = _agInt('v-panel-opacity', visSettings.panelOpacity); /* menuScale: jezdec odstraněn (mrtvá volba) */
-                visSettings.autoCompassCorrection = _agChk('s-auto-compass', visSettings.autoCompassCorrection); visSettings.tiltCompensation = _agChk('s-tilt-comp', visSettings.tiltCompensation !== false); visSettings.headingSmoothing = _agInt('s-heading-smooth', visSettings.headingSmoothing); visSettings.fovH = _agInt('s-fovh', visSettings.fovH); visSettings.fovV = _agInt('s-fovv', visSettings.fovV); visSettings.eyeHeight = _agFloat('s-eyeh', visSettings.eyeHeight);
+                visSettings.autoCompassCorrection = _agChk('s-auto-compass', visSettings.autoCompassCorrection); visSettings.tiltCompensation = _agChk('s-tilt-comp', visSettings.tiltCompensation !== false); visSettings.headingSmoothing = _agInt('s-heading-smooth', visSettings.headingSmoothing); { const _zb = _agFloat('s-fovkam', AGProjekce.zaber()); if (Math.abs(_zb - AGProjekce.zaber()) >= 0.5) AGProjekce.nastavZaber(_zb, false); } visSettings.eyeHeight = _agFloat('s-eyeh', visSettings.eyeHeight);
                 visSettings.theme = _agStr('v-theme', visSettings.theme); visSettings.mode = _agStr('v-mode', visSettings.mode); visSettings.adaptiveGlass = _agChk('v-adaptive-glass', visSettings.adaptiveGlass !== false); visSettings.hudScale = _agInt('v-hud-scale', Math.round((visSettings.hudScale || 1) * 100)) / 100;
             } catch (e) {
                 // co se stihlo precist, to se o radek niz stejne ulozi
@@ -2445,18 +2462,33 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             if (_lblTimer) clearTimeout(_lblTimer);
             _lblTimer = setTimeout(_lblApply, 300);
         }
+        // SROVNÁNÍ SEVERU NA iPHONU (v448): do v447 se k magnetickému severu iPhonu nepřičítala deklinace,
+        // takže kdo si sever srovnal podle bodu, má ji schovanou v uložené korekci. Jednou ji z ní odečteme,
+        // jinak by se započítala dvakrát. Nesrovnaný sever (korekce 0) zůstane nula a deklinace se přičte.
+        let _severV2 = false;
+        function prevedSrovnaniSeveru() {
+            if (!magneticDeclination) return;                      // deklinaci zná až s polohou
+            _severV2 = true;
+            if (getStoredData('arSeverV2')) return;
+            setStoredData('arSeverV2', '1');
+            if (!userHeadingOffset) return;
+            userHeadingOffset = ((userHeadingOffset - magneticDeclination) % 360 + 360) % 360;
+            setStoredData('arHeadingOffset', String(userHeadingOffset)); updateHeadingOffsetVal();
+        }
         function renderAR(event) {
             if (!userLat || !userLng) return;
             // #1 AGPose: origin AR = zakotvené stanovisko (resekce) když platné, jinak syrová GPS.
             const _oLat = (window.AGPose && window.AGPose.valid && window.AGPose.originLat != null) ? window.AGPose.originLat : userLat;
             const _oLng = (window.AGPose && window.AGPose.valid && window.AGPose.originLng != null) ? window.AGPose.originLng : userLng;
             // ZDROJ AZIMUTU:
-            // iOS: webkitCompassHeading je uz vztazeny k PRAVEMU severu (deklinaci resi OS) -> NEpridavat deklinaci.
+            // iOS: webkitCompassHeading je MAGNETICKY sever (WebKit posila CLHeading.magneticHeading) a miri tam, kam
+            //      horni hrana telefonu -> pricist deklinaci a na sirku i otoceni displeje.
             // Android: event.alpha je magneticky, spolehlivy jen kdyz event.absolute (deviceorientationabsolute);
             //          plain deviceorientation je relativni k orientaci pri startu -> mohlo by hodit sever o desitky stupnu.
-            let rawCompass = null, headingIsTrueNorth = false, headingReliable = true;
+            let rawCompass = null, headingReliable = true;
             if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
-                rawCompass = event.webkitCompassHeading; headingIsTrueNorth = true; headingReliable = true;
+                rawCompass = (event.webkitCompassHeading + (window.AGProjekce ? AGProjekce.uhelDispleje() : 0)) % 360; headingReliable = true;
+                if (!_severV2) prevedSrovnaniSeveru();
             } else if (event.alpha != null) {
                 if (event.absolute === true) { _haveAbsoluteHeading = true; _lastAbsoluteTs = performance.now(); }
                 // kdyz uz mame absolutni zdroj, ignoruj relativni udalosti (jinak by se sever rozhazel);
@@ -2491,12 +2523,12 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             _lastRenderTs = performance.now(); _lastGoodEvent = event;   // pro watchdog: posledni udalost s platnym smerem
             // SMER: volitelna auto-korekce magnetickeho kompasu podle GPS kurzu (jen pri jednoznacnem pohybu).
             // GPS kurz je za chuze nespolehlivy, proto vysoky prah rychlosti a strop korekce ±25°.
-            if (visSettings.autoCompassCorrection && !headingIsTrueNorth && gpsCourse !== null && gpsSpeed > 1.4) {
+            if (visSettings.autoCompassCorrection && gpsCourse !== null && gpsSpeed > 1.4) {
                 let want = angDiff(gpsCourse, rawCompass + magneticDeclination);
                 headingCorrection += 0.03 * angDiff(want, headingCorrection);
                 if (headingCorrection > 25) headingCorrection = 25; else if (headingCorrection < -25) headingCorrection = -25;
             }
-            let corrected = (rawCompass + (headingIsTrueNorth ? 0 : magneticDeclination) + headingCorrection + userHeadingOffset + 360) % 360;
+            let corrected = (rawCompass + magneticDeclination + headingCorrection + userHeadingOffset + 360) % 360;
             // SMER: cyklicke vyhlazeni (mene roztreseny obraz); sila dle nastaveni.
             // dt-NORMALIZACE: udalosti nechodi vzdy v 60 Hz — konstantni zisk per-event by
             // menil casovou konstantu filtru s frekvenci. alphaEff = 1 - exp(-dt/tau),
@@ -2567,15 +2599,16 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 cameraPitchDown = Math.atan2(-vUp, Math.sqrt(Math.max(0, 1 - vUp * vUp))) * 180 / Math.PI;
                 // VODOROVNE: naklon obrazu kamery (roll kolem opticke osy) -> srovnat znacky s horizontem;
                 // 0 pri svislem telefonu (beta~90), roste pri pohledu dolu se sklonem do strany.
-                imgRoll = Math.atan2(Math.cos(br) * Math.sin(gr), Math.sin(br));
+                imgRoll = AGProjekce.naklon(beta, event.gamma);
             } else cameraPitchDown = 90 - beta;                 // o kolik stupnu pod horizont miri kamera
-            let fovH = visSettings.fovH || 90, fovV = visSettings.fovV || 75, eyeH = visSettings.eyeHeight || 1.6;
-            let halfH = fovH / 2, halfV = fovV / 2, cullH = halfH + 8;
+            // viditelny uhel z rozmeru videa a okna (js/ar-projekce.js), ne pevnych 90 x 75
+            const _fov = AGProjekce.fov(); let eyeH = visSettings.eyeHeight || 1.6;
+            let halfH = _fov.h / 2, halfV = _fov.v / 2;
             // export projekce pro dalsi AR vrstvy (satelity.js) — at nemusi duplikovat vypocet naklonu
             // #2 vizuální stabilizace: korekce sklonu ze stejného zdroje
             window._sensorPitchRaw = cameraPitchDown;   // #4: SYROVÝ sklon PŘED korekcí (viz výše)
             if (window.AGVisualTrack && window.AGVisualTrack.enabled) { var _vc2 = window.AGVisualTrack.getCorrection(); if (_vc2 && _vc2.dpitch != null) cameraPitchDown += _vc2.dpitch; }
-            window._arProj = { pitch: cameraPitchDown, roll: imgRoll, halfH: halfH, halfV: halfV };
+            const _pj = window._arProj = { pitch: cameraPitchDown, roll: imgRoll, halfH: halfH, halfV: halfV };
             let highlightedPointData = null; let renderedCount = 0; let _hiNaObrazovce = false;
             // Kolik bodů spolklo POUZE omezení „max značek v AR" (ne filtry, ne dosah).
             // Bez tohohle čísla uživatel nemá jak poznat, že na hustém staveništi kouká
@@ -2652,16 +2685,11 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
 
                 const pointBearing = (pt.currentBearing != null) ? pt.currentBearing : getBearing(_oLat, _oLng, pt.lat, pt.lng); let diff = ((pointBearing - heading + 540) % 360) - 180;
                 // (highlightedPointData se plni uz na zacatku smycky — viz komentar vyse)
-                if (Math.abs(diff) < cullH) {
-                    // svisle: depresni uhel k bodu na zemi vs. kam miri kamera, promitnuty pres svisly FOV
-                    let _tdz = (typeof terrainDZ === 'function') ? terrainDZ(pt.lat, pt.lng) : 0;
-                    let depression = Math.atan2(eyeH - _tdz, Math.max(distance, 0.5)) * 180 / Math.PI;
-                    let screenAng = depression - cameraPitchDown;
-                    // tilt: rotace odsazeni (azimut x svisly uhel) o naklon obrazu, aby znacky drzely horizont
-                    let uH = diff, vV = screenAng;
-                    if (imgRoll) { let cr = Math.cos(imgRoll), sr = Math.sin(imgRoll); let t = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = t; }
-                    const xPct = 50 + (uH / halfH) * 50;
-                    let groundY = 50 + (vV / halfV) * 50 - vOffset;
+                // bod na zemi (vyska oci minus teren pod bodem) promitnuty kamerou — spolecny vypocet js/ar-projekce.js
+                const _p = (Math.abs(diff) < 100) ? AGProjekce.bod(distance, diff, eyeH - ((typeof terrainDZ === 'function') ? terrainDZ(pt.lat, pt.lng) : 0), _pj, vOffset) : null;
+                if (_p && _p.pred && _p.x > -15 && _p.x < 115) {
+                    const xPct = _p.x;
+                    let groundY = _p.y;
                     if (groundY < 3) groundY = 3; else if (groundY > 97) groundY = 97;
                     let markerY = groundY;
                     let normDist = distance / Math.max(arRadius, 100); if (normDist > 1) normDist = 1;
@@ -2816,7 +2844,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         function compassSilentHint() {
             if (_compassSilentShown || window.AGCompassDenied) return;   // odmítnuté oprávnění má vlastní, přesnější hlášku
             _compassSilentShown = true;
-            const msg = TT('Z kompasu telefonu nepřišel ani jeden údaj o směru, takže AR neví, kam míříš — značky se v obraze neobjeví.<br><br>• Na iPhonu bývá důvodem vypnutý přístup k <b>pohybu a orientaci</b> (Nastavení → Safari → Pohyb a orientace).<br>• Některé tablety a starší telefony magnetometr nemají vůbec.<br><br>Mapa, měření i ukládání bodů fungují dál.');
+            const msg = TT('Z kompasu telefonu nepřišel ani jeden údaj o směru, takže AR neví, kam míříš — značky se v obraze neobjeví.<br><br>• Bývá to nepovolený přístup k <b>pohybu a orientaci</b>: zavři appku úplně, otevři ji znovu a dotaz povol.<br>• Některé tablety a starší telefony magnetometr nemají vůbec.<br><br>Mapa, měření i ukládání bodů fungují dál.');
             const zkusitZnovu = () => {
                 compassStarted = false; _compassSilentShown = false; _compassSilentFrom = 0;
                 // ⚠ Táž proměnná jako v compassPermissionDenied — bez uvolnění by
@@ -2911,13 +2939,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         }
         // AR: stejna projekce jako u znacek v renderAR (azimut x svisly uhel + korekce naklonu obrazu)
         function _projectARPoint(lat, lng, heading, cameraPitchDown, imgRoll, halfH, halfV, vOffset, eyeH) {
-            const dist = getDistance(userLat, userLng, lat, lng);
-            const bearing = getBearing(userLat, userLng, lat, lng);
-            const diff = ((bearing - heading + 540) % 360) - 180;
-            let _tdz = (typeof terrainDZ === 'function') ? terrainDZ(lat, lng) : 0;
-            let uH = diff, vV = Math.atan2(eyeH - _tdz, Math.max(dist, 0.5)) * 180 / Math.PI - cameraPitchDown;
-            if (imgRoll) { const cr = Math.cos(imgRoll), sr = Math.sin(imgRoll); const tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-            return { x: 50 + (uH / halfH) * 50, y: 50 + (vV / halfV) * 50 - vOffset, diff: diff, dist: dist };
+            return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, oko: eyeH, vOff: vOffset,
+                dz: (typeof terrainDZ === 'function') ? terrainDZ(lat, lng) : 0, pj: { pitch: cameraPitchDown, roll: imgRoll, halfH: halfH, halfV: halfV } });
         }
         let _arLinesSvg = null;
         // posledni stav, pro ktery jsou spojnice vykreslene (dirty-check nize)
@@ -2944,8 +2967,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 const pa = _projectARPoint(A.lat, A.lng, heading, cameraPitchDown, imgRoll, halfH, halfV, vOffset, eyeH);
                 const pb = _projectARPoint(B.lat, B.lng, heading, cameraPitchDown, imgRoll, halfH, halfV, vOffset, eyeH);
                 if (Math.min(pa.dist, pb.dist) > arRadius) return;              // aspon jeden konec v AR dosahu
-                if (Math.abs(pa.diff) > 120 || Math.abs(pb.diff) > 120) return; // konec za zady -> nekreslit (artefakty pres obrazovku)
-                html += '<line x1="' + pa.x.toFixed(2) + '" y1="' + pa.y.toFixed(2) + '" x2="' + pb.x.toFixed(2) + '" y2="' + pb.y.toFixed(2) + '" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.85" vector-effect="non-scaling-stroke"/>';
+                const u = AGProjekce.usecka(pa, pb); if (!u) return;             // za kamerou / mimo displej
+                html += '<line x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2) + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2) + '" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.85" vector-effect="non-scaling-stroke"/>';
             });
             _arLinesSvg.innerHTML = html;
         }

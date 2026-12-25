@@ -17,23 +17,16 @@
     var PAUZA_MS = 3 * 3600000;            // chytré ukazování: po pauze delší než 3 h
     var BLIZKO_M = 150;                    // „jsi u zakázky": do 150 m od okraje jejích bodů
     var ID = 'ag-domov';
-    var st = { auto: true, rezim: 'vzdy' };
+    var st = { auto: false, rezim: 'vzdy' };
     try {
         var s0 = JSON.parse(localStorage.getItem(KEY) || 'null');
         if (s0 && typeof s0.auto === 'boolean') st.auto = s0.auto;
         if (s0 && (s0.rezim === 'vzdy' || s0.rezim === 'chytre')) st.rezim = s0.rezim;
-        // ⚠ JEDNORÁZOVĚ ZNOVU ZAPNOUT (13. 11. 2026): kdo si starý Domů (v418–v420, stránka přes
-        //   celou obrazovku při KAŽDÉM startu) vypnul, protože překážel, ten předělaný (výběr
-        //   zakázky, jen ráno a po pauze) nikdy neuviděl — a hlásil „vůbec nevidím úvodní
-        //   obrazovku". Starý zápis nemá `v`; vypnutí v novém Domů (v:2) se už respektuje.
-        //   V automatizovaném prohlížeči (testy si Domů vypínají starým zápisem) se nemigruje.
-        if (s0 && !s0.v && s0.auto === false && !navigator.webdriver) { st.auto = true; st.v = 2; localStorage.setItem(KEY, JSON.stringify(st)); }
-        // ⚠ v3 (14. 11. 2026): výchozí je ukazovat při KAŽDÉM spuštění (ne při návratu z pozadí).
-        //   „Chytře" (ráno a po pauze > 3 h) zůstává volbou v Nastavení. Kdo měl uložené staré
-        //   výchozí 'chytre' (v:2 — nikdo si ho nevybral, zapsalo se samo), přejde na 'vzdy'.
-        if (s0 && (s0.v || 0) < 3 && st.rezim === 'chytre' && !navigator.webdriver) { st.rezim = 'vzdy'; st.v = 3; localStorage.setItem(KEY, JSON.stringify(st)); }
+        // v4 (v448): appka se otevírá ROVNOU DO MAPY. Otázka „Kde dnes měříš?" s pozdravem stála před mapou
+        //   při každém spuštění; výběr zakázky je dál v menu a kdo Domů při startu chce, zapne si ho v Nastavení.
+        if (s0 && (s0.v || 0) < 4 && !navigator.webdriver) { st.auto = false; st.v = 4; localStorage.setItem(KEY, JSON.stringify(st)); }
     } catch (e) { swallow(e, 'load'); }
-    function uloz() { st.v = 3; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { swallow(e, 'save'); } }
+    function uloz() { st.v = 4; try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { swallow(e, 'save'); } }
 
     var _otevrenoTs = 0;
     var root = null, _tik = null, _poznTmr = null, _ukazanoStart = false, _dotek = false, _vse = false;

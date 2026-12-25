@@ -20,7 +20,6 @@
     var LS = 'agTrackAr_v1';
     var COLOR = '#f59e0b';       // shodné s čárou v mapě
     var MAX_SEG = 220;           // víc segmentů na snímek nemá smysl kreslit
-    var CULL_DEG = 110;          // konec dál od osy pohledu než tohle = za zády
 
     var _on = false, _raf = null, _svg = null, _idleT = 0;
     var _cache = [], _cacheTs = 0;
@@ -45,17 +44,8 @@
 
     // stejná projekce jako u AR značek (azimut × svislý úhel + korekce náklonu obrazu)
     function proj(lat, lng, heading, pj, eyeH, vOff) {
-        var dist = getDistance(userLat, userLng, lat, lng);
-        var bearing = getBearing(userLat, userLng, lat, lng);
-        var diff = ((bearing - heading + 540) % 360) - 180;
-        var dz = 0;
-        try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'track-ar:proj'); }
-        var uH = diff, vV = Math.atan2(eyeH - dz, Math.max(dist, 0.5)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) {
-            var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll);
-            var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt;
-        }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'track-ar:proj'); }
+        return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
 
     // Stopa má až 3000 bodů — projektovat všechny každý snímek by mobil uvařilo.
@@ -118,10 +108,10 @@
             for (var i = 0; i < run.length && drawn < MAX_SEG; i++) {
                 var cur = proj(run[i].lat, run[i].lng, heading, pj, eyeH, vOff);
                 if (prev) {
-                    if (Math.min(prev.dist, cur.dist) <= rad
-                        && Math.abs(prev.diff) <= CULL_DEG && Math.abs(cur.diff) <= CULL_DEG) {
-                        html += '<line x1="' + prev.x.toFixed(2) + '" y1="' + prev.y.toFixed(2)
-                            + '" x2="' + cur.x.toFixed(2) + '" y2="' + cur.y.toFixed(2)
+                    var u = (Math.min(prev.dist, cur.dist) <= rad) ? AGProjekce.usecka(prev, cur) : null;
+                    if (u) {
+                        html += '<line x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2)
+                            + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2)
                             + '" stroke="' + COLOR + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"'
                             + ' opacity="0.9" vector-effect="non-scaling-stroke"/>';
                         drawn++;

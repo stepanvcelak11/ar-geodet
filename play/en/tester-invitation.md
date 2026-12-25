@@ -13,8 +13,8 @@ account and a real Android phone.
 >
 > Hi,
 >
-> I'm finishing **QTRIG**, a field app for surveyors: finding survey control points in augmented reality,
-> setting out with chainage, cadastre, field measurements and coordinate export. It all works offline too.
+> I'm finishing **QTRIG**, an app that shows survey points and your own saved points in the phone camera and
+> leads you to them. It works without signal too.
 >
 > Before Google lets it into the store, it has to run in a closed test for fourteen days with at least
 > 12 people. Could you please:
@@ -24,8 +24,7 @@ account and a real Android phone.
 >
 > **2.** On the same page, follow the link to Google Play and **install the app**.
 >
-> **3.** On first start the app asks for an **account** — tap “Create account”. It's three fields and no
-> e-mail. You can't get in without it. Save the password; it can't be recovered yet.
+> **3.** Open it and tap **“Start without an account”**.
 >
 > **4.** And the main thing: **keep the app installed for at least 14 days** and don't leave the test.
 > You don't have to use it — it just needs to be installed. If someone removes it, the whole 14-day
@@ -42,8 +41,8 @@ account and a real Android phone.
 ## B) Short version — SMS / WhatsApp
 
 > Hi, I'm finishing an app for surveyors and Google wants 12 people to test it for 14 days. Can you help?
-> On Android open LINK → “Become a tester” → install from Play → on first start tap **“Create account”**
-> (three fields, no e-mail). Then please just **don't uninstall it for 14 days** — no need to use it. Thanks!
+> On Android open LINK → “Become a tester” → install from Play → open it and tap
+> **“Start without an account”**. Then please just **don't uninstall it for 14 days** — no need to use it. Thanks!
 
 ---
 

@@ -176,7 +176,7 @@
     function onFix(pos) {
         if (!_open) return;
         var c = pos.coords, now = Date.now();
-        var acc = c.accuracy, alt = (c.altitude != null && isFinite(c.altitude)) ? c.altitude : null;
+        var acc = c.accuracy, alt = window.agVyskaElips ? agVyskaElips(c) : c.altitude;
         var spd = (c.speed != null && isFinite(c.speed)) ? c.speed : null;
 
         // PDOP každých ~5 s
@@ -375,7 +375,6 @@
             if (sub) sub.textContent = _result.atFloor
                 ? T('dolní mez ±{f} m · rozptyl je už menší, delší měření a otočení mez povolí', { f: _result.floor.toFixed(2) })
                 : T('rozptyl σ ±{s} m', { s: _result.sigma.toFixed(2) });
-            try { if (window.AGQc) window.AGQc.onBrutal(st); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'brutal-gps:render'); }   // QC: kód kvality (odpojitelné)
         } else if (cur) { cur.setAttribute('r', '110'); }
 
         // A5: otočení o 90° ve čtvrtinách zvolené doby (0/90/180/270°) — 3 výzvy

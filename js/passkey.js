@@ -35,7 +35,7 @@
 
     var LS = 'agPasskey_v1';            // { accId: { ts, owner } } — na tomhle telefonu je klíč zapnutý
     var LS_ASK = 'agPasskeyNabidka_v1';
-    function t(cs) { try { return window.AGJazyk ? AGJazyk.t(cs) : cs; } catch (e) { return cs; } }
+    function t(cs) { var v = cs; try { v = window.AGJazyk ? AGJazyk.t(cs) : cs; } catch (e) { v = cs; } return window.agBioText ? window.agBioText(v) : v; }
     function swallow(e, kde) { try { window.AG && AG.swallow && AG.swallow(e, 'passkey:' + kde); } catch (x) { /* nic */ } }
     // Přístupový klíč se váže na DOMÉNU (rpId) — na IP adrese (127.0.0.1, 192.168.…) ho prohlížeč nevytvoří ani
     // nepoužije a server výzvu odmítne (400). Tam se o něj appka nepokouší (ani výzvou předem na bráně).

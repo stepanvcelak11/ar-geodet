@@ -245,7 +245,10 @@
         var zd = ZDROJE[kod] || {}, orto = zd.orto || ESRI, kat = zd.katastr || null;
         var uz = (kod === 'SK') ? 'GKÚ SR' : (window.AGBodySvet && AGBodySvet.zdrojPro(kod));
         var row = function (l, v, ok) { return '<div style="display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.18);"><span style="opacity:.75;min-width:96px;">' + esc(l) + '</span><span' + (ok === false ? ' style="color:var(--warning,#e6a100);"' : (ok === true ? ' style="color:var(--accent);"' : '')) + '>' + v + '</span></div>'; };
-        var h = '<div style="text-align:left;">';
+        // NAHOŘE JEN TO, CO ČLOVĚK UVIDÍ (body, parcely); souřadnicové systémy a zkratky pod „Podrobnosti" (v448)
+        var h = '<div style="text-align:left;"><p style="margin:0 0 6px;">' + esc(T(uz ? 'Úřední body kolem tebe appka stáhne sama.' : 'Úřední body tu stát nezveřejňuje, v mapě uvidíš jen svoje.')) + ' '
+            + esc(T(PARCELY[kod] ? 'Hranici parcely ukážeš klepnutím do mapy.' : kat ? 'Hranice parcel zapneš v mapě jako katastr.' : 'Hranice parcel tu appka neumí.')) + '</p>'
+            + '<details style="margin-top:8px;"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;">' + esc(T('Podrobnosti')) + '</summary>';
         if (c) h += row(T('Souřadnice'), esc(c.nazev) + (c.osy ? ' <span style="opacity:.7;">(' + esc(c.osy.join(', ')) + ')</span>' : ''));
         if (z && z.vyska) h += row(T('Výšky'), esc(z.vyska.nazev));
         h += row(T('Úřední body'), uz ? esc(T('ano') + ' — ' + uz) + '<br><span style="opacity:.8;font-size:.92em;">' + esc(T('appka je stáhne kolem tebe.')) + '</span>'
@@ -260,8 +263,9 @@
         var rt = rtkPro(kod);
         if (rt) h += row(T('Korekce RTK'), esc(T(rt.n)) + (rt.zdarma ? ' <span style="opacity:.75;font-size:.9em;">' + esc(T('(pro geodety zdarma)')) + '</span>' : '') + '<br><a href="' + esc(rt.u) + '" target="_blank" rel="noopener" style="color:var(--accent);font-size:.92em;">' + esc(T(rt.p)) + ' ↗</a>', true);
         else h += row(T('Korekce RTK'), esc(T('síť neznám — zeptej se místního zeměměřického úřadu')));
-        h += '</div><p style="margin:10px 0 0;font-size:.92em;opacity:.85;">' + esc(T('Úřední body zveřejňují jako data Česko, Slovensko, Švýcarsko, Nizozemsko, Francie, Španělsko a Rakousko (v Německu jen Berlín, Meklenbursko-Přední Pomořansko a Bádensko-Württembersko). Jinde se dnes měří roverem ze státní sítě a body si geodet zakládá sám — appka tu pracuje s tvými body, výkresem a kalibracemi.')) + '</p>';
-        h += '<p style="margin:8px 0 0;font-size:.85em;opacity:.65;">' + esc(T('Zemi změníš v Nastavení → Mapa a body → Země měření.')) + '</p>';
+        h += '<p style="margin:10px 0 0;font-size:.92em;opacity:.85;">' + esc(T('Úřední body zveřejňují jako data Česko, Slovensko, Švýcarsko, Nizozemsko, Francie, Španělsko a Rakousko (v Německu jen Berlín, Meklenbursko-Přední Pomořansko a Bádensko-Württembersko). Jinde se dnes měří roverem ze státní sítě a body si geodet zakládá sám — appka tu pracuje s tvými body, výkresem a kalibracemi.')) + '</p>';
+        h += '</details>';
+        h += '<p style="margin:8px 0 0;font-size:.85em;opacity:.65;">' + esc(T('Zemi změníš v Nastavení → Mapa a body → Země měření.')) + '</p></div>';
         return { title: T('Měříš v zemi') + ': ' + T(jm), html: h };
     }
     function uvod(kod, vzdy) {

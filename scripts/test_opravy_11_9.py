@@ -63,7 +63,7 @@ def server(port):
 
 async def stranka(br, url, init, chyby):
     ctx = await br.new_context(locale='cs-CZ', viewport={'width': 390, 'height': 844},
-                               has_touch=True, is_mobile=True)
+                               has_touch=True, is_mobile=True, geolocation={'latitude': 50.08, 'longitude': 14.43, 'accuracy': 4}, permissions=['geolocation'])   # v448: bez povolené polohy kryje mapu js/bez-polohy.js
     page = await ctx.new_page()
     page.on('pageerror', lambda e: chyby.append('pageerror: ' + str(e)))
     page.on('console', lambda m: chyby.append('console: ' + m.text) if m.type == 'error' else None)
@@ -189,7 +189,7 @@ async def beh(url):
                      naMe: (function () { var b = s.querySelector('.ms-tile[onclick*="recenterOnUser"]'); return b ? b.getAttribute('data-agpro') === '1' : null; })() };
         }""")
         ok('G1 řádek Terén (DMR 5G) zmizel', vr and vr['teren'] is False, vr)
-        ok('G2 Katastrální mapa je v Základu zamčená', vr and vr['katastr'] is True, vr)
+        ok('G2 Katastrální mapa je i v Základu zdarma (v448)', vr and not vr['katastr'], vr)
         # 12. 9. 2026: v panelu zůstává zdarma JEN podklad a otáčení — „Na mě" je zamčené
         ok('G3 Mapa / Ortofoto zdarma, Na mě zamčené', vr and not vr['orto'] and not vr['osm'] and vr['naMe'] is True, vr)
         # 18. 9. 2026: Katastr je karta v záložce Podklad (ne řádek ve Vrstvách) → napřed přepnout záložku
@@ -199,7 +199,7 @@ async def beh(url):
         await page.wait_for_timeout(700)
         kat = await page.evaluate("""() => ({ aktivni: document.getElementById('btn-katastr').classList.contains('ctrl-active'),
             karta: !!document.querySelector('#ag-pro-modal.on, .ag-mt-pro.on, [data-ag-pro-karta].on') })""")
-        ok('G4 klepnutí na zamčený Katastr vrstvu NEZAPNE', kat['aktivni'] is False, kat)
+        ok('G4 klepnutí na Katastr vrstvu zapne, bez nabídky Pro', kat['aktivni'] is True and not kat['karta'], kat)
 
         # ---- H: přehled Pro + znak Pro --------------------------------------
         ok('H1 v Základu body NEMÁ ag-pro', await page.evaluate("() => !document.body.classList.contains('ag-pro')"))
@@ -227,7 +227,8 @@ async def beh(url):
         await page.evaluate('() => window.AGProZamky && AGProZamky.oznac && AGProZamky.oznac()')
         z = await page.evaluate("() => document.querySelectorAll('.ag-uk-i[data-agpro=\"1\"]').length")
         ok('H5 s Pro není v seznamu úkonů žádný zámek', z == 0, z)
-        ok('I1 bez chyb v konzoli (Pro)', not [c for c in chyby2 if 'favicon' not in c.lower()], chyby2[:4])
+        ok('I1 bez chyb v konzoli (Pro)', not [c for c in chyby2 if 'favicon' not in c.lower() and 'ERR_TUNNEL' not in c]   # síť mimo povolené servery
+          , chyby2[:4])
         await ctx.close()
         await br.close()
 

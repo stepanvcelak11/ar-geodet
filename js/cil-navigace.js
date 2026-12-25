@@ -414,7 +414,7 @@
     }
     function polovinaZaberu() {
         var h = (window._arProj && window._arProj.halfH)
-            || ((typeof visSettings !== 'undefined' && visSettings && visSettings.fovH) ? visSettings.fovH / 2 : 30);
+            || (window.AGProjekce ? AGProjekce.fov().h / 2 : 30);
         if (!isFinite(h) || h <= 0) h = 30;
         return Math.max(10, Math.min(h, 80));
     }

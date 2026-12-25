@@ -128,6 +128,9 @@
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="js/lib/leaflet-1.9.4.css">
     <script defer src="js/lib/proj4-2.9.0.min.js"></script>
+    <!-- PŘESNÉ SOUŘADNICE V ČR (v448): mřížka ČÚZK nad proj4, výška CR-2005, posun evropské desky.
+         Hned za proj4 a před sledováním polohy; odpojitelné (viz hlavička souboru). -->
+    <script defer src="js/souradnice-cz.js"></script>
     <!-- REGISTR ZEMÍ (16. 9. 2026, měření mimo ČR): souřadnicový + výškový systém podle země,
          kde stojím (S-JTSK/Bpv v ČR, UTM/DHHN v Německu, PL-2000 v Polsku…). Před geo-core.js,
          protože GeoCore.toMistni/geoidUndulation/declination se na něj ptají. Data (geoid
@@ -139,8 +142,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=447">
-    <link rel="stylesheet" href="css/style.css?v=447">
+    <link rel="stylesheet" href="css/tokens.css?v=448">
+    <link rel="stylesheet" href="css/style.css?v=448">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -274,7 +277,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=447">
+    <link rel="stylesheet" href="css/vylepseni.css?v=448">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -295,8 +298,6 @@
     <link rel="stylesheet" href="css/ar-fusion.css">
     <link rel="stylesheet" href="css/power-save.css">
     <link rel="stylesheet" href="css/seznam-souradnic.css">
-    <!-- QC INSPEKTOR / kód kvality (odpojitelné: smaž tento řádek + css/qc-engine.css + js/qc-engine.js) -->
-    <link rel="stylesheet" href="css/qc-engine.css">
     <!-- VIZUÁLNÍ DOLADĚNÍ NÁSTROJŮ — jednotný vzhled oken nástrojů (odpojitelné: smaž tento řádek + css/tools-polish.css) -->
     <link rel="stylesheet" href="css/tools-polish.css">
     <!-- JEDNODUCHÝ REŽIM — celoobrazovkový přebal „jen bod + navigace"
@@ -308,6 +309,8 @@
     <!-- TOKENOVÁ VRSTVA ČITELNOSTI — venkovní režim + rukavice přes design tokeny;
          MUSÍ být POSLEDNÍ css (přepisuje tokeny). Náhled: docs/navrhy/nahledy-kontrast.html.
          Odpojitelné: smaž tento řádek + css/tokens-outdoor.css -->
+    <!-- ČITELNOST VENKU (v448): větší písmo a dotykové plochy na hlavních obrazovkách, odpojitelné -->
+    <link rel="stylesheet" href="css/citelnost.css">
     <link rel="stylesheet" href="css/tokens-outdoor.css">
 </head>
 <body>
@@ -572,7 +575,6 @@
                 <div class="ga-row"><span>Stř. chyba ⌀:</span> <b id="ga-pos">—</b></div>
                 <div class="ga-row"><span>Rozptyl σ:</span> <b id="ga-se">—</b></div>
                 <div class="ga-row" id="ga-warn" style="display:none; color:var(--danger); font-weight:600;"></div>
-                <div id="gaq-qc"></div>
             </div>
             <button class="btn btn-secondary" style="margin-top: 15px;" onclick="document.getElementById('gpsavg-modal').style.display='none';">Zavřít</button>
         </div>
@@ -836,12 +838,8 @@
                                 <input type="range" id="s-heading-smooth" min="0" max="95" step="5" value="75" oninput="document.getElementById('s-heading-smooth-val').innerText = this.value">
                             </div>
                             <div class="st-slider">
-                                <div class="st-slider-head"><span class="st-lab">Zorný úhel kamery – šířka<small>nevíš kolik? <a href="#" onclick="event.preventDefault(); document.getElementById(&quot;settings-modal&quot;).style.display=&quot;none&quot;; window.agOpenFovKalibrace &amp;&amp; window.agOpenFovKalibrace();">změřit průvodcem</a></small></span><span class="st-val"><span id="s-fovh-val">90</span> °</span></div>
-                                <input type="range" id="s-fovh" min="40" max="120" step="2" value="90" oninput="document.getElementById('s-fovh-val').innerText = this.value">
-                            </div>
-                            <div class="st-slider">
-                                <div class="st-slider-head"><span class="st-lab">Zorný úhel kamery – výška</span><span class="st-val"><span id="s-fovv-val">75</span> °</span></div>
-                                <input type="range" id="s-fovv" min="40" max="130" step="2" value="75" oninput="document.getElementById('s-fovv-val').innerText = this.value">
+                                <div class="st-slider-head"><span class="st-lab">Záběr kamery<small>67° sedí na běžný hlavní objektiv. Když značky ke krajům obrazu ujíždějí, dolaď ho.</small></span><span class="st-val"><span id="s-fovkam-val">67</span> °</span></div>
+                                <input type="range" id="s-fovkam" min="40" max="120" step="1" value="67" oninput="document.getElementById('s-fovkam-val').innerText = this.value">
                             </div>
                             <div class="st-slider">
                                 <div class="st-slider-head"><span class="st-lab">Výška očí nad zemí</span><span class="st-val"><span id="s-eyeh-val">1.6</span> m</span></div>
@@ -995,7 +993,7 @@
                     <div id="set-ucet-proxy"></div>
                     <!-- PASSKEY (25. 9. 2026, f1): obsluhuje js/passkey.js (ag/lazy); bez účtu nebo podpory zůstane schovaný -->
                     <div id="set-passkey" class="set-card" hidden style="padding:12px 14px;margin:0 0 10px;">
-                        <div class="st-lab">Přihlášení přes Face ID<small>přístupový klíč v Klíčence na iCloudu — přežije přeinstalaci appky i nový telefon</small></div>
+                        <div class="st-lab">Přihlášení bez hesla<small>obličejem, otiskem nebo kódem telefonu; přežije i přeinstalaci appky</small></div>
                         <div id="set-passkey-stav" style="font-size:calc(12px * var(--ag-font-scale, 1));color:var(--text-muted);margin:6px 0 8px;"></div>
                         <button type="button" class="btn btn-primary" id="set-passkey-zapnout" style="margin:0;">Zapnout přihlášení přes Face ID</button>
                     </div>
@@ -1091,7 +1089,7 @@
                 <button class="btn btn-secondary" type="button" onclick="if (window.AGUcty && AGUcty.obnovovaciKod) AGUcty.obnovovaciKod();">Obnovovací kód (kdybys zapomněl heslo)…</button>
                 <button class="btn btn-secondary" type="button" style="border-color:var(--danger,#e5534b); color:var(--danger,#e5534b);" onclick="if (window.AGUcty && AGUcty.smazatUcet) AGUcty.smazatUcet();">Smazat účet…</button>
                 <h4 style="color:var(--accent); margin-top:18px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">Zdroje dat</h4>
-                <p style="font-size: calc(13px * var(--ag-font-scale, 1)); line-height:1.55;">Bodová pole, ortofoto a katastrální mapa: <b>Podkladová data © ČÚZK</b> — užití se řídí Podmínkami poskytování ČÚZK a Zásadami užívání dat a služeb ZÚ.<br>Mapový podklad: © přispěvatelé <b>OpenStreetMap</b> (licence ODbL).<br>Odkazy na katastr: Mapy.cz, iKatastr.cz, Geoprohlížeč ČÚZK.<br>Počasí: Open-Meteo (modely ECMWF, DWD ICON, Météo-France, NOAA a další), MET Norway, DWD MOSMIX, srážkový radar RainViewer.<br>Dráhy družic: Celestrak (TLE). Geomagnetický index Kp: NOAA SWPC.</p>
+                <p style="font-size: calc(13px * var(--ag-font-scale, 1)); line-height:1.55;">Bodová pole, ortofoto a katastrální mapa: <b>Podkladová data © ČÚZK</b> — užití se řídí Podmínkami poskytování ČÚZK a Zásadami užívání dat a služeb ZÚ.<br>Převod do S-JTSK a výšky Bpv: zpřesňující mřížky © ČÚZK (CC BY 4.0).<br>Mapový podklad: © přispěvatelé <b>OpenStreetMap</b> (licence ODbL).<br>Odkazy na katastr: Mapy.cz, iKatastr.cz, Geoprohlížeč ČÚZK.<br>Počasí: Open-Meteo (modely ECMWF, DWD ICON, Météo-France, NOAA a další), MET Norway, DWD MOSMIX, srážkový radar RainViewer.<br>Dráhy družic: Celestrak (TLE). Geomagnetický index Kp: NOAA SWPC.</p>
             </div>
             <button class="btn btn-secondary" style="margin-top:15px;" onclick="document.getElementById('about-modal').style.display='none'">Zavřít</button>
         </div>
@@ -1166,7 +1164,7 @@
                         <button type="button" id="btn-baselayer" class="ms-pod-c" onclick="agMapSetBase('ortofoto')">
                             <i class="ms-swatch sw-orto" aria-hidden="true"></i><b>Ortofoto</b><small>snímek ČÚZK</small>
                         </button>
-                        <button type="button" id="btn-katastr" class="ms-pod-c ms-pod-vrstva" onclick="toggleKatastr()" data-ms-pro="cadastre-vector">
+                        <button type="button" id="btn-katastr" class="ms-pod-c ms-pod-vrstva" onclick="toggleKatastr()">
                             <i class="ms-swatch sw-katastr" aria-hidden="true"></i><b>Katastr</b><small>hranice a čísla parcel; klepnutí = vlastník</small>
                         </button>
                     </div>
@@ -1184,7 +1182,7 @@
                     <!-- Katastrální mapa je od 18. 9. 2026 karta v záložce Podklad (vedle Mapy a Ortofota) -->
                     <!-- Řádek „Terén (DMR 5G)" tu byl do 11. 9. 2026 — terénní AR zrušen
                          (js/dmr-terrain.js zůstává jen jako datová služba výšek). -->
-                    <button type="button" class="ms-row" id="ms-parcely" hidden data-ms-pro="cadastre-vector">
+                    <button type="button" class="ms-row" id="ms-parcely" hidden>
                         <svg class="icon"><use href="#i-area"/></svg>
                         <span class="ms-row-t">Parcely (vektor)<em>Přesné hranice jako čáry — i v AR, funguje offline</em></span>
                         <span class="ms-go" aria-hidden="true">›</span>
@@ -1292,7 +1290,11 @@
     <script defer src="js/slabsi-telefon.js"></script>
     <script defer src="js/idle-timers.js"></script>
     <script defer src="js/logika.js"></script>
+    <!-- AR PROJEKCE (v448): jediný výpočet, kam na displeji patří bod v terénu. JÁDRO — čte ho grafika.js i AR vrstvy. -->
+    <script defer src="js/ar-projekce.js"></script>
     <script defer src="js/grafika.js"></script>
+    <!-- ZAKÁZANÁ POLOHA (v448, odpojitelné): celá obrazovka s postupem místo tmavé plochy s červenou tečkou -->
+    <script defer src="js/bez-polohy.js"></script>
     <!-- ŽURNÁL + PROVENIENCE BODU #5 (odpojitelné: smaž tento řádek + js/journal.js) — append-only historie změn bodů -->
     <script defer src="js/journal.js"></script>
     <script type="ag/lazy" data-src="js/dmt-volume.js" data-css="css/dmt-volume.css"></script>
@@ -1450,6 +1452,9 @@
          datová služba terrainElevAsync (výška bodu z mapy, balíček zakázky, počasí); terénní AR
          s tlačítkem v mapě je zrušený, takže už nemusí být eager — všichni volají až na klepnutí -->
     <script type="ag/lazy" data-src="js/dmr-terrain.js"></script>
+    <script type="ag/lazy" data-src="js/oprava-bodu.js"></script>
+    <!-- MŮJ POZEMEK, HRANICE V KAMEŘE, NAJÍT GEODETA (v448, odpojitelné) -->
+    <script type="ag/lazy" data-src="js/muj-pozemek.js"></script>
     <!-- SVĚT MIMO ČR (16. 9. 2026): geoid EGM2008 (data/egm2008.bin), deklinace WMM2025
          (js/wmm2025-koef.js = generované koeficienty NOAA), obrysy zemí (data/zeme-hranice.json)
          a řádek „Země měření" v Nastavení → Data. Odpojitelné: smaž oba řádky + soubory;
@@ -1672,8 +1677,6 @@
     <script defer src="js/vylepseni.js"></script>
     <!-- Karta zakázky na úvodu (Návrh C) — až za vším, ať obalí finální loadProjectSettings/renderProjectSelect -->
     <script type="ag/lazy" data-src="js/welcome-card.js"></script>
-    <!-- QC inspektor / kód kvality — až za logikou, grafikou, brutal-gps a pdf-protocol (obaluje jejich funkce) -->
-    <script defer src="js/qc-engine.js"></script>
     <!-- Firemní režim: účty, role, přihlašování (ucty.js = jádro, ucty-admin.js = administrace) -->
     <script defer src="js/ucty.js"></script>
     <!-- vstup do administrace (dlaždice, menu); samotná administrace se stahuje až při otevření -->
@@ -1862,6 +1865,10 @@
     <script type="ag/lazy" data-src="js/moje-presnost.js"></script>
     <!-- KRUH NEJISTOTY (odpojitelné, 6. 10. 2026): oblast kolem navigovaného bodu v AR i mapě, řádek „hledej v okruhu ±X m“ v HUD -->
     <script type="ag/lazy" data-src="js/nejistota.js"></script>
+    <!-- NOVÝ BOD na jedno klepnutí + ZMĚŘIT PŘESNĚJI (3× minutu s odstupem), v448, odpojitelné -->
+    <script type="ag/lazy" data-src="js/novy-bod.js"></script>
+    <script type="ag/lazy" data-src="js/zmerit-presneji.js"></script>
+    <script type="ag/lazy" data-src="js/host-zaloha.js"></script>   <!-- v448: kdo je bez účtu, dostane ho nabídnutý, až má co zálohovat -->
     <!-- STAČÍ NA TO TELEFON? (odpojitelné, 6. 10. 2026): u nástrojů s `acc` v registru řekne, když telefon měří hůř, než výsledek potřebuje -->
     <script type="ag/lazy" data-src="js/presnost-nastroje.js"></script>
     <!-- STOJÍŠ U ÚŘEDNÍHO BODU? (odpojitelné, 6. 10. 2026): po zastavení u TB/ZhB/PBPP nabídne opravu GPS podle něj (js/ref-calibration.js) -->

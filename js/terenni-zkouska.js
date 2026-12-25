@@ -77,11 +77,11 @@
         souhrn();
     }
     function krokFov(el) {
-        var h = 90, kal = false;
-        try { h = +visSettings.fovH || 90; kal = !!visSettings.fovH && Math.abs(visSettings.fovH - 90) > 0.05; } catch (e) { swallow(e, 'fov'); }
+        var h = 67, kal = false;
+        try { h = AGProjekce.zaber(); kal = Math.abs(h - AGProjekce.VYCHOZI) > 0.05; } catch (e) { swallow(e, 'fov'); }
         V.fov = { h: h, kal: kal };
         vysledek(el, kal ? { st: 'ok', tx: t('Zorný úhel kamery je změřený:') + ' ' + cz(h) + '°' }
-            : { st: 'warn', tx: t('Zorný úhel kamery není změřený (appka počítá s 90°) — značky v AR můžou ke krajům ujíždět. Změř ho v Nástrojích → Srovnat AR → Změřit zorný úhel kamery.') });
+            : { st: 'warn', tx: t('Zorný úhel kamery není změřený, appka počítá s běžným hlavním objektivem (26 mm). Když značky ke krajům obrazu ujíždějí, změř ho v Nástrojích → Srovnat AR → Změřit zorný úhel kamery.') });
         souhrn();
     }
     function nejblizsiBod() {

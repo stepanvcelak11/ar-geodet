@@ -2,6 +2,18 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 448,
+     "datum": "2026-12-25",
+     "nadpis": "Mein Grundstück, Grenzen in der Kamera und genauere Punkte",
+     "body": [
+      "<b>Mein Grundstück:</b> such es nach Adresse oder Parzelle, die App führt dich zur Ecke und zeigt die Grenze in der Kamera. Du findest es unter Ebenen, Grenzen sind kostenlos.",
+      "<b>Die Kamera</b> zeigt Punkte dort, wo sie wirklich sind: Kompass und Bildwinkel korrigiert, auch bei geneigtem Telefon oder im Querformat.",
+      "<b>Neuer Punkt</b> wird mit einem Tippen gespeichert. „Genauer messen“ misst ihn dreimal mit Abstand.",
+      "<b>Koordinaten</b> in S-JTSK und Höhen nutzen die Gitter des ČÚZK. Bei jedem Punkt siehst du, in welchem Umkreis du suchen sollst.",
+      "Die App startet ohne Konto und hat größere Schrift und Tasten. Qualitätscodes sind weg, dafür ist ein Telefon nicht genau genug."
+     ]
+    },
+    {
       "v": 446,
       "datum": "2026-12-23",
       "nadpis": "Kartennavigation entlang einer Route",

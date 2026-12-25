@@ -3,8 +3,8 @@
 Připraveno k okopírování do Play Console → **Grow → Store presence → Main store listing**.
 Limity znaků hlídá `python play/kontrola-textu.py`.
 
-Přepsáno **13. 9. 2026**, aktualizováno **18. 12. 2026** podle appky v436+ (jednoduchý režim, výška
-z DMR 5G, celá Evropa, Pro zdarma na žádost). Snímky: `play/cs/screenshots/01…07` (nové, ze živé appky)
+Přepsáno **13. 9. 2026**, aktualizováno **25. 12. 2026** podle základní verze appky (v448: Můj pozemek, hranice
+v kameře, bez povinného účtu). Text slibuje jen to, co člověk v základní verzi opravdu najde. Snímky: `play/cs/screenshots/01…07` (nové, ze živé appky)
 nebo starší `play/snimky/` (z iPhonu, s AR pohledem).
 
 ---
@@ -18,62 +18,50 @@ QTRIG
 ## Krátký popis (max 80 znaků)
 
 ```
-Bodové pole v rozšířené realitě. Mapa, katastr, vytyčování i bez signálu.
+Hranice pozemku a geodetické body v kameře telefonu. Mapa, katastr, offline.
 ```
 
 ## Dlouhý popis (max 4000 znaků)
 
 ```
-QTRIG je terénní pomůcka pro geodety. Zvedneš telefon, namíříš ho před sebe a v obraze kamery uvidíš, kde jsou body bodového pole a kam máš jít — bez papírových náčrtů a bez zdlouhavého dohledávání.
+QTRIG ti ukáže v kameře telefonu, kudy vede hranice pozemku a kde jsou geodetické body. Zvedneš telefon, podíváš se kolem sebe a jdeš podle šipky.
 
-VYHLEDÁVÁNÍ BODŮ V TERÉNU
-• Body bodového pole vidíš přímo v obraze kamery, se vzdáleností a směrem
-• Karta bodu: vzdálenost, azimut, souřadnice S-JTSK, výška Bpv a rádius, ve kterém bod hledat
-• Navádění šipkou až k bodu, s trasou kolem plotů a budov
+MŮJ POZEMEK
+• Najdi ho podle adresy, čísla parcely nebo klepnutím do mapy
+• Appka tě dovede na každý roh a ukáže hranici přímo v obraze kamery
+• U hranice stojí, jestli je z digitální mapy, nebo z přepočtené papírové
+• Potřebuješ to přesně? Appka připraví zadání pro geodeta (vše v Česku)
 
-JEDNODUCHÝ REŽIM
-• Dvě velká tlačítka: PŘIDAT BOD a NAVIGOVAT K BODU, mapa pod prstem
-• Velké písmo a tlačítka i do rukavic; deset oblíbených nástrojů na jedno klepnutí
-• Průvodci krok za krokem: změřit vzdálenost, vytyčit body, zpřesnit GPS chůzí po hraně
+BODY
+• Nový bod jedním klepnutím tam, kde stojíš, nebo z mapy
+• „Změřit přesněji“: tři krátká měření s odstupem místo jednoho náhodného
+• Seznam bodů, popis a fotka u bodu, vložení a export souřadnic
+• Doveď mě: šipka a vzdálenost v mapě i v kameře, s trasou po cestách
 
-MAPA A KATASTR, I OFFLINE
-• Vlastní vektorová mapa celé Evropy, katastrální hranice a parcelní čísla, ortofoto
-• Stažení okolí nebo celého okresu do telefonu pro práci bez signálu
+GEODETICKÉ BODY
+• Úřední body bodového pole v mapě i v kameře, se vzdáleností a směrem
+• Karta bodu: souřadnice, výška a v jakém okruhu bod hledat
 
-VLASTNÍ BODY A ZAKÁZKY
-• Nový bod z průměru GPS, klepnutím do mapy nebo přečtením souřadnic z fotky
-• Výška z DMR 5G (±0,3 m) místo GPS z mobilu
-• Kódy bodů (obruba, šachta, vpusť…) rovnou do CSV a DXF, body řazené do zakázek
-• Automatická záloha do účtu — reset telefonu tě nepřipraví o den práce
+MAPA
+• Vlastní mapa celé Evropy, ortofoto a katastr s čísly parcel
+• Pohled na mapu, do kamery, nebo obojí naráz
+• Oblast si stáhneš do telefonu a appka funguje i bez signálu
 
-MĚŘENÍ A VYTYČOVÁNÍ
-• Vytyčování bodů, přímek a lomené osy se staničením a průběžnou odchylkou
-• Oměrné míry, plochy, protínání, rajón, volné stanovisko, kalkulačka s postupem výpočtu
-• Metr v kameře, libela a srovnání severu podle známých bodů
-
-PŘESNOST NA OČÍCH
-• Stav GPS a odhad přesnosti pořád na obrazovce; mapa, kde se dá měřit
-• Poznámka: appka je orientační pomůcka, ne měřicí přístroj — přesnost odpovídá GPS a kompasu v telefonu, ne geodetické aparatuře
+PŘESNOST NAROVINU
+Telefon určí polohu obvykle na 2 až 5 metrů. QTRIG to nezakrývá: u bodu i hranice vidíš, jak velký kruh máš prohledat. Appka je pomůcka na orientaci, ne měřicí přístroj. Přesnou hranici pozemku vytyčí jen geodet.
+Převody do S-JTSK a výšky Bpv počítá s mřížkami ČÚZK.
 
 KDE CO FUNGUJE
-• Celá Evropa: mapa (i offline), souřadnice v národním systému 45 zemí, výšky, vlastní body, měření a vytyčování
+• Celá Evropa: mapa i bez signálu, vlastní body, souřadnice v národním systému 45 zemí
 • Úřední body: Česko, Slovensko, Rakousko, Švýcarsko, Nizozemsko, Francie, Španělsko a tři německé spolkové země
-• Katastr: Česko, Slovensko, Polsko, Rakousko, Švýcarsko, Nizozemsko, Francie, Belgie (Vlámsko), Maďarsko, Slovinsko
-• Přesná výška terénu: Česko, Švýcarsko, Francie
-• V každé zemi appka po prvním spuštění sama ukáže, co tam umí
+• Katastr v mapě: Česko, Slovensko, Polsko, Rakousko, Švýcarsko, Nizozemsko, Francie, Belgie (Vlámsko), Maďarsko, Slovinsko
 
-DO TERÉNU
-• Funguje offline, šetří baterii, čitelná na slunci, ovládání jednou rukou, režim levé ruky
-• V 9 jazycích: čeština, angličtina, němčina, polština, španělština, italština, francouzština, nizozemština, portugalština
-• Pro studenty: cvičné úlohy, poznávačka bodů a vzorce
+ZDARMA, BEZ REKLAM A BEZ POVINNÉHO ÚČTU
+Začneš hned, účet není potřeba. Když si ho založíš (jméno a heslo, bez e-mailu), body se zálohují a najdeš je i v jiném telefonu. Poloha i obraz kamery se zpracovávají jen v telefonu. Na server jdou anonymní záznamy užívání a hlášení chyb, a když máš účet, i jeho údaje a záloha bodů (záloha i záznamy užívání jdou vypnout). Účet smažeš kdykoli přímo v appce.
 
-ZÁKLAD A PRO
-• Základ je zdarma napořád: hledání bodů, mapa, katastr, vlastní body, oměrné, vytyčení podle seznamu, kalkulačka a další
-• Pro přidává osu, rajón, geo-fotku, sdílené zakázky pro firmu a účty s rolemi
-• Pro je zdarma — stačí o něj požádat přímo z appky
+9 jazyků: čeština, angličtina, němčina, polština, španělština, italština, francouzština, nizozemština, portugalština.
 
-DATA A SOUKROMÍ
-Body bodového pole a katastr jsou z otevřených dat zeměměřických úřadů (ČÚZK, v cizině jejich tamní obdoby), mapa © přispěvatelé OpenStreetMap. K používání je potřeba účet (jméno a heslo, bez e-mailu). Poloha i obraz kamery se zpracovávají jen v telefonu; na server jdou údaje účtu, anonymní záznamy užívání, hlášení chyb a záloha bodů (jde vypnout). Žádná reklama. Účet jde kdykoli smazat přímo v appce.
+Úřední body a katastr jsou z otevřených dat zeměměřických úřadů (ČÚZK, v cizině jejich tamní obdoby), mapa © přispěvatelé OpenStreetMap.
 ```
 
 ---
@@ -84,11 +72,12 @@ Vkládá se do *Testování / Produkce → Vytvořit vydání → Poznámky k vy
 
 ```
 <cs-CZ>
-• Jednoduchý režim: dvě velká tlačítka, mapa pod prstem, průvodci krok za krokem
-• Nový bod si vezme výšku z DMR 5G místo GPS z mobilu
-• Souřadnice v národním systému 45 evropských zemí; appka řekne, co která země zveřejňuje
-• Appka v 9 jazycích
-• Pro je zdarma na žádost přímo z appky
+• Můj pozemek: najdi ho podle adresy nebo parcely, appka tě dovede na roh
+• Hranice v kameře jedním klepnutím
+• Nový bod jedním klepnutím a „Změřit přesněji“
+• Bez účtu: appku zkusíš hned
+• Kamera ukazuje body tam, kde opravdu jsou; přesnější převod do S-JTSK
+• Větší písmo a tlačítka
 </cs-CZ>
 ```
 
@@ -123,23 +112,20 @@ https://qtrig.pages.dev/soukromi
 
 ---
 
-## App access (přístup pro recenzenta) — POZOR, tady se to nejčastěji zasekne
+## App access (přístup pro recenzenta)
 
-⚠⚠ Appka **vyžaduje účet hned při startu** (host byl zrušen 6. 9. 2026). Kontrolor Googlu se
-bez přihlašovacích údajů nedostane nikam a vydání se vrátí zamítnuté. Správně:
+Od v448 jde appka spustit **bez účtu** (první tlačítko „Začít bez účtu“), kontrolor se tedy dovnitř
+dostane sám. Účet je potřeba jen na zálohu bodů a firmu, proto mu přesto dej demo účet:
 
 > **All or some functionality is restricted** → přidej přihlašovací údaje:
 >
-> - Uživatelské jméno (kód účtu): `SUQP2D36`
-> - Heslo: `Geodet-Demo-2026`
-> - Instrukce: *Na úvodní obrazovce klepni na „Přihlásit se (mám kód účtu)", zadej kód
->   účtu a heslo. Účet je v tarifu Základ — přesně to, co dostane běžný uživatel.
->   Vyhledávání bodů v kameře vyžaduje polohu v ČR (data ČÚZK); mimo ČR appka ukáže mapu
->   a vlastní body.*
+> - Uživatelské jméno (kód účtu) a heslo: **jen v Play Console, do repa je nepiš** (repo je veřejné)
+> - Instrukce: *Na úvodní obrazovce klepni na „Začít bez účtu“. Účet je nepovinný (záloha bodů):
+>   „Přihlásit se“ a zadej kód a heslo. Úřední body v kameře vyžadují polohu v zemi, která je
+>   zveřejňuje (např. Česko); jinde appka ukáže mapu a vlastní body.*
 
-Demo účet byl založen 6. 9. 2026 na ostrém serveru (viz paměť projektu). Před odesláním
-k recenzi si **ověř, že se s ním pořád jde přihlásit** (heslo se nedá obnovit — kdyby ne,
-založ v appce nový demo účet a údaje tady přepiš).
+⚠ Starý demo účet měl kód i heslo tady v souboru a zůstaly v historii repa. **Založ nový**, údaje vlož jen
+do Play Console a starý účet v appce smaž (heslo se nedá obnovit, ulož si ho).
 
 ## Data safety (Zabezpečení dat)
 

@@ -4,7 +4,7 @@ Everything needed to publish QTRIG in English on Google Play. Copy the blocks in
 **Play Console → Grow users → Store presence → Main store listing → Manage translations → English**.
 Character limits are checked by `python play/kontrola-textu.py` (it checks this file too).
 
-Prepared **17 October 2026**, updated **18 December 2026** for app version v436+ (simple mode, height from the terrain model, works across Europe, Pro free on request).
+Prepared **17 October 2026**, updated **25 December 2026** for the basic app (v448: start without an account, one-tap points, plot boundaries in Czechia).
 The Czech listing is in `play/texty.md`; the overall procedure is in `PUBLIKACE.md`.
 
 ---
@@ -50,63 +50,49 @@ QTRIG – survey points in AR
 ## Short description (max 80 characters)
 
 ```
-Find survey control points in AR. Map, cadastre and setting out — even offline.
+Find survey points and saved places in your camera. Maps that work offline.
 ```
 
 ## Full description (max 4000 characters)
 
 ```
-QTRIG is a field companion for surveyors. Raise your phone, look through the camera and see where the survey control points are and which way to walk — no paper sketches, no long searching.
+QTRIG shows survey control points and your own points in the phone camera. Raise the phone, look around and follow the arrow.
 
-FIND POINTS IN THE FIELD
-• Official survey control points right in the camera view, with distance and direction
-• Point card: distance, bearing, national grid coordinates, height and the radius to search in
-• Arrow guidance all the way to the point, with a route around fences and buildings
+POINTS
+• Save a point where you stand with one tap, or pick it on the map
+• "Measure more accurately": three short measurements spaced apart instead of one random reading
+• Point list with notes and photos, coordinate import and export
+• Take me there: arrow and distance on the map and in the camera, with a route along paths
 
-SIMPLE MODE
-• Two big buttons: ADD POINT and NAVIGATE TO POINT, with a map you move with a finger
-• Big text and buttons you can hit with gloves on; your ten favourite tools one tap away
-• Step-by-step helpers for measuring a distance, setting out and refining GPS by walking along an edge
+OFFICIAL SURVEY POINTS
+• Control points on the map and in the camera, with distance and direction
+• Point card: coordinates, height and the circle to search in
 
-YOUR OWN MAP, ALSO OFFLINE
-• Clean vector map of the whole of Europe built from OpenStreetMap
-• Cadastral parcels and orthophoto where the country publishes them
-• Save the surroundings or a whole district to the phone and keep working without signal
+MAP
+• Our own map of the whole of Europe, plus orthophoto and cadastre where the country publishes them
+• Map view, camera view, or both at once
+• Download an area and keep working without signal
 
-YOUR POINTS AND JOBS
-• New point from averaged GPS, by tapping the map or by reading coordinates from a photo
-• Height from the national laser terrain model where available — more accurate than phone GPS
-• Point codes (kerb, manhole, gully…) go straight into CSV and DXF; points sorted into jobs
-• Automatic backup to your account, so a phone reset does not cost you a day's work
+LAND BOUNDARIES (CZECHIA)
+• Find a plot by address, by parcel number or by tapping the map
+• The app leads you to each corner and draws the boundary in the camera view
+• It tells you whether the boundary comes from a digital map or a converted paper one
+• Need it exact? The app prepares a request you can send to a surveyor
 
-MEASURING AND SETTING OUT
-• Setting out points, lines and polylines with chainage and live offset
-• Offsets, areas, intersections, radial points, free station and a calculator that shows the working
-• Camera ruler, spirit level and north alignment from known points
-
-ACCURACY YOU CAN SEE
-• GPS status and accuracy estimate always on screen; a map of where GPS works well
-• Note: QTRIG is a guide, not a surveying instrument — accuracy is that of the phone's GPS and compass, not of survey-grade equipment
+HONEST ABOUT ACCURACY
+A phone usually knows its position to 2–5 metres. QTRIG does not hide that: for every point and boundary you see how large an area to search. The app is a guide, not a surveying instrument. Only a surveyor can set out an exact property boundary.
 
 WHAT WORKS WHERE
-• All of Europe: map (also offline), coordinates in the national grid of 45 countries (S-JTSK, British National Grid, Lambert-93, RD, LV95, ETRS89 / UTM…), heights, your own points, measuring and setting out
+• All of Europe: offline map, your own points, coordinates in the national grid of 45 countries (S-JTSK, British National Grid, Lambert-93, RD, LV95, ETRS89 / UTM…)
 • Official control points: Czechia, Slovakia, Austria, Switzerland, the Netherlands, France, Spain and three German states
-• Cadastre: Czechia, Slovakia, Poland, Austria, Switzerland, the Netherlands, France, Belgium (Flanders), Hungary, Slovenia
-• Precise terrain height: Czechia, Switzerland, France
-• In each country the app shows what it can do there the first time you start it
+• Cadastre on the map: Czechia, Slovakia, Poland, Austria, Switzerland, the Netherlands, France, Belgium (Flanders), Hungary, Slovenia
 
-BUILT FOR THE FIELD
-• Works offline, saves battery, readable in bright sun, one-handed and left-hand mode
-• In 9 languages: English, Czech, German, Polish, Spanish, Italian, French, Dutch and Portuguese
-• For students: practice tasks, point recognition and formulas
+FREE, NO ADS, NO ACCOUNT REQUIRED
+Start right away without an account. If you create one (a name and a password, no e-mail), your points are backed up and available on another phone. Your location and the camera image are processed only on the phone. The server receives anonymous usage records and error reports and, if you have an account, its data and a backup of your points (backup and usage records can be turned off). You can delete your account at any time in the app.
 
-BASICS AND PRO
-• Basics are free for good: finding points, map, cadastre, your own points, offsets, setting out from a list, calculator and more
-• Pro adds the axis, radial points, geo-photo, shared jobs for a company and accounts with roles
-• Pro is free — just request it straight from the app
+9 languages: English, Czech, German, Polish, Spanish, Italian, French, Dutch and Portuguese.
 
-DATA AND PRIVACY
-Survey points and cadastral data come from the open data of national mapping and cadastral agencies (e.g. ČÚZK in Czechia, BEV in Austria, swisstopo in Switzerland, IGN in France). The map is © OpenStreetMap contributors. You need an account (a name and a password, no e-mail). Your location and the camera image are processed only on the phone; the server receives account data, anonymous usage records, error reports and a backup of your points (can be turned off). No ads. You can delete your account at any time in the app.
+Survey points and cadastral data come from the open data of national mapping and cadastral agencies (e.g. ČÚZK in Czechia, BEV in Austria, swisstopo in Switzerland, IGN in France). The map is © OpenStreetMap contributors.
 ```
 
 ---
@@ -117,11 +103,12 @@ Used in *Testing / Production → Create release → Release notes*. The text go
 
 ```
 <en-US>
-• QTRIG now in English and 8 more languages
-• Simple mode: two big buttons, a map you move with a finger, step-by-step helpers
-• New point takes its height from the national terrain model where available
-• Coordinates in the national grid of 45 European countries; the app shows what each country publishes
-• Pro is free on request, straight from the app
+• Start without an account
+• New point with one tap, and "Measure more accurately" when it matters
+• The camera now shows points where they really are
+• In Czechia: find your plot by address, walk to its corners, see the boundary in the camera
+• More accurate Czech coordinates and heights
+• Larger text and buttons
 </en-US>
 ```
 
@@ -150,19 +137,18 @@ https://qtrig.pages.dev/account-deletion
 
 ## App access (instructions for the reviewer, in English)
 
-The app requires an account at start, so the reviewer needs the demo account.
+The app starts without an account; an account is optional (backup, company). Give the reviewer a demo account anyway:
 **App content → App access → All or some functionality is restricted → Add instructions:**
 
 - **Name:** Demo account
-- **Username / account code:** `SUQP2D36`
-- **Password:** `Geodet-Demo-2026`
+- **Username / account code, Password:** only in Play Console, never in this public repository
 - **Any other information required to access the app:**
 
 ```
-On the start screen tap "Sign in (I have an account code)", enter the account code and the password. The account is on the Basics plan — exactly what a regular user gets. The app switches to English automatically when the phone language is English. Finding official survey control points in the camera needs a location in a country that publishes them (e.g. Czechia, Austria, Switzerland, France); elsewhere in Europe the app shows the map, cadastre where available and the user's own points. Camera, location and motion permissions are requested when the AR view is opened.
+On the start screen tap "Start without an account". An account is optional (backup of points): tap "I already have an account" and enter the account code and the password. The app switches to English automatically when the phone language is English. Finding official survey control points in the camera needs a location in a country that publishes them (e.g. Czechia, Austria, Switzerland, France); elsewhere in Europe the app shows the map, cadastre where available and the user's own points. Camera, location and motion permissions are requested when they are first needed.
 ```
 
-⚠ Before submitting, check that the demo account still signs in (the password cannot be recovered).
+⚠ The old demo account was published here and stays in the repository history: create a new one and delete the old one.
 
 ---
 

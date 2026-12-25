@@ -32,7 +32,7 @@
             limity: [
                 'Délka rajónu nejvýše <b>1 000 m</b> (Návod pro obnovu katastrálního operátu a převod, ČÚZK — pomocné měřické body).',
                 'Délka rajónu nemá výrazně přesáhnout vzdálenost k orientacím; řetězení volných rajónů omez na minimum (přesné podmínky viz Návod, kap. o pomocných bodech).',
-                'Pomocný bod pro katastr: souřadnice s kódem kvality dle dosažené mxy (kód 3 = mxy ≤ 0,14 m, vyhl. č. 357/2013 Sb., příl. 13).'
+                'Pomocný bod pro katastr zaměř přístrojem s požadovanou přesností (mxy ≤ 0,14 m, vyhl. č. 357/2013 Sb., příl. 13).'
             ],
             pozn: 'V appce: nový bod ulož přes „Nový bod" a délku/směr si ověř nástrojem Kalkulačka (rajón) nebo Oměrné.'
         },
@@ -48,7 +48,7 @@
             ],
             limity: [
                 'Známé body voleny OKOLO stanoviska (ne všechny v jednom směru); určované body nemají ležet daleko vně obrazce připojovacích bodů.',
-                'Opravy (residua) na připojovacích bodech drž v mezích odpovídajících třídě přesnosti — pro katastr kód 3: mxy ≤ 0,14 m (vyhl. č. 357/2013 Sb., příl. 13).'
+                'Opravy (residua) na připojovacích bodech drž v mezích odpovídajících třídě přesnosti — pro katastr mxy ≤ 0,14 m (vyhl. č. 357/2013 Sb., příl. 13).'
             ],
             pozn: 'V appce: obdobou je „AR resekce" (poloha ze záměr na známé body) — orientační, bez přesnosti totální stanice.'
         },
@@ -64,7 +64,7 @@
                 'Kancelář: výpočet souřadnic, porovnání oměrných, doplnění náčrtu.'
             ],
             limity: [
-                'Katastr — kód kvality dle souřadnicové střední chyby mxy: <b>kód 3 ≤ 0,14 m</b>, kód 4 ≤ 0,26 m, kód 5 ≤ 0,50 m (vyhl. č. 357/2013 Sb., příl. 13).',
+                'Katastr — nově zaměřené body: souřadnicová střední chyba <b>mxy ≤ 0,14 m</b> (vyhl. č. 357/2013 Sb., příl. 13).',
                 'Rozdíl kontrolní oměrné vs. délky ze souřadnic drž v mezní odchylce délky dle přílohy 13 katastrální vyhlášky (závisí na velikosti délky).',
                 'Orientace na konci stanoviska se nesmí od začátku lišit nad mez pro daný přístroj/třídu (typicky jednotky mgon).'
             ],
@@ -121,7 +121,7 @@
                 'Hodnota <b>PDOP při měření nemá překročit 7,0</b> (tamtéž).',
                 'Vyhýbej se měření u zdí, aut, pod stromy — multipath dělá chyby, které průměrování neodhalí.'
             ],
-            pozn: 'V appce: kvalitu GNSS hlídá panel GPS + QC inspektor; telefon ale NENÍ geodetická aparatura — RTK přesnost nečekej.'
+            pozn: 'V appce: kvalitu GNSS hlídá panel GPS; telefon ale NENÍ geodetická aparatura — RTK přesnost nečekej.'
         },
         {
             id: 'protinani', t: 'Protínání vpřed / zpět',
@@ -143,7 +143,7 @@
             id: 'vytyceni', t: 'Vytyčení hranice pozemku',
             kdy: 'Přenesení hranice z katastru do terénu. Zeměměřická činnost s předepsaným postupem a dokumentací (vyhl. č. 357/2013 Sb., § 87–90).',
             kroky: [
-                'Podklady: údaje katastru (souřadnice lomových bodů, kód kvality, ZPMZ/GP v místě).',
+                'Podklady: údaje katastru (souřadnice lomových bodů, ZPMZ/GP v místě).',
                 'Zvol vytyčovací síť/stanoviska (bodové pole, pomocné body, GNSS).',
                 'Vytyč lomové body hranice; označ je předepsaným způsobem (mezník, hřeb, plast. znak…).',
                 'KONTROLA: oměrné mezi vytyčenými body vs. hodnoty ze souřadnic; případně kontrolní zaměření.',
@@ -151,7 +151,7 @@
                 'Vyhotov vytyčovací náčrt + protokol o vytyčení a předej je (kopie i katastrálnímu pracovišti přes dokumentaci).'
             ],
             limity: [
-                'Přesnost vytyčení odpovídá kódu kvality vytyčovaných bodů — u kódu 3 pracuj v režimu mxy ≤ 0,14 m (vyhl. č. 357/2013 Sb., příl. 13).',
+                'Přesnost vytyčení odpovídá přesnosti vytyčovaných bodů — u nově zaměřených pracuj v režimu mxy ≤ 0,14 m (vyhl. č. 357/2013 Sb., příl. 13).',
                 'Vytyčení ověřuje ÚOZI; bez ověření nemá listinné účinky.'
             ],
             pozn: 'V appce: „Vytyčovací checklist" tě navede na body a pohlídá odškrtání + foto; oměrné zkontroluje nástroj „Oměrné / kontrola".'
@@ -171,9 +171,9 @@
                 'Mobilní GNSS má systematickou chybu, kterou jedno průměrování neodstraní — reálné minimum je ~±0,2 m i při dlouhém měření; odhad ± u bodu je poctivý, centimetrům nevěř.',
                 'Mezi sezeními re-okupace/kampaně drž odstup ALESPOŇ ~1 hodinu (jiná konstelace družic) — stejná zásada jako u opakovaného určení RTK (vyhl. č. 31/1995 Sb., příl. 9, analogicky).',
                 'DGPS korekce platí jen do ~2–3 km od základny a jen pro body měřené v době jejího běhu; základna nesmí ležet na bodu měřeném mobilem.',
-                'Výsledky NEJSOU určení pro katastr (kód 3 vyžaduje mxy ≤ 0,14 m, vyhl. č. 357/2013 Sb., příl. 13) — telefon nenahradí geodetickou aparaturu.'
+                'Výsledky NEJSOU určení pro katastr (ten vyžaduje mxy ≤ 0,14 m, vyhl. č. 357/2013 Sb., příl. 13) — telefon nenahradí geodetickou aparaturu.'
             ],
-            pozn: 'Nástroje najdeš v Nástroje → Měření. Kvalitu ohlídá i QC inspektor (kód kvality po měření); výšky z GPS jsou elipsoidické → Bpv řeší appka undulací, ale ber je jen orientačně.'
+            pozn: 'Nástroje najdeš v Nástroje → Měření. Výšky z GPS jsou elipsoidické → Bpv řeší appka undulací, ale ber je jen orientačně.'
         }
     ];
 

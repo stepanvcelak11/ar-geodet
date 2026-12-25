@@ -58,7 +58,7 @@ def staticke():
     ok('T4 karta bodu: 4 akce = mřížka 2×2 (pravidlo zůstává pro karty se 4 akcemi)', '#ag-kb-acts:has(> button:nth-child(4)){display:grid' in src('js/karta-bodu-plus.js'))
     ok('T5 stavovy-pruh: AGSpojeni + obal fetch', 'window.AGSpojeni' in src('js/stavovy-pruh.js') and "__agSpoj" in src('js/stavovy-pruh.js') and "t: 'Signál slabý'" in src('js/stavovy-pruh.js'))
     ok('T5 logika: pilulka po 15 s bez odpovědi', 'Body z ČÚZK nedošly' in src('js/logika.js'))
-    ok('T6 qc-engine a vyska-gps přes AGJazyk.t()', "T('horší než kód 5')" in src('js/qc-engine.js') and "T('Proč?')" in src('js/qc-engine.js') and "T('Výška terénu DMR 5G')" in src('js/vyska-gps.js'))
+    ok('T6 vyska-gps přes AGJazyk.t()', "T('Výška terénu DMR 5G')" in src('js/vyska-gps.js'))
     core = json.load(io.open(os.path.join(ROOT, 'data', 'jazyky.json'), encoding='utf-8'))
     n = len(core['poradi']); ifr = core['poradi'].index('fr'); iit = core['poradi'].index('it')
     same = [r[0] for r in core['re'] if r[1 + ifr] == r[1 + iit]]
@@ -183,7 +183,7 @@ async def beh(url):
         await V.cekej(page, "document.body.classList.contains('app-started')", 40)
         await page.wait_for_timeout(2000)
         lab = await page.evaluate("""() => [...document.querySelectorAll('#dock .dock-btn > span:not(.dock-fab)')].map(s => { const rg = document.createRange(); rg.selectNodeContents(s); return {t: s.textContent.trim(), lines: rg.getClientRects().length, fs: getComputedStyle(s).fontSize}; })""")
-        ok('T4 dok 130 %: „Nástroje“ a „Nastavení“ na jednom řádku (popisek 12 px, chip 67 px)', all(l['lines'] == 1 for l in lab if l['t'] in ('Nástroje', 'Nastavení')) and all(abs(float(l['fs'].replace('px', '')) - 12) < 0.2 for l in lab), lab)
+        ok('T4 dok 130 %: „Nástroje“ a „Nastavení“ na jednom řádku (popisek 12 px × 1,2, v448)', all(l['lines'] == 1 for l in lab if l['t'] in ('Nástroje', 'Nastavení')) and all(abs(float(l['fs'].replace('px', '')) - 14.4) < 0.2 for l in lab), lab)
         await ctx.close()
 
         print('--- T6 angličtina: Nový bod bez češtiny ---')

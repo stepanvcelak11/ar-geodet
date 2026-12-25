@@ -93,7 +93,12 @@
             startLive(ov);
 
             var err = ov.querySelector('#agr-err');
-            ov.querySelector('#agr-back').onclick = function () { ov.remove(); showGate(); };
+            ov.querySelector('#agr-back').onclick = function () {
+                ov.remove();
+                // zakládá účet člověk, který už appku bez účtu používá → zpět do appky, ne na bránu
+                try { var f0 = window.AGUcty && AGUcty.getFirm(); if (f0 && f0.lokalniNahled && document.body.classList.contains('app-started')) return; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty-okna:zpet'); }
+                showGate();
+            };
             var busy = false;
             ov.querySelector('#agr-go').onclick = function () {
                 if (busy) return;

@@ -55,6 +55,7 @@ EXTRA_ASSETS = [
     # stazeni online (DICT_CACHE) a stahuje je odlozeny js/zeme-svet.js az po startu — kdo appku nainstaloval
     # a hned jel do terenu bez signalu, mel vysku z GPS bez EGM2008 (v Brne o 1,7 m vedle) a nepoznal zemi.
     './data/egm2008.bin',          # ~740 kB, js/zeme-svet.js (AGGeoid)
+    './data/cz-mrizka.bin',        # 46 kB, js/souradnice-cz.js: oprava S-JTSK a vyska CR-2005 (bez signalu nutna)
     './data/zeme-hranice.json',    # ~160 kB, js/zeme-svet.js → js/sour-zeme.js urciZemi()
     './data/mapa-dily.json',       # js/mapa-vektor.js: dil mapy velkych zemi (DE, FR…) — offline jinak spatny soubor
     # STYLOPISY ODLOZENYCH NASTROJU: v index.html uz nejsou (blokovaly by
