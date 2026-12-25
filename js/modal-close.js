@@ -123,7 +123,7 @@
             // měly textové „Zavřít“ (66×44), Náčrt/Tachymetrie hranaté × (36 px), Počasí × VLEVO.
             // Teď dostanou tentýž křížek jako ostatní okna, jen vložený do jejich hlavičky (ne absolutně).
             '.agmc-x.agmc-in{position:relative !important;top:auto !important;right:auto !important;left:auto !important;',
-            '  width:44px !important;height:44px !important;min-height:44px !important;border-radius:50% !important;padding:0 !important;',
+            '  width:40px !important;height:40px !important;min-height:40px !important;border-radius:50% !important;padding:0 !important;',
             '  flex:none;margin:0;font-size:0 !important;order:99;}',
             // HLAVNÍ AKCE DOLE U PALCE (24. 9. 2026, druhá půlka n1): okno nástroje, kde je hlavní tlačítko
             // hned nad posledním „Zavřít“ (Výška objektu: formulář, „Spustit zaměřování“, Zavřít), mělo obě

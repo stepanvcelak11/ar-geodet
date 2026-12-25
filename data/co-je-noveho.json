@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 449,
+   "datum": "2026-12-26",
+   "nadpis": "Méně na obrazovce, trasa po cestách, hranice i v cizině",
+   "body": [
+    "<b>Navigace</b> vede po cestách a ulicích. Dvory a zahrady obchází, a když to jinak nejde, řekne ti to.",
+    "<b>Hranice v kameře</b> mají jeden vypínač. Vypnuto znamená pryč z kamery i z mapy.",
+    "Hranice pozemků fungují i ve Francii, Nizozemsku, Norsku, Finsku, Estonsku, Chorvatsku, Polsku, Vlámsku a Severním Porýní-Vestfálsku.",
+    "<b>Zakázky</b> máš v pravém sloupci na jedno klepnutí, s počtem bodů a vzdáleností.",
+    "<b>Karta bodu</b> je přehlednější a ovládání má zase původní velikost."
+   ]
+  },
+  {
    "v": 448,
    "datum": "2026-12-25",
    "nadpis": "Můj pozemek, hranice v kameře a přesnější body",

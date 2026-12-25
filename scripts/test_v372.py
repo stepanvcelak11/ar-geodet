@@ -183,7 +183,7 @@ async def beh(url):
         await V.cekej(page, "document.body.classList.contains('app-started')", 40)
         await page.wait_for_timeout(2000)
         lab = await page.evaluate("""() => [...document.querySelectorAll('#dock .dock-btn > span:not(.dock-fab)')].map(s => { const rg = document.createRange(); rg.selectNodeContents(s); return {t: s.textContent.trim(), lines: rg.getClientRects().length, fs: getComputedStyle(s).fontSize}; })""")
-        ok('T4 dok 130 %: „Nástroje“ a „Nastavení“ na jednom řádku (popisek 12 px × 1,2, v448)', all(l['lines'] == 1 for l in lab if l['t'] in ('Nástroje', 'Nastavení')) and all(abs(float(l['fs'].replace('px', '')) - 14.4) < 0.2 for l in lab), lab)
+        ok('T4 dok 130 %: „Nástroje“ a „Nastavení“ na jednom řádku (popisek 12 px, v449 zpět na předchozí velikosti)', all(l['lines'] == 1 for l in lab if l['t'] in ('Nástroje', 'Nastavení')) and all(abs(float(l['fs'].replace('px', '')) - 12) < 0.2 for l in lab), lab)
         await ctx.close()
 
         print('--- T6 angličtina: Nový bod bez češtiny ---')

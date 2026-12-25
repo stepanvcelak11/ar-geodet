@@ -40,11 +40,11 @@
             '#' + BTN_ID + '{position:fixed;right:max(16px,env(safe-area-inset-right,0px));',
             '  --ag-vc-bottom:calc(max(6px,env(safe-area-inset-bottom,0px)) + 28px);',
             '  bottom:var(--ag-vc-bottom);z-index:9000;',
-            '  width:62px;height:62px;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;',
+            '  width:54px;height:54px;padding:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2px;',
             '  border:1px solid var(--glass-border,rgba(255,255,255,0.10));border-radius:50%;',
             '  background:var(--glass-bg,rgba(24,28,33,0.84));backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);',
             '  opacity:var(--panel-opacity,0.85);',
-            '  color:var(--text-color,#eceef2);font:600 12px/1.1 var(--font-ui,system-ui),sans-serif;letter-spacing:.02em;',
+            '  color:var(--text-color,#eceef2);font:600 8px/1.1 var(--font-ui,system-ui),sans-serif;letter-spacing:.02em;',
             // touch-action:none = tah po kroužku patří NÁM, prohlížeč z něj neudělá rolování
             // ani gesto zpět (bez toho iOS tah do strany sebere a přepnutí se nekoná)
             '  cursor:pointer;box-shadow:var(--shadow-1,0 1px 3px rgba(0,0,0,0.5));touch-action:none;}',

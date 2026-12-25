@@ -193,9 +193,14 @@ async def beh(url):
         dlg = await page.evaluate("() => { const d = document.querySelector('.ag-dlg-overlay.open'); const t = d ? d.textContent.split(/\\s+/).join(' ').slice(0, 120) : ''; document.querySelectorAll('.ag-dlg-overlay').forEach(o => o.remove()); return t; }")
         if dlg: print('    (dialog zavřen: %s)' % dlg)
         await page.evaluate("() => { document.querySelectorAll('.modal-overlay').forEach(m => { if (m.id !== 'manage-modal') m.style.display = 'none'; }); }")
+        # Stav se čte HNED po první dávce (MutationObserver), ne po pevných 250 ms: další dávky jdou
+        # v nečinnosti a na pomalém stroji v CI jich do té doby stihlo být pět (150 řádků, 25. 12. 2026).
+        await page.evaluate("""() => { window._c0 = null; const l = document.getElementById('manage-list'), o = new MutationObserver(() => {
+            const rows = l.querySelectorAll('.cp-item').length; if (!rows) return; o.disconnect(); const m = l.querySelector('.mng-more'); window._c0 = { rows: rows, more: !!m, txt: m ? m.textContent : '' }; });
+            o.observe(l, { childList: true, subtree: true }); }""")
         await page.tap('#dock button:has-text("Body")')
-        await page.wait_for_timeout(250)
-        c0 = await page.evaluate("() => ({ rows: document.querySelectorAll('#manage-list .cp-item').length, more: !!document.querySelector('#manage-list .mng-more'), txt: (document.querySelector('#manage-list .mng-more') || {}).textContent || '' })")
+        await page.wait_for_function('window._c0', timeout=8000)
+        c0 = await page.evaluate('window._c0')
         ok('C1 hned po otevření je postavená první dávka (zlomek z 200) a zástupce „dalších N bodů…"', 0 < c0['rows'] <= 100 and c0['more'] and 'dalších' in c0['txt'], c0)
         await page.wait_for_timeout(2500)
         c1 = await page.evaluate("() => ({ rows: document.querySelectorAll('#manage-list .cp-item').length, more: !!document.querySelector('#manage-list .mng-more') })")

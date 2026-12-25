@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 449,
+     "datum": "2026-12-26",
+     "nadpis": "Mniej na ekranie, trasa drogami, granice za granicą",
+     "body": [
+      "<b>Nawigacja</b> prowadzi drogami i ulicami. Omija podwórka i ogrody, a gdy nie ma innej drogi, mówi o tym.",
+      "<b>Granice w kamerze</b> mają jeden przełącznik. Wyłączone znikają z kamery i z mapy.",
+      "Granice działek działają też we Francji, Holandii, Norwegii, Finlandii, Estonii, Chorwacji, Polsce, Flandrii i Nadrenii Północnej-Westfalii.",
+      "<b>Zlecenia</b> są w prawej kolumnie pod jednym dotknięciem, z liczbą punktów i odległością.",
+      "<b>Karta punktu</b> jest czytelniejsza, a przyciski mają znów dawny rozmiar."
+     ]
+    },
+    {
      "v": 448,
      "datum": "2026-12-25",
      "nadpis": "Moja działka, granice w kamerze i dokładniejsze punkty",
