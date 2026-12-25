@@ -25,7 +25,7 @@
 //    Nový klíč v `set` = přidej i řádek do LABELS, jinak se ve srovnání neukáže.
 //
 // 2) PROFIL ZAŘÍZENÍ (Nastavení → Údržba): export a import kalibrace telefonu
-//    do souboru .agdev — zorný úhel kamery (fovH/fovV), výška očí, korekce severu
+//    do souboru .agdev — záběr kamery (fovKam), výška očí, korekce severu
 //    a pojmenované profily kalibrace z js/calib-profiles.js. Nový telefon v partě
 //    se tak nastaví jedním souborem místo měření FOV od nuly.
 //    Body, zakázky ani účty v tom NEJSOU (na to je záloha a .argeo).
@@ -812,8 +812,7 @@
         var out = {
             format: 'ag-device-profile',
             v: 1,
-            fovH: (+v.fovH) || null,
-            fovV: (+v.fovV) || null,
+            fovKam: window.AGProjekce ? AGProjekce.zaber() : null,
             eyeHeight: (+v.eyeHeight) || null,
             headingOffset: headingOffset(),
             calibProfiles: null
@@ -829,7 +828,7 @@
     function deviceSummary() {
         var d = collectDevice();
         var parts = [];
-        parts.push(T('zorný úhel') + ' <b>' + (d.fovH ? d.fovH + '×' + (d.fovV || '?') + '°' : T('neurčen')) + '</b>');
+        parts.push(T('zorný úhel') + ' <b>' + (d.fovKam ? d.fovKam + '°' : T('neurčen')) + '</b>');
         parts.push(T('výška očí') + ' <b>' + (d.eyeHeight ? String(d.eyeHeight).replace('.', ',') + ' m' : T('neurčena')) + '</b>');
         parts.push(T('korekce severu') + ' <b>' + (Math.round(d.headingOffset * 10) / 10).toString().replace('.', ',') + '°</b>');
         var n = (d.calibProfiles && d.calibProfiles.length) || 0;
@@ -860,7 +859,7 @@
             try { d = JSON.parse(String(fr.result)); } catch (e) { toast('Soubor nejde přečíst'); return; }
             if (!d || d.format !== 'ag-device-profile') { toast('To není profil zařízení (.agdev)'); return; }
             var ask = T('Přepsat kalibraci TOHOTO telefonu?') + '\n\n'
-                + T('zorný úhel:') + ' ' + (d.fovH || '?') + '×' + (d.fovV || '?') + '°\n'
+                + T('zorný úhel:') + ' ' + (d.fovKam || '?') + '°\n'
                 + T('výška očí:') + ' ' + (d.eyeHeight || '?') + ' m\n'
                 + T('korekce severu:') + ' ' + (Math.round((d.headingOffset || 0) * 10) / 10) + '°\n'
                 + T('uložené kalibrace:') + ' ' + ((d.calibProfiles && d.calibProfiles.length) || 0) + '\n\n'
@@ -872,8 +871,7 @@
         function nahrajProfil(d) {
             var v = vis();
             if (v) {
-                if (d.fovH) v.fovH = +d.fovH;
-                if (d.fovV) v.fovV = +d.fovV;
+                if (d.fovKam && window.AGProjekce) AGProjekce.nastavZaber(d.fovKam);
                 if (d.eyeHeight) v.eyeHeight = +d.eyeHeight;
                 try {
                     if (typeof setStoredData === 'function') setStoredData('arVisSettings12', JSON.stringify(v));
@@ -892,7 +890,7 @@
                 try { lsSet('agCalibProfiles', JSON.stringify(d.calibProfiles)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'profily:nahrajProfil'); }
             }
             // posuvníky v panelu dorovnat, ať tam nesvítí stará čísla
-            if (v) { setControl('s-fovh', v.fovH || 90); setControl('s-fovv', v.fovV || 75); if (v.eyeHeight) setControl('s-eyeh', v.eyeHeight); }
+            if (v) { if (v.eyeHeight) setControl('s-eyeh', v.eyeHeight); }
             renderDevice();
             toast('Profil zařízení nahrán');
         }

@@ -453,10 +453,7 @@
         var down;
         if (eO != null && eP != null) down = (eO + eyeH) - (eP - depth);   // reálný terén (DMR 5G)
         else down = eyeH + depth;                                          // degradace: rovný terén
-        var vV = Math.atan2(down, Math.max(dist, 0.5)) * R2D - pj.pitch;
-        var uH = diff;
-        if (pj.roll) { var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll); var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        return AGProjekce.bod(dist, diff, down, pj, vOff);
     }
     var _lastH = null, _lastP = null, _lastLat = null, _lastLng = null, _lastR = null, _lastRad = null;
     function arLoop() {
@@ -495,8 +492,8 @@
                 if (Math.min(da, db) > rad) continue;
                 var pa = projUnder(b[i].lat, b[i].lng, (b[i].z != null && b[i].z < 0 && nt.hloubka_m == null ? Math.abs(b[i].z) : depth), oLL, hd, pj, eyeH, vOff);
                 var pb = projUnder(b[i + 1].lat, b[i + 1].lng, (b[i + 1].z != null && b[i + 1].z < 0 && nt.hloubka_m == null ? Math.abs(b[i + 1].z) : depth), oLL, hd, pj, eyeH, vOff);
-                if (Math.abs(pa.diff) > 100 || Math.abs(pb.diff) > 100) continue;
-                html += '<line x1="' + pa.x.toFixed(2) + '" y1="' + pa.y.toFixed(2) + '" x2="' + pb.x.toFixed(2) + '" y2="' + pb.y.toFixed(2)
+                var u = AGProjekce.usecka(pa, pb); if (!u) continue;
+                html += '<line x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2) + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2)
                     + '" stroke="' + col + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3" opacity="0.9" vector-effect="non-scaling-stroke"/>';
             }
         });

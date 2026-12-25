@@ -3,10 +3,10 @@
 // jen za běhu vkládá UI do existujícího modálu Kompasu. Načítá se jako poslední skript.
 //
 // Co umí:
-//   Ukládání pojmenovaných profilů kalibrace {název, headingOffset, fovH, fovV}.
+//   Ukládání pojmenovaných profilů kalibrace {název, headingOffset, zaber}.
 //   Hodnoty čte/nastavuje VÝHRADNĚ přes ověřené globály:
 //     - korekce severu: userHeadingOffset (čtení) + nudgeHeadingOffset/resetHeadingOffset
-//     - zorný úhel: visSettings.fovH / visSettings.fovV + setStoredData('arVisSettings12')
+//     - zorný úhel: AGProjekce.nastavZaber() — jeden údaj telefonu
 //   Profily v localStorage pod klíčem "agCalibProfiles".
 //   UI: sekce v #compass-modal (.modal-body) — uložit aktuální profil, seznam profilů
 //       s tlačítky "Použít" a "Smazat".
@@ -43,14 +43,9 @@
         try { return (typeof userHeadingOffset !== 'undefined' && isFinite(userHeadingOffset)) ? (((userHeadingOffset % 360) + 360) % 360) : 0; }
         catch (e) { return 0; }
     }
-    function getFovH() {
-        try { return (typeof visSettings !== 'undefined' && visSettings && isFinite(visSettings.fovH)) ? visSettings.fovH : 90; }
-        catch (e) { return 90; }
-    }
-    function getFovV() {
-        try { return (typeof visSettings !== 'undefined' && visSettings && isFinite(visSettings.fovV)) ? visSettings.fovV : 75; }
-        catch (e) { return 75; }
-    }
+    // jeden stálý údaj telefonu (úhel delší strany obrazu, js/ar-projekce.js); staré profily mají fovH/fovV pro
+    // pevných 90° a zorný úhel z nich brát nejde
+    function getZaber() { return window.AGProjekce ? AGProjekce.zaber() : 67; }
 
     // Nastav korekci severu na absolutní hodnotu pomocí relativního nudge (žádná nová "magie").
     function applyHeadingOffset(target) {
@@ -68,28 +63,8 @@
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'calib-profiles:applyHeadingOffset'); }
     }
 
-    function applyFov(fovH, fovV) {
-        try {
-            if (typeof visSettings === 'undefined' || !visSettings) return;
-            if (isFinite(fovH)) visSettings.fovH = Math.max(40, Math.min(120, fovH));
-            if (isFinite(fovV)) visSettings.fovV = Math.max(40, Math.min(130, fovV));
-            if (typeof setStoredData === 'function') setStoredData('arVisSettings12', JSON.stringify(visSettings));
-            // AR čte visSettings.fov* každý snímek → projeví se živě; jen pro jistotu:
-            if (typeof applyVisualSettings === 'function') applyVisualSettings();
-        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'calib-profiles:applyFov'); }
-        // synchronizace posuvníků v Nastavení, ať hodnoty sedí
-        syncSlider('s-fovh', 's-fovh-val', getFovH());
-        syncSlider('s-fovv', 's-fovv-val', getFovV());
-    }
+    function applyFov(z) { if (window.AGProjekce && isFinite(z) && z > 0) AGProjekce.nastavZaber(z); }
 
-    function syncSlider(slId, lblId, val) {
-        try {
-            var sl = document.getElementById(slId);
-            if (sl) sl.value = val;
-            var lbl = document.getElementById(lblId);
-            if (lbl) lbl.innerText = val;
-        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'calib-profiles:syncSlider'); }
-    }
 
     // --------------------------------------------------------------------------------
     // Akce
@@ -125,8 +100,7 @@
             var prof = {
                 name: name,
                 headingOffset: getHeadingOffset(),
-                fovH: getFovH(),
-                fovV: getFovV(),
+                zaber: getZaber(),
                 t: Date.now()
             };
             var idx = -1;
@@ -156,14 +130,14 @@
         for (var i = 0; i < list.length; i++) { if (list[i] && list[i].name === name) { p = list[i]; break; } }
         if (!p) return;
         if (typeof p.headingOffset === 'number') applyHeadingOffset(p.headingOffset);
-        applyFov(p.fovH, p.fovV);
+        applyFov(p.zaber);
         // obnov zobrazení korekce v modálu kompasu
         try { if (typeof updateHeadingOffsetVal === 'function') updateHeadingOffsetVal(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'calib-profiles:useProfile'); }
         renderList();
         alertMsg({
             title: 'Profil použit',
             message: '<b>' + escapeHtml(p.name) + '</b> nastaven: korekce ' + escapeHtml(fmtOffset(p.headingOffset || 0)) +
-                ', záběr ' + (p.fovH || 90) + '×' + (p.fovV || 75) + '°. V terénu dolaď podle reality.'
+                ', záběr ' + Math.round(p.zaber || 67) + '°. V terénu dolaď podle reality.'
         });
     }
 
@@ -193,7 +167,7 @@
         }
         listEl.innerHTML = list.map(function (p) {
             var nm = escapeHtml(p && p.name ? p.name : 'Profil');
-            var meta = 'korekce ' + escapeHtml(fmtOffset(p && p.headingOffset || 0)) + ' · záběr ' + (p && p.fovH || 90) + '×' + (p && p.fovV || 75) + '°';
+            var meta = 'korekce ' + escapeHtml(fmtOffset(p && p.headingOffset || 0)) + ' · záběr ' + Math.round(p && p.zaber || 67) + '°';
             return '<div class="ag-cp-item">' +
                 '<div class="ag-cp-info"><span class="ag-cp-name">' + nm + '</span><span class="ag-cp-meta">' + meta + '</span></div>' +
                 '<div class="ag-cp-acts">' +

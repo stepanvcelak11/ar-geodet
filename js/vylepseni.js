@@ -448,19 +448,12 @@
     function normDeg(v) { return ((v % 360) + 360) % 360; }
     function getHeading() { try { return (typeof currentHeading !== 'undefined' && isFinite(currentHeading)) ? normDeg(currentHeading) : null; } catch (e) { return null; } }
     function getOffset() { try { let v = (typeof userHeadingOffset !== 'undefined') ? userHeadingOffset : 0; v = ((v + 180) % 360 + 360) % 360 - 180; return Math.round(v); } catch (e) { return 0; } }
-    function getFov() { try { return (typeof visSettings !== 'undefined' && visSettings.fovH) ? visSettings.fovH : 90; } catch (e) { return 90; } }
+    function getFov() { return window.AGProjekce ? Math.round(AGProjekce.fov().h) : 34; }
 
     function nudgeNorth(d) { try { if (typeof nudgeHeadingOffset === 'function') nudgeHeadingOffset(d); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'vylepseni:nudgeNorth'); } renderCalib(); }
     function resetNorth() { try { if (typeof resetHeadingOffset === 'function') resetHeadingOffset(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'vylepseni:resetNorth'); } renderCalib(); }
     function setFov(v) {
-        v = Math.max(40, Math.min(120, v));
-        try {
-            if (typeof visSettings !== 'undefined') visSettings.fovH = v;
-            if (typeof setStoredData === 'function') setStoredData('arVisSettings12', JSON.stringify(visSettings));
-        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'vylepseni:setFov'); }
-        // sync s posuvníkem v Nastavení, ať to spolu sedí
-        const sl = document.getElementById('s-fovh'); if (sl) sl.value = v;
-        const lbl = document.getElementById('s-fovh-val'); if (lbl) lbl.innerText = v;
+        if (window.AGProjekce) AGProjekce.nastavSirku(Math.max(20, Math.min(120, v)));   // uloží a srovná i posuvník v Nastavení
         renderCalib();
     }
 

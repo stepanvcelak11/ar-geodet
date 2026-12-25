@@ -643,14 +643,8 @@
     // Projekce bodu na obrazovku — stejná matematika, jakou používá appka
     // (window._arProj plní grafika.js každý snímek), včetně terénu pod bodem.
     function projAR(lat, lng, heading, pj, eyeH, vOff) {
-        var d = dist(uLat(), uLng(), lat, lng);
-        var b = brg(uLat(), uLng(), lat, lng);
-        var diff = ((b - heading + 540) % 360) - 180;
-        var dz = 0;
-        try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { swallow(e, 'prohlidka:projAR'); }
-        var uH = diff, vV = Math.atan2(eyeH - dz, Math.max(d, 0.5)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) { var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll); var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: d };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'prohlidka:projAR'); }
+        return AGProjekce.zem(lat, lng, { lat: uLat(), lng: uLng(), heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
     var _lastH = null, _lastP = null, _lastLat = null, _lastLng = null;
     function arLoop() {
@@ -690,15 +684,13 @@
                     if (blizko > 160) continue;
                     var pa = projAR(r[k].lat, r[k].lng, heading, pj, eyeH, vOff);
                     var pb = projAR(r[k + 1].lat, r[k + 1].lng, heading, pj, eyeH, vOff);
-                    if (Math.abs(pa.diff) > 100 || Math.abs(pb.diff) > 100) continue;
-                    // Úsek celý mimo obraz nemá cenu kreslit; a kdyby se projekce
-                    // z nesmyslných dat utrhla, tohle ji udrží u obrazovky.
-                    if ((pa.y < -60 && pb.y < -60) || (pa.y > 160 && pb.y > 160)) continue;
+                    // Úsek celý mimo obraz nemá cenu kreslit; za kamerou se ořízne.
+                    var u = AGProjekce.usecka(pa, pb); if (!u) continue;
                     // Dál = slabší a tenčí. Blízká hranice, o kterou tu jde, je nejsilnější.
                     var sila = blizko > 120 ? 2.0 : (blizko > 60 ? 2.6 : 3.2);
                     var kryti = blizko > 120 ? 0.62 : (blizko > 60 ? 0.82 : 0.98);
-                    var geom = ' x1="' + pa.x.toFixed(2) + '" y1="' + pa.y.toFixed(2)
-                        + '" x2="' + pb.x.toFixed(2) + '" y2="' + pb.y.toFixed(2) + '"';
+                    var geom = ' x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2)
+                        + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2) + '"';
                     obrys += '<line' + geom + ' stroke="rgba(2,10,18,0.85)" stroke-width="' + (sila + 3).toFixed(1)
                         + '" stroke-linecap="round" opacity="' + (kryti * 0.8).toFixed(2) + '" vector-effect="non-scaling-stroke"/>';
                     cary += '<line' + geom + ' stroke="' + EDGE + '" stroke-width="' + sila.toFixed(1)
@@ -712,7 +704,7 @@
             var dc = dist(uLat(), uLng(), c.lat, c.lng);
             if (dc > 160) continue;
             var pc = projAR(c.lat, c.lng, heading, pj, eyeH, vOff);
-            if (Math.abs(pc.diff) > 55) continue;
+            if (!pc.pred || pc.x < -30 || pc.x > 130) continue;
             if (pc.y < -20 || pc.y > 130) continue;
             var t2 = esc(p.cislo) + (p.vymera ? ('  ·  ' + Number(Math.round(p.vymera)).toLocaleString('cs-CZ') + ' m²') : '');
             var fs = px(14.5 * _fscale);                       // výška písma

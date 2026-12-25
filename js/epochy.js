@@ -461,7 +461,7 @@
                 document.getElementById('ag-ep-x').value = agFmtPresne(s.x);
                 if (c.altitude != null && isFinite(c.altitude)) {
                     var und = 0; try { und = GeoCore.geoidUndulation(c.latitude, c.longitude) || 0; } catch (e2) { self.AG && AG.swallow(e2, 'epochy:463'); }
-                    document.getElementById('ag-ep-z').value = (c.altitude - und).toFixed(2);
+                    document.getElementById('ag-ep-z').value = (agVyskaElips(c) - und).toFixed(2);
                 }
                 var srcEl = document.getElementById('ag-ep-src'); if (srcEl) srcEl.value = 'mobil (orientační)';
                 var acc = (c.accuracy != null && isFinite(c.accuracy)) ? Math.round(c.accuracy) : null;

@@ -355,12 +355,8 @@
     var _arCv = null, _arRAF = null, _arIdleT = 0, _last = null;
     function haveUser() { try { return typeof userLat === 'number' && isFinite(userLat) && typeof userLng === 'number' && isFinite(userLng); } catch (e) { return false; } }
     function projAR(lat, lng, heading, pj, eyeH, vOff) {
-        var dist = getDistance(userLat, userLng, lat, lng), bearing = getBearing(userLat, userLng, lat, lng);
-        var diff = ((bearing - heading + 540) % 360) - 180;
-        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { swallow(e, 'projAR'); }
-        var uH = diff, vV = Math.atan2(eyeH - dz, Math.max(dist, 0.3)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) { var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll); var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'nacrt-na-mapu:projAR'); }
+        return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
     function ensureArCanvas() {
         var ov = byId('ar-overlay'); if (!ov) return null;
@@ -417,13 +413,13 @@
             for (var c = 0; c <= cols; c++) {
                 var px = iw * c / cols, py = ih * r / rows, w = S.T.fwd(px, py), ll = toLL(w.e, w.n);
                 var q = projAR(ll.lat, ll.lng, heading, pj, eyeH, vOff);
-                grid[r][c] = { sx: px * k, sy: py * k, x: q.x * W / 100, y: q.y * H / 100, diff: q.diff, dist: q.dist };
+                grid[r][c] = { sx: px * k, sy: py * k, x: q.x * W / 100, y: q.y * H / 100, pred: q.pred && q.kam.f > 0.3, dist: q.dist };
             }
         }
         for (var r2 = 0; r2 < rows; r2++) for (var c2 = 0; c2 < cols; c2++) {
             var p00 = grid[r2][c2], p10 = grid[r2][c2 + 1], p01 = grid[r2 + 1][c2], p11 = grid[r2 + 1][c2 + 1];
             var ps = [p00, p10, p01, p11], bad = false;
-            for (var i = 0; i < 4; i++) { if (Math.abs(ps[i].diff) > 100 || ps[i].dist < 0.3 || !isFinite(ps[i].x) || !isFinite(ps[i].y)) { bad = true; break; } }
+            for (var i = 0; i < 4; i++) { if (!ps[i].pred || ps[i].dist < 0.3 || !isFinite(ps[i].x) || !isFinite(ps[i].y)) { bad = true; break; } }
             if (bad) continue;
             drawTri(ctx, img, { x: p00.sx, y: p00.sy }, { x: p10.sx, y: p10.sy }, { x: p01.sx, y: p01.sy }, p00, p10, p01);
             drawTri(ctx, img, { x: p10.sx, y: p10.sy }, { x: p11.sx, y: p11.sy }, { x: p01.sx, y: p01.sy }, p10, p11, p01);

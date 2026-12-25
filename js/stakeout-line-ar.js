@@ -32,7 +32,6 @@
     var COL_OK = '#34d399';
     var STEP_M = 2;                // vzorkování osy po 2 m
     var MAX_SEG = 200;             // strop segmentů na snímek
-    var CULL_DEG = 110;            // dál od osy pohledu = za zády, nekreslit
 
     var _on = false, _raf = null, _idleT = 0, _svg = null;
     var _lastH = null, _lastP = null, _lastLat = null, _lastLng = null;
@@ -58,17 +57,8 @@
 
     // stejná projekce jako u AR značek a stopy trasy (js/track-ar.js)
     function proj(lat, lng, heading, pj, eyeH, vOff) {
-        var dist = getDistance(userLat, userLng, lat, lng);
-        var bearing = getBearing(userLat, userLng, lat, lng);
-        var diff = ((bearing - heading + 540) % 360) - 180;
-        var dz = 0;
-        try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'stakeout-line-ar:proj'); }
-        var uH = diff, vV = Math.atan2(eyeH - dz, Math.max(dist, 0.5)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) {
-            var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll);
-            var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt;
-        }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'stakeout-line-ar:proj'); }
+        return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
 
     // geometrii si bere nástroj sám (sdílí ji přes AGStakeLine), ať se nemůžou
@@ -145,10 +135,8 @@
             t = stations[i];
             p = S.pointAt(g, t, 0);
             cur = proj(p.lat, p.lng, heading, pj, eyeH, vOff);
-            if (prev && Math.min(prev.dist, cur.dist) <= rad
-                && Math.abs(prev.diff) <= CULL_DEG && Math.abs(cur.diff) <= CULL_DEG) {
-                html += line(prev, cur, COL_AXIS, 3, '', 0.9);
-            }
+            var u = (prev && Math.min(prev.dist, cur.dist) <= rad) ? AGProjekce.usecka(prev, cur) : null;
+            if (u) html += line({ x: u.x1, y: u.y1 }, { x: u.x2, y: u.y2 }, COL_AXIS, 3, '', 0.9);
             prev = cur;
         }
 
@@ -161,7 +149,7 @@
         var absOff = Math.abs(me.offset);
         var okCol = absOff <= 0.30 ? COL_OK : COL_PERP;
 
-        if (Math.abs(pFoot.diff) <= CULL_DEG && pFoot.dist <= rad) {
+        if (pFoot.pred && pFoot.dist <= rad) {
             // spodek obrazu = místo pod nohama; kolmici vedeme odtud k patce
             var pMe = { x: 50, y: 100 - vOff, diff: 0, dist: 0 };
             html += line(pMe, pFoot, okCol, 2.5, '2 3', 0.85);
@@ -179,7 +167,7 @@
         vs.forEach(function (v, k) {
             var last = k === vs.length - 1;
             var q = proj(v.p.lat, v.p.lng, heading, pj, eyeH, vOff);
-            if (Math.abs(q.diff) > CULL_DEG || q.dist > rad) return;
+            if (!q.pred || q.dist > rad) return;
             html += dot(q, COL_AXIS, (k === 0 || last) ? 1.9 : 1.3);
             html += label(q, ((k === 0) ? 'A ' : (last ? 'B ' : '')) + '#' + v.p.name, COL_AXIS, -2.6);
         });

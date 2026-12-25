@@ -836,12 +836,8 @@
                                 <input type="range" id="s-heading-smooth" min="0" max="95" step="5" value="75" oninput="document.getElementById('s-heading-smooth-val').innerText = this.value">
                             </div>
                             <div class="st-slider">
-                                <div class="st-slider-head"><span class="st-lab">Zorný úhel kamery – šířka<small>nevíš kolik? <a href="#" onclick="event.preventDefault(); document.getElementById(&quot;settings-modal&quot;).style.display=&quot;none&quot;; window.agOpenFovKalibrace &amp;&amp; window.agOpenFovKalibrace();">změřit průvodcem</a></small></span><span class="st-val"><span id="s-fovh-val">90</span> °</span></div>
-                                <input type="range" id="s-fovh" min="40" max="120" step="2" value="90" oninput="document.getElementById('s-fovh-val').innerText = this.value">
-                            </div>
-                            <div class="st-slider">
-                                <div class="st-slider-head"><span class="st-lab">Zorný úhel kamery – výška</span><span class="st-val"><span id="s-fovv-val">75</span> °</span></div>
-                                <input type="range" id="s-fovv" min="40" max="130" step="2" value="75" oninput="document.getElementById('s-fovv-val').innerText = this.value">
+                                <div class="st-slider-head"><span class="st-lab">Záběr kamery<small>67° sedí na běžný hlavní objektiv. Když značky ke krajům obrazu ujíždějí, dolaď ho.</small></span><span class="st-val"><span id="s-fovkam-val">67</span> °</span></div>
+                                <input type="range" id="s-fovkam" min="40" max="120" step="1" value="67" oninput="document.getElementById('s-fovkam-val').innerText = this.value">
                             </div>
                             <div class="st-slider">
                                 <div class="st-slider-head"><span class="st-lab">Výška očí nad zemí</span><span class="st-val"><span id="s-eyeh-val">1.6</span> m</span></div>
@@ -1292,7 +1288,11 @@
     <script defer src="js/slabsi-telefon.js"></script>
     <script defer src="js/idle-timers.js"></script>
     <script defer src="js/logika.js"></script>
+    <!-- AR PROJEKCE (v448): jediný výpočet, kam na displeji patří bod v terénu. JÁDRO — čte ho grafika.js i AR vrstvy. -->
+    <script defer src="js/ar-projekce.js"></script>
     <script defer src="js/grafika.js"></script>
+    <!-- ZAKÁZANÁ POLOHA (v448, odpojitelné): celá obrazovka s postupem místo tmavé plochy s červenou tečkou -->
+    <script defer src="js/bez-polohy.js"></script>
     <!-- ŽURNÁL + PROVENIENCE BODU #5 (odpojitelné: smaž tento řádek + js/journal.js) — append-only historie změn bodů -->
     <script defer src="js/journal.js"></script>
     <script type="ag/lazy" data-src="js/dmt-volume.js" data-css="css/dmt-volume.css"></script>

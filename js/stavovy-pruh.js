@@ -126,6 +126,7 @@
     // hlásí průběžně, takže stárnutí = signál se ztratil)
     function gpsState() {
         var acc = (typeof currentGpsAccuracy !== 'undefined' && currentGpsAccuracy) ? currentGpsAccuracy : null;
+        if (window.AGFix && AGFix.err === 1 && !haveUser()) return { c: 'red', t: 'Poloha zakázaná', d: 'Appka nemá povolenou polohu.', a: 'Povol ji v nastavení telefonu u téhle appky a klepni na Zkusit znovu.' };
         if (!haveUser() || acc == null) return { c: 'red', t: 'GPS —', d: 'Bez GPS fixu.', a: 'Jdi pod otevřené nebe a počkej. V budově GPS nechytneš.' };
         var age = _lastFixTs ? (Date.now() - _lastFixTs) : null;
         if (age != null && age > 30000) return { c: 'red', t: 'GPS ztracena', d: T('Poslední fix před {n} s.', { n: Math.round(age / 1000) }), a: 'Signál se ztratil — vyjdi zpod střechy/stromů a počkej na nový fix.' };
@@ -152,7 +153,7 @@
         // Kompas bez povolení (iPhone, „Nepovolit" u pohybu a orientace) = AR nemá čím otáčet
         // obraz a zůstane prázdné. Bez téhle větve tu dál svítilo smířlivé „sever jede z kompasu
         // telefonu", i když žádný kompas neběžel. Příznak nastavuje js/grafika.js (startCompass).
-        if (window.AGCompassDenied) return { c: 'red', t: 'Kompas ✗', d: 'Aplikace nemá povolený přístup k pohybu a orientaci — kompas mlčí a AR neukáže značky ani šipku.', a: 'iPhone: Nastavení → Safari → Pohyb a orientace zapnout a stránku načíst znovu. U ikony na ploše se iOS znovu nezeptá — smaž ji a přidej appku na plochu znovu. Mapa a měření fungují dál.' };
+        if (window.AGCompassDenied) return { c: 'red', t: 'Kompas ✗', d: 'Aplikace nemá povolený přístup k pohybu a orientaci — kompas mlčí a AR neukáže značky ani šipku.', a: 'Zavři appku úplně, otevři ji znovu a na dotaz odpověz Povolit. Ikonu z plochy nemaž, smazala by se s ní i data. Mapa a měření fungují dál.' };
         if (window.AGPose && window.AGPose.valid && window.AGPose.source === 'resection') {
             var age = Math.round((Date.now() - (window.AGPose.ts || 0)) / 60000);
             return { c: 'green', t: 'AR ✓ resekce', d: (age ? T('Stanovisko zakotveno resekcí před {n} min', { n: age }) : T('Stanovisko zakotveno resekcí')) + (window.AGPose.posSigma != null ? ' (±' + num(window.AGPose.posSigma, 2) + ' m)' : '') + '.', a: 'Nejlepší možný stav. Když poodejdeš, kotva se sama zruší.' };
@@ -234,6 +235,7 @@
     }
     // co je nejhorší a jak to pojmenovat jednou větou
     function alertFor(g, ar, d, b) {
+        if (g.t === 'Poloha zakázaná') return { c: 'red', k: 'gps-zak', t: 'Poloha zakázaná' };
         if (g.c === 'red') return { c: 'red', k: 'gps-r', t: 'GPS nestačí' };
         if (ar.c === 'red') return { c: 'red', k: 'ar-r', t: 'Kompas nepovolen' };
         if (d.c === 'red') return { c: 'red', k: 'data-r', t: 'Offline bez mapy' };

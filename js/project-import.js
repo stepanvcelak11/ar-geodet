@@ -291,12 +291,8 @@
     // ---- render: AR (vlastní SVG overlay + lehká rAF smyčka) ------------------
     function arOverlayEl() { return document.getElementById('ar-overlay'); }
     function projAR(lat, lng, heading, pj, eyeH, vOff) {
-        var dist = getDistance(userLat, userLng, lat, lng);
-        var bearing = getBearing(userLat, userLng, lat, lng);
-        var diff = ((bearing - heading + 540) % 360) - 180;
-        var uH = diff, vV = Math.atan2(eyeH, Math.max(dist, 0.5)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) { var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll); var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'project-import:projAR'); }
+        return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
     function ensureArSvg() {
         var ov = arOverlayEl(); if (!ov) return null;
@@ -331,13 +327,13 @@
             if (!layerOn(s.layer)) return;
             var pa = projAR(s.a.lat, s.a.lng, heading, pj, eyeH, vOff), pb = projAR(s.b.lat, s.b.lng, heading, pj, eyeH, vOff);
             if (Math.min(pa.dist, pb.dist) > rad * 2) return;
-            if (Math.abs(pa.diff) > 120 || Math.abs(pb.diff) > 120) return;
-            html += '<line x1="' + pa.x.toFixed(2) + '" y1="' + pa.y.toFixed(2) + '" x2="' + pb.x.toFixed(2) + '" y2="' + pb.y.toFixed(2) + '" stroke="' + COLORS.line + '" stroke-width="3" stroke-linecap="round" opacity="0.9" vector-effect="non-scaling-stroke"/>';
+            var u = AGProjekce.usecka(pa, pb); if (!u) return;
+            html += '<line x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2) + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2) + '" stroke="' + COLORS.line + '" stroke-width="3" stroke-linecap="round" opacity="0.9" vector-effect="non-scaling-stroke"/>';
         });
         _design.points.forEach(function (q) {
             if (!layerOn(q.layer)) return;
             var p = projAR(q.lat, q.lng, heading, pj, eyeH, vOff);
-            if (p.dist > rad * 2 || Math.abs(p.diff) > 110) return;
+            if (p.dist > rad * 2 || !p.pred) return;
             html += '<circle cx="' + p.x.toFixed(2) + '" cy="' + p.y.toFixed(2) + '" r="1.1" fill="' + COLORS.point + '" stroke="#fff" stroke-width="0.4" vector-effect="non-scaling-stroke"/>';
         });
         svg.innerHTML = html;

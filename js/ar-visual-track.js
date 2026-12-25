@@ -58,8 +58,8 @@
     function angDiff(a, b) { return ((a - b + 540) % 360) - 180; }
     // #4: čti SYROVÝ senzorový směr/sklon (bez naší korekce), jinak by filtr četl vlastní výstup a rozkmital se
     function curHeading() { try { if (typeof window._sensorHeadingRaw === 'number' && isFinite(window._sensorHeadingRaw)) return window._sensorHeadingRaw; return (typeof currentHeading === 'number' && isFinite(currentHeading)) ? currentHeading : null; } catch (e) { return null; } }
-    function fovH() { try { return (typeof visSettings !== 'undefined' && visSettings && visSettings.fovH) ? visSettings.fovH : (window._arProj ? window._arProj.halfH * 2 : 90); } catch (e) { return 90; } }
-    function fovV() { try { return (typeof visSettings !== 'undefined' && visSettings && visSettings.fovV) ? visSettings.fovV : (window._arProj ? window._arProj.halfV * 2 : 75); } catch (e) { return 75; } }
+    function fovH() { return window.AGProjekce ? AGProjekce.obraz().h : 40; }   // tok se měří v celém snímku videa, ne ve výřezu
+    function fovV() { return window.AGProjekce ? AGProjekce.obraz().v : 67; }
     function sensorPitch() { try { if (typeof window._sensorPitchRaw === 'number' && isFinite(window._sensorPitchRaw)) return window._sensorPitchRaw; return (window._arProj && isFinite(window._arProj.pitch)) ? window._arProj.pitch : null; } catch (e) { return null; } }
 
     // ==========================================================================

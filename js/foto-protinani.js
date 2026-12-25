@@ -29,7 +29,7 @@
 // Přesně inverzí projekce, kterou appka používá pro AR značky
 // (_projectARPoint v js/grafika.js) — jinak by výsledky nesouhlasily s tím,
 // co uživatel vidí v obraze:
-//     x% = 50 + (uH / halfH) * 50      uH = odchylka azimutu od středu záběru
+//     x% = 50 + tan(uH) / tan(halfH) * 50   uH = odchylka azimutu od středu záběru
 //     y% = 50 + (vV / halfV) * 50      vV = úhel pod horizontem − sklon kamery
 // s rotací obrazu o roll. Tady se to počítá pozpátku: z klepnutí → úhly.
 // Snímek se ZÁMĚRNĚ ořezává stejně, jako video ořezává `object-fit: cover`
@@ -128,7 +128,7 @@
         } catch (e) { swallow(e, 'snap:draw'); info('Snímek se nepodařilo pořídit.'); return null; }
 
         var proj = window._arProj || {};
-        var fovH = (visSettingsSafe().fovH) || 90, fovV = (visSettingsSafe().fovV) || 75;
+        var fov = AGProjekce.fov();
 
         return {
             img: cv.toDataURL('image/jpeg', 0.72),
@@ -136,8 +136,8 @@
             heading: h,
             pitch: (typeof proj.pitch === 'number') ? proj.pitch : 0,
             roll: (typeof proj.roll === 'number') ? proj.roll : 0,
-            halfH: (typeof proj.halfH === 'number') ? proj.halfH : fovH / 2,
-            halfV: (typeof proj.halfV === 'number') ? proj.halfV : fovV / 2,
+            halfH: (typeof proj.halfH === 'number') ? proj.halfH : fov.h / 2,
+            halfV: (typeof proj.halfV === 'number') ? proj.halfV : fov.v / 2,
             w: outW, h: outH,
             t: Date.now(),
             target: null, orient: null
@@ -153,17 +153,8 @@
     // vrací { az: zeměpisný azimut, down: úhel pod horizontem (kladně dolů) }
     function angles(shot, nx, ny) {
         var vOffset = (visSettingsSafe().arVerticalOffset) || 0;
-        var uH = (nx * 100 - 50) / 50 * shot.halfH;
-        var vV = (ny * 100 - 50 + vOffset) / 50 * shot.halfV;
-        // zpětná rotace o roll (dopředu bylo: tt = uH*cr - vV*sr; vV' = uH*sr + vV*cr)
-        var r = shot.roll || 0;
-        if (r) {
-            var cr = Math.cos(r), sr = Math.sin(r);
-            var u0 = uH * cr + vV * sr;
-            var v0 = -uH * sr + vV * cr;
-            uH = u0; vV = v0;
-        }
-        return { uH: uH, az: ((shot.heading + uH) % 360 + 360) % 360, down: vV + (shot.pitch || 0) };
+        var u = AGProjekce.uhly(nx * 100, ny * 100, shot, vOffset);   // shot nese pitch, roll, halfH, halfV
+        return { uH: u.odch, az: ((shot.heading + u.odch) % 360 + 360) % 360, down: u.dolu };
     }
 
     // Azimut cíle se ZPŘESNĚNOU orientací: pokud je na snímku označený známý bod,

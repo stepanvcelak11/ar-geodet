@@ -319,10 +319,10 @@
         // po zavření alertu (agAlert je nemodální nebo modální) otevři FOV overlay
         setTimeout(startFov, 50);
     }
-    function fovVal() { try { return (typeof visSettings !== 'undefined' && visSettings && +visSettings.fovH) || 90; } catch (e) { return 90; } }
+    function fovVal() { return Math.round(AGProjekce.fov().h); }
     function setFov(v) {
-        v = Math.max(50, Math.min(110, Math.round(v)));
-        try { if (typeof visSettings !== 'undefined' && visSettings) visSettings.fovH = v; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ar-calib2:setFov'); }
+        v = Math.max(20, Math.min(110, Math.round(v)));
+        AGProjekce.nastavSirku(v, true);
         var fv = document.getElementById('agc2-fov-val'); if (fv) fv.textContent = v + '°';
         var sl = document.getElementById('agc2-fov-slider'); if (sl && +sl.value !== v) sl.value = v;
         return v;
@@ -333,10 +333,10 @@
         f.innerHTML =
             '<div class="agc2-top">Posuvníkem <b>šířka záběru</b> srovnej, aby značky <b>A</b> i <b>B</b> seděly na skutečných bodech. Nejlíp jde vidět na bodě dál od středu.</div>'
             + '<div class="agc2-fbar">'
-            + '<div class="agc2-fval" id="agc2-fov-val">90°</div>'
+            + '<div class="agc2-fval" id="agc2-fov-val"></div>'
             + '<div class="agc2-fctl">'
             + '<button class="agc2-step" id="agc2-fov-minus" aria-label="užší">−</button>'
-            + '<input type="range" id="agc2-fov-slider" min="50" max="110" step="1">'
+            + '<input type="range" id="agc2-fov-slider" min="20" max="110" step="1">'
             + '<button class="agc2-step" id="agc2-fov-plus" aria-label="širší">+</button>'
             + '</div>'
             + '<div class="agc2-fbtns"><button class="btn" id="agc2-fov-save">Uložit</button>'
@@ -365,7 +365,7 @@
         try { if (typeof applyVisualSettings === 'function') applyVisualSettings(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ar-calib2:persistVis'); }
     }
     function saveFov() {
-        persistVis();
+        AGProjekce.nastavZaber(AGProjekce.zaber()); persistVis();
         document.getElementById('agc2-fov').classList.remove('on');
         toast(T('Šířka záběru uložena ({v}°)', { v: fovVal() }));
     }

@@ -176,7 +176,7 @@
     function onFix(pos) {
         if (!_open) return;
         var c = pos.coords, now = Date.now();
-        var acc = c.accuracy, alt = (c.altitude != null && isFinite(c.altitude)) ? c.altitude : null;
+        var acc = c.accuracy, alt = window.agVyskaElips ? agVyskaElips(c) : c.altitude;
         var spd = (c.speed != null && isFinite(c.speed)) ? c.speed : null;
 
         // PDOP každých ~5 s

@@ -189,12 +189,8 @@
 
     // ---- render: AR ------------------------------------------------------------
     function projAR(lat, lng, heading, pj, eyeH, vOff) {
-        var dist = getDistance(userLat, userLng, lat, lng);
-        var bearing = getBearing(userLat, userLng, lat, lng);
-        var diff = ((bearing - heading + 540) % 360) - 180;
-        var uH = diff, vV = Math.atan2(eyeH, Math.max(dist, 0.5)) * 180 / Math.PI - pj.pitch;
-        if (pj.roll) { var cr = Math.cos(pj.roll), sr = Math.sin(pj.roll); var tt = uH * cr - vV * sr; vV = uH * sr + vV * cr; uH = tt; }
-        return { x: 50 + (uH / pj.halfH) * 50, y: 50 + (vV / pj.halfV) * 50 - vOff, diff: diff, dist: dist };
+        var dz = 0; try { if (typeof terrainDZ === 'function') dz = terrainDZ(lat, lng) || 0; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-vector:projAR'); }
+        return AGProjekce.zem(lat, lng, { lat: userLat, lng: userLng, heading: heading, pj: pj, oko: eyeH, vOff: vOff, dz: dz });
     }
     function ensureArSvg() {
         var ov = document.getElementById('ar-overlay'); if (!ov) return null;
@@ -239,8 +235,8 @@
                     var da = getDistance(userLat, userLng, r[i].lat, r[i].lng), db = getDistance(userLat, userLng, r[i + 1].lat, r[i + 1].lng);
                     if (Math.min(da, db) > rad) continue;
                     var pa = projAR(r[i].lat, r[i].lng, heading, pj, eyeH, vOff), pb = projAR(r[i + 1].lat, r[i + 1].lng, heading, pj, eyeH, vOff);
-                    if (Math.abs(pa.diff) > 120 || Math.abs(pb.diff) > 120) continue;
-                    html += '<line x1="' + pa.x.toFixed(2) + '" y1="' + pa.y.toFixed(2) + '" x2="' + pb.x.toFixed(2) + '" y2="' + pb.y.toFixed(2) + '" stroke="' + BORDER + '" stroke-width="2.5" stroke-linecap="round" opacity="0.85" vector-effect="non-scaling-stroke"/>';
+                    var u = AGProjekce.usecka(pa, pb); if (!u) continue;
+                    html += '<line x1="' + u.x1.toFixed(2) + '" y1="' + u.y1.toFixed(2) + '" x2="' + u.x2.toFixed(2) + '" y2="' + u.y2.toFixed(2) + '" stroke="' + BORDER + '" stroke-width="2.5" stroke-linecap="round" opacity="0.85" vector-effect="non-scaling-stroke"/>';
                 }
             });
         });
