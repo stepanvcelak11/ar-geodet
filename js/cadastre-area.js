@@ -107,7 +107,8 @@
             if (!g || typeof g.x !== 'number' || typeof g.y !== 'number') return;
             // popisky (duplikáty) a zrušené body ven — viz AG_CUZK_VRSTVY v logika.js
             if (layerId != null && typeof window.agCuzkBod === 'function') { try { if (!window.agCuzkBod(layerId, attrs, g.x, g.y, 0)) return; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-area:addPoint'); } }
-            var lat = g.y, lng = g.x;
+            var lat = g.y, lng = g.x, yx = window.AGMrizka ? AGMrizka.bod(attrs, lat, lng) : null;
+            if (yx) { lat = yx.lat; lng = yx.lng; }
             if (lat < bbox.s - 1e-9 || lat > bbox.n + 1e-9 || lng < bbox.w - 1e-9 || lng > bbox.e + 1e-9) return;
             var nm = pointName(attrs);
             var key = nm + '@' + lat.toFixed(6) + ',' + lng.toFixed(6);

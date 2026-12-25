@@ -928,6 +928,7 @@ if ('serviceWorker' in navigator) {
                 if (p.acc != null && isFinite(p.acc)) np.acc = Math.round(p.acc * 100) / 100;
                 // #5 provenience: trvale u bodu drž, odkud vznikl (import/přenos/měření) + kdy + přesnost
                 np.prov = (p.prov && typeof p.prov === 'object') ? p.prov : { origin: p.origin || 'import', ts: Date.now(), acc: (np.acc != null ? np.acc : null) };
+                if (!np.prov.opr && window.AGMrizka && AGMrizka.nacteno() && Date.now() - (np.prov.ts || 0) < 60000) np.prov.opr = 1;   // převedeno už mřížkou ČÚZK (js/oprava-bodu.js)
                 persistentCustomPoints.push(np);
                 arPoints.push({ ...np, hidden: false });   // OPRAVA: hned i do pameti (AR+mapa), jinak videt az po restartu
                 if (p.doc && typeof savePointDoc === 'function') { try { savePointDoc(id, (typeof _normalizeDoc === 'function' ? _normalizeDoc(p.doc) : p.doc)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:addImportedPoints'); } }
@@ -1183,7 +1184,7 @@ if ('serviceWorker' in navigator) {
                 const staraZ = (stary.vyska == null || !isFinite(stary.vyska)) ? null : Math.round(stary.vyska * 100) / 100;
                 if (stejneYX && staraZ === vyska) return null;   // jen prejmenovani/kod -> puvod zustava
                 const p = stary.prov || {};
-                return { origin: 'edit', ts: Date.now(), acc: null, prevOrigin: p.origin || null };
+                return { origin: 'edit', ts: Date.now(), acc: null, prevOrigin: p.origin || null, opr: 1 };
             } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:_provPoEdici'); return null; }
         }
 
@@ -1239,7 +1240,7 @@ if ('serviceWorker' in navigator) {
             // VZNIKU bodu (a při pouhém přejmenování se navíc záměrně nemění).
             // Razítko se posouvá při KAŽDÉ editaci, i při přejmenování — pro kolegu je
             // změna názvu stejná změna jako změna souřadnice.
-            if (editingCustomPointId) { const idx = persistentCustomPoints.findIndex(p => p.id === editingCustomPointId); let _editProv = null; const _mts = Date.now(); if(idx !== -1) { _editProv = _provPoEdici(persistentCustomPoints[idx], inputY, inputX, vyska); persistentCustomPoints[idx].mts = _mts; persistentCustomPoints[idx].name = name; persistentCustomPoints[idx].lat = lat; persistentCustomPoints[idx].lng = lng; persistentCustomPoints[idx].vyska = vyska; persistentCustomPoints[idx].kod = kod || undefined; if (_editProv) { persistentCustomPoints[idx].prov = _editProv; delete persistentCustomPoints[idx].acc; } } const arIdx = arPoints.findIndex(p => p.id === editingCustomPointId); if (arIdx !== -1) { arPoints[arIdx].mts = _mts; arPoints[arIdx].name = name; arPoints[arIdx].lat = lat; arPoints[arIdx].lng = lng; arPoints[arIdx].vyska = vyska; arPoints[arIdx].kod = kod || undefined; if (_editProv) { arPoints[arIdx].prov = _editProv; delete arPoints[arIdx].acc; } if(arPoints[arIdx].element) { arPoints[arIdx].element.remove(); arPoints[arIdx].element = null; } } } else { const newPoint = { id: 'cp_' + Date.now() + '_' + Math.round(Math.random() * 1e6), name: name, lat: lat, lng: lng, cat: "CUSTOM", type: "custom", mts: Date.now() }; if (vyska != null) newPoint.vyska = vyska; if (kod) newPoint.kod = kod; if (pendingPointAccuracy != null) newPoint.acc = Math.round(pendingPointAccuracy * 100) / 100; newPoint.prov = { origin: (window._agPointOrigin || 'ruc'), ts: Date.now(), acc: (newPoint.acc != null ? newPoint.acc : null) }; if (vyska != null && window._agPointOrigin === 'gps-avg' && (window._agZSrc === 'dmr' || window._agZSrc === 'gps')) newPoint.prov.z = window._agZSrc; persistentCustomPoints.push(newPoint); const _arNew = {...newPoint, hidden: false}; arPoints.push(_arNew); savedId = newPoint.id; try { ensureFreshPointVisible(_arNew); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika'); } try { if (window.AGJournal) window.AGJournal.commit({ op: 'add', id: newPoint.id, after: newPoint, origin: newPoint.prov.origin }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika'); } } pendingPointAccuracy = null; window._agPointOrigin = null; setStoredData('arCustomPoints12', JSON.stringify(persistentCustomPoints));
+            if (editingCustomPointId) { const idx = persistentCustomPoints.findIndex(p => p.id === editingCustomPointId); let _editProv = null; const _mts = Date.now(); if(idx !== -1) { _editProv = _provPoEdici(persistentCustomPoints[idx], inputY, inputX, vyska); persistentCustomPoints[idx].mts = _mts; persistentCustomPoints[idx].name = name; persistentCustomPoints[idx].lat = lat; persistentCustomPoints[idx].lng = lng; persistentCustomPoints[idx].vyska = vyska; persistentCustomPoints[idx].kod = kod || undefined; if (_editProv) { persistentCustomPoints[idx].prov = _editProv; delete persistentCustomPoints[idx].acc; } } const arIdx = arPoints.findIndex(p => p.id === editingCustomPointId); if (arIdx !== -1) { arPoints[arIdx].mts = _mts; arPoints[arIdx].name = name; arPoints[arIdx].lat = lat; arPoints[arIdx].lng = lng; arPoints[arIdx].vyska = vyska; arPoints[arIdx].kod = kod || undefined; if (_editProv) { arPoints[arIdx].prov = _editProv; delete arPoints[arIdx].acc; } if(arPoints[arIdx].element) { arPoints[arIdx].element.remove(); arPoints[arIdx].element = null; } } } else { const newPoint = { id: 'cp_' + Date.now() + '_' + Math.round(Math.random() * 1e6), name: name, lat: lat, lng: lng, cat: "CUSTOM", type: "custom", mts: Date.now() }; if (vyska != null) newPoint.vyska = vyska; if (kod) newPoint.kod = kod; if (pendingPointAccuracy != null) newPoint.acc = Math.round(pendingPointAccuracy * 100) / 100; newPoint.prov = { origin: (window._agPointOrigin || 'ruc'), ts: Date.now(), opr: 1, acc: (newPoint.acc != null ? newPoint.acc : null) }; if (vyska != null && window._agPointOrigin === 'gps-avg' && (window._agZSrc === 'dmr' || window._agZSrc === 'gps')) newPoint.prov.z = window._agZSrc; persistentCustomPoints.push(newPoint); const _arNew = {...newPoint, hidden: false}; arPoints.push(_arNew); savedId = newPoint.id; try { ensureFreshPointVisible(_arNew); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika'); } try { if (window.AGJournal) window.AGJournal.commit({ op: 'add', id: newPoint.id, after: newPoint, origin: newPoint.prov.origin }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika'); } } pendingPointAccuracy = null; window._agPointOrigin = null; setStoredData('arCustomPoints12', JSON.stringify(persistentCustomPoints));
             saveNewPointDoc(savedId);
             try { if (window.AGDraft) AGDraft.clear('novy-bod'); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika'); }   // rozepsany bod je ulozeny -> draft pryc
             const _wasEdit = !!editingCustomPointId;
@@ -1742,6 +1743,10 @@ if ('serviceWorker' in navigator) {
             pt.zm50 = _cuzkStr(g('ZM50'));
             const smoN = _cuzkStr(g('NAZEV_SMO5')), smoC = _cuzkStr(g('CISLO_SMO5'));
             pt.smo5 = (smoN && smoC) ? smoN + ' (' + smoC + ')' : (smoN || smoC);
+            // Y, X přímo z databáze ČÚZK místo zeměpisných souřadnic přepočtených serverem (js/souradnice-cz.js);
+            // id zůstává z původních, drží se ho skryté body a poznámky.
+            const _yx = window.AGMrizka ? AGMrizka.bod(props, lat, lng) : null;
+            if (_yx) { pt.lat = _yx.lat; pt.lng = _yx.lng; }
             if (etrs) {
                 const B = _cuzkNum(g('B')), L = _cuzkNum(g('L')), HEL = _cuzkNum(g('HEL'));
                 // Souřadnice přímo z ETRS89 jsou přesnější než převod S-JTSK → WGS84
@@ -1892,8 +1897,8 @@ if ('serviceWorker' in navigator) {
                         const davka = vrstvy.splice(0, 4);
                         if (onProgress) onProgress(Math.min(5, ++_gstep), 6);
                         const odp = await Promise.all(davka.map(layerId => {
-                            const url = `https://ags.cuzk.gov.cz/arcgis/rest/services/BodovaPole/MapServer/${layerId}/query?where=1%3D1&geometry=${bbox}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=json`;
-                            return _cuzkFetchJson(url).then(d => ({ layerId, d })).catch(() => ({ layerId, d: null }));
+                            const url = `https://ags.cuzk.gov.cz/arcgis/rest/services/BodovaPole/MapServer/${layerId}/query?where=1%3D1&geometry=${bbox}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=${window.agSR ? agSR() : 4326}&f=json`;
+                            return _cuzkFetchJson(url).then(d => ({ layerId, d: window.AGMrizka ? AGMrizka.esri(d) : d })).catch(() => ({ layerId, d: null }));
                         }));
                         odp.forEach(o => {
                             if (!o.d || !Array.isArray(o.d.features)) return;

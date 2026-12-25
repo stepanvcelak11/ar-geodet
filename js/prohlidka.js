@@ -174,7 +174,7 @@
     }
     function buildUrl(bb) {
         var q = {
-            where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326',
+            where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: window.agSR ? agSR() : '4326',
             spatialRel: 'esriSpatialRelIntersects', returnGeometry: 'true', f: 'json',
             outFields: 'cisloparcely,vymeraparcely,druhpozemkukod,katastralniuzemi,id',
             resultRecordCount: '600', resultOffset: '0'
@@ -210,6 +210,7 @@
         var oLat = uLat(), oLng = uLng();
         fetchTO(buildUrl(bb), 15000).then(function (r) { return r.json(); }).then(function (j) {
             if (j && j.error) throw new Error(j.error.message || 'ČÚZK chyba');
+            if (window.AGMrizka) AGMrizka.esri(j);
             var feats = (j && j.features) || [];
             _parcels = feats.map(esriToParcel);
             _origin = { lat: oLat, lng: oLng };

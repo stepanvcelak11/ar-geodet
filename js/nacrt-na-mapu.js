@@ -149,13 +149,14 @@
         return best;
     }
     function fetchParcela(ll) {
-        var p = { geometry: JSON.stringify({ x: ll.lng, y: ll.lat, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPoint', inSR: '4326', outSR: '4326',
+        var p = { geometry: JSON.stringify({ x: ll.lng, y: ll.lat, spatialReference: { wkid: 4326 } }), geometryType: 'esriGeometryPoint', inSR: '4326', outSR: window.agSR ? agSR() : '4326',
             spatialRel: 'esriSpatialRelIntersects', outFields: 'id,zdroj', returnGeometry: 'true', f: 'json' };
         var url = RUIAN_PARC + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
         var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
         return fetch(url, ctrl ? { signal: ctrl.signal } : undefined).then(function (r) { return r.json(); }).then(function (j) {
             clearTimeout(t);
+            if (window.AGMrizka) AGMrizka.esri(j);
             var f = j && j.features && j.features[0]; if (!f || !f.geometry || !f.geometry.rings) return null;
             var o = { zdroj: (f.attributes && f.attributes.zdroj) || 1, rings: f.geometry.rings.map(function (r) { return r.map(function (c) { return { lat: c[1], lng: c[0] }; }); }) };
             _katLive.push(o);

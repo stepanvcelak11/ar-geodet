@@ -131,12 +131,12 @@
     function dotaz(vrstva, lat, lng, pole, geom) {
         var p = {
             geometry: JSON.stringify({ x: lng, y: lat, spatialReference: { wkid: 4326 } }),
-            geometryType: 'esriGeometryPoint', inSR: '4326', outSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+            geometryType: 'esriGeometryPoint', inSR: '4326', outSR: window.agSR ? agSR() : '4326', spatialRel: 'esriSpatialRelIntersects',
             outFields: pole, returnGeometry: geom ? 'true' : 'false', f: 'json'
         };
         var url = RUIAN + vrstva + '/query?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
         return fetchTO(url, TIMEOUT_MS).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-            .then(function (j) { if (j && j.error) throw new Error(j.error.message || 'RÚIAN'); return (j && j.features) || []; });
+            .then(function (j) { if (j && j.error) throw new Error(j.error.message || 'RÚIAN'); if (window.AGMrizka) AGMrizka.esri(j); return (j && j.features) || []; });
     }
     // nejbližší adresní místo (bodová vrstva 1) do 40 m — dotaz s distance/units
     function adresa(lat, lng) {
@@ -469,5 +469,5 @@
         return true;
     }
 
-    window.AGParcelaKlik = { tap: tap, close: close, on: katastrOn, zjisti: zjisti, nahlizeniUrl: nahlizeniUrl, _cis: { DRUH: DRUH, VYUZITI: VYUZITI, STAVBA: STAVBA } };
+    window.AGParcelaKlik = { tap: tap, close: close, on: katastrOn, zjisti: zjisti, dotaz: dotaz, nahlizeniUrl: nahlizeniUrl, _cis: { DRUH: DRUH, VYUZITI: VYUZITI, STAVBA: STAVBA } };
 })();

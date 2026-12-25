@@ -33,6 +33,7 @@
         // body: karta, fotky a popisy, seznam, export / import, záloha
         'karta-bodu-plus.js', 'kalkulacka.js', 'vlastni-pole.js', 'sdilet-soubor.js', 'export.js', 'kml-export.js',
         'dxf-export.js', 'csv-validate.js', 'zaloha.js', 'zaloha-ucet.js', 'cuzk-geodata.js', 'nacrt-na-mapu.js',
+        'oprava-bodu.js',                                       // v448: přepočet bodů uložených starší verzí
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině
         'cil-navigace.js', 'nejistota.js', 'body-sk.js', 'body-svet.js',

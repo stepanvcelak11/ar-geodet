@@ -286,7 +286,7 @@
 
     // ---- persistence transformace per zakázka ---------------------------------
     function saveModel(mdl) {
-        try { if (mdl) localStorage.setItem(lsKey(), JSON.stringify({ m: mdl, pairs: _pairs, on: true })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'localization-helmert:saveModel'); }
+        try { if (mdl) localStorage.setItem(lsKey(), JSON.stringify({ m: mdl, pairs: _pairs, on: true, od: Math.min.apply(null, _pairs.map(function (p) { return p.kdy || 0; })) })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'localization-helmert:saveModel'); }
     }
     function loadModel() {
         try {
@@ -459,6 +459,7 @@
         // odeber případný starší pár na stejný bod
         _pairs = _pairs.filter(function (pr) { return pr.id !== p.id; });
         _pairs.push({
+            kdy: Date.now(),   // starší dvojice mají v sobě posun evropské desky (js/souradnice-cz.js)
             id: p.id, name: p.name,
             knownLat: p.lat, knownLng: p.lng, knownY: sj.Y, knownX: sj.X,
             knownH: (isFinite(p.vyska) ? p.vyska : null),

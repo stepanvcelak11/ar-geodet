@@ -23,8 +23,8 @@
 // CO NEDĚLÁ: nesahá na GeoCore.toSJTSK — ten zůstává STRIKTNĚ Křovák pro datové zdroje
 // (ČÚZK BodovaPole, RÚIAN, VFK, GML sítí, DATAZ), které Křovák chtějí ať stojím kdekoli.
 //
-// PŘESNOST: proj4 s +towgs84 dává 0,5–1 m (pod chybou telefonu). Národní mřížky NTv2
-// (cm) by se tahaly zvlášť — až bude důvod (RTK).
+// PŘESNOST: proj4 s +towgs84 dává 0,5–1 m (pod chybou telefonu). Česko má od v448 mřížku ČÚZK
+// (js/souradnice-cz.js, ~5 mm).
 //
 // Načítat HNED ZA proj4 (definuje projekce) a PŘED geo-core.js. Odstranění: smaž soubor
 // + <script> v index.html, spusť python scripts/gen_sw_assets.py --bump; moduly se
@@ -335,6 +335,8 @@
     // bez ní GeoCore (lineární vzorec ČR + oprava nejbližším bodem ČÚZK v logika.js).
     function undulace(lat, lng) {
         var N = null;
+        // v ČR přesná plocha ČÚZK CR-2005 (js/souradnice-cz.js), jinde světový geoid + posun
+        if (aktivni().kod === 'CZ' && window.AGMrizka) { N = AGMrizka.N(lat, lng); if (N != null) return N; }
         try { if (window.AGGeoid && AGGeoid.N) N = AGGeoid.N(lat, lng); } catch (e) { swallow(e, 'geoid'); }
         if (N == null || !isFinite(N)) return null;
         return N + (aktivni().vyska.posun || 0);

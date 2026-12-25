@@ -128,6 +128,9 @@
     <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="js/lib/leaflet-1.9.4.css">
     <script defer src="js/lib/proj4-2.9.0.min.js"></script>
+    <!-- PŘESNÉ SOUŘADNICE V ČR (v448): mřížka ČÚZK nad proj4, výška CR-2005, posun evropské desky.
+         Hned za proj4 a před sledováním polohy; odpojitelné (viz hlavička souboru). -->
+    <script defer src="js/souradnice-cz.js"></script>
     <!-- REGISTR ZEMÍ (16. 9. 2026, měření mimo ČR): souřadnicový + výškový systém podle země,
          kde stojím (S-JTSK/Bpv v ČR, UTM/DHHN v Německu, PL-2000 v Polsku…). Před geo-core.js,
          protože GeoCore.toMistni/geoidUndulation/declination se na něj ptají. Data (geoid
@@ -1086,7 +1089,7 @@
                 <button class="btn btn-secondary" type="button" onclick="if (window.AGUcty && AGUcty.obnovovaciKod) AGUcty.obnovovaciKod();">Obnovovací kód (kdybys zapomněl heslo)…</button>
                 <button class="btn btn-secondary" type="button" style="border-color:var(--danger,#e5534b); color:var(--danger,#e5534b);" onclick="if (window.AGUcty && AGUcty.smazatUcet) AGUcty.smazatUcet();">Smazat účet…</button>
                 <h4 style="color:var(--accent); margin-top:18px; border-bottom:1px solid var(--glass-border); padding-bottom:5px;">Zdroje dat</h4>
-                <p style="font-size: calc(13px * var(--ag-font-scale, 1)); line-height:1.55;">Bodová pole, ortofoto a katastrální mapa: <b>Podkladová data © ČÚZK</b> — užití se řídí Podmínkami poskytování ČÚZK a Zásadami užívání dat a služeb ZÚ.<br>Mapový podklad: © přispěvatelé <b>OpenStreetMap</b> (licence ODbL).<br>Odkazy na katastr: Mapy.cz, iKatastr.cz, Geoprohlížeč ČÚZK.<br>Počasí: Open-Meteo (modely ECMWF, DWD ICON, Météo-France, NOAA a další), MET Norway, DWD MOSMIX, srážkový radar RainViewer.<br>Dráhy družic: Celestrak (TLE). Geomagnetický index Kp: NOAA SWPC.</p>
+                <p style="font-size: calc(13px * var(--ag-font-scale, 1)); line-height:1.55;">Bodová pole, ortofoto a katastrální mapa: <b>Podkladová data © ČÚZK</b> — užití se řídí Podmínkami poskytování ČÚZK a Zásadami užívání dat a služeb ZÚ.<br>Převod do S-JTSK a výšky Bpv: zpřesňující mřížky © ČÚZK (CC BY 4.0).<br>Mapový podklad: © přispěvatelé <b>OpenStreetMap</b> (licence ODbL).<br>Odkazy na katastr: Mapy.cz, iKatastr.cz, Geoprohlížeč ČÚZK.<br>Počasí: Open-Meteo (modely ECMWF, DWD ICON, Météo-France, NOAA a další), MET Norway, DWD MOSMIX, srážkový radar RainViewer.<br>Dráhy družic: Celestrak (TLE). Geomagnetický index Kp: NOAA SWPC.</p>
             </div>
             <button class="btn btn-secondary" style="margin-top:15px;" onclick="document.getElementById('about-modal').style.display='none'">Zavřít</button>
         </div>
@@ -1449,6 +1452,7 @@
          datová služba terrainElevAsync (výška bodu z mapy, balíček zakázky, počasí); terénní AR
          s tlačítkem v mapě je zrušený, takže už nemusí být eager — všichni volají až na klepnutí -->
     <script type="ag/lazy" data-src="js/dmr-terrain.js"></script>
+    <script type="ag/lazy" data-src="js/oprava-bodu.js"></script>
     <!-- SVĚT MIMO ČR (16. 9. 2026): geoid EGM2008 (data/egm2008.bin), deklinace WMM2025
          (js/wmm2025-koef.js = generované koeficienty NOAA), obrysy zemí (data/zeme-hranice.json)
          a řádek „Země měření" v Nastavení → Data. Odpojitelné: smaž oba řádky + soubory;

@@ -49,7 +49,7 @@
     }
     function buildUrl(bb, offset) {
         var p = {
-            where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326',
+            where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: window.agSR ? agSR() : '4326',
             spatialRel: 'esriSpatialRelIntersects', returnGeometry: 'true', f: 'json',
             outFields: 'cisloparcely,vymeraparcely,druhpozemkukod,zpusobyvyuzitipozemku,katastralniuzemi,id',
             resultRecordCount: '1000', resultOffset: String(offset || 0)
@@ -71,6 +71,7 @@
         function page(n) {
             return fetchTO(buildUrl(bb, offset), 15000).then(function (r) { return r.json(); }).then(function (j) {
                 if (j && j.error) throw new Error(j.error.message || T('ČÚZK chyba'));
+                if (window.AGMrizka) AGMrizka.esri(j);
                 var feats = (j && j.features) || [];
                 feats.forEach(function (f) { collected.push(esriToParcel(f)); });
                 offset += feats.length;
