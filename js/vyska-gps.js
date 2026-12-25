@@ -29,7 +29,7 @@
 //   (prov.z = 'dmr' | 'gps', čte logika.js z window._agZSrc) a ukazuje na kartě bodu.
 //
 // Neinvazivní: NEEDITUJE logika.js. Obaluje window.fillAveragedGPS (stejný vzor jako
-// js/qc-engine.js) a píše do #custom-z, tedy do stejného pole, jaké appka ukládá.
+// js/novy-bod.js) a píše do #custom-z, tedy do stejného pole, jaké appka ukládá.
 //
 // Odstranění: smaž js/vyska-gps.js + jeho řádek <script> v index.html a v sw.js.
 // ================================================================================
@@ -172,7 +172,7 @@
         })['catch'](function () { _busy = false; render(gpsZ, r.altSterr, null, 'off'); });
     }
 
-    // ---- obalení window funkce (vzor js/qc-engine.js) ---------------------------
+    // ---- obalení window funkce (vzor js/novy-bod.js) ---------------------------
     function wrapAfter(name, after) {
         if (typeof window[name] !== 'function' || window[name]._vzWrapped) return false;
         var orig = window[name];

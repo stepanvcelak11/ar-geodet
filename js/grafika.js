@@ -599,7 +599,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const t = performance.now();
             if (t - _ovLastT < 200) return _ovVal;
             _ovLastT = t; _ovVal = false;
-            const mods = document.querySelectorAll('.dmt-overlay, .omr-overlay, #ag-bgps-overlay, #ag-lvl-overlay, .qc-gate-ov, #cad-sel-overlay');
+            const mods = document.querySelectorAll('.dmt-overlay, .omr-overlay, #ag-bgps-overlay, #ag-lvl-overlay, #cad-sel-overlay');
             for (let i = 0; i < mods.length; i++) { if (mods[i].getClientRects().length) { _ovVal = true; return true; } }
             const mo = document.querySelectorAll('.modal-overlay');
             for (let j = 0; j < mo.length; j++) { if (mo[j].style.display === 'flex') { _ovVal = true; return true; } }

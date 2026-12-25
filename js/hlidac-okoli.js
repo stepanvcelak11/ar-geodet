@@ -14,7 +14,7 @@
 //
 // CO DĚLÁ: pilulka pod stavovým řádkem (#ag-okoli-pill) se stavem; hláška při ZMĚNĚ situace
 // (jednou za 60 s na druh), a k novému bodu zapíše prov.okoli („2,1 m od budovy"), takže
-// QC inspektor a karta bodu vědí, za jakých podmínek bod vznikl. Překážky používá i trasa
+// karta bodu ví, za jakých podmínek bod vznikl. Překážky používá i trasa
 // terénem (B1, obchází je) a mapa kvality GPS (P3, stíní jako 3 m).
 // Nastavení → AR & přesnost → „Hlídač okolí". Odstranění: smaž js/hlidac-okoli.js + <script>
 // v index.html + řádek v grafika.js map.on('click') (AGOkoli.armed); gen_sw_assets --bump.

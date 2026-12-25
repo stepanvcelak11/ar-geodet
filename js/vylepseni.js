@@ -192,7 +192,7 @@
     // --------------------------------------------------------------------------------
     // Vysvětlivka + varování patří do DETAILU (modál #gpsavg-modal, otevře se klikem
     // na kompaktní panel „GPS: ±X m"), ne do hlavního pohledu — ať na obrazovce
-    // nepřekáží, ale je dohledatelná u měření / rozptylu / kódu kvality.
+    // nepřekáží, ale je dohledatelná u měření / rozptylu.
     function injectGpsNote() {
         const body = document.querySelector('#gpsavg-modal .modal-body');
         if (!body || document.getElementById('ag-gps-note')) return;
@@ -201,7 +201,7 @@
         note.innerHTML =
             T('σ = rozptyl měření · stř. chyba = odhad polohy.') + '<br>' +
             T('<b>Pozor:</b> telefonní GPS má systematickou chybu ~5–15 m, kterou průměrování <u>neodstraní</u>. Bod v terénu vždy ověř.');
-        body.appendChild(note);   // za řádky měření/rozptyl i čip kódu kvality (#gaq-qc)
+        body.appendChild(note);   // za řádky měření/rozptyl
     }
 
     // (Pozn.: dřívější sbalovací panel „Průměrování GPS" nahradil kompaktní jednořádkový

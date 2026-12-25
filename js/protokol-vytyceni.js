@@ -17,10 +17,7 @@
 //      ΔY, ΔX, polohová odchylka Δp, mezní odchylka a verdikt.
 //      Výstup: tisk / PDF (@media print) a CSV.
 //
-// MEZNÍ ODCHYLKA: mezní polohová odchylka = 2·√2·mxy podle kódu kvality
-// (katastrální vyhláška č. 357/2013 Sb., příloha bod 13) — tytéž hodnoty, jaké
-// appka ukazuje v Příručce (data/predpisy.json) a v Ověření bodů, ať si tři
-// místa v appce neodporují.
+// POVOLENÝ ROZDÍL: v metrech, volí se v okně (výchozí 1 m) — společný s Ověřením bodů.
 //
 // POCTIVĚ: odchylka změřená telefonem je jen tak dobrá, jak dobrá byla poloha
 // při odškrtnutí. Když měl telefon v tu chvíli ±3 m, je ta odchylka k ničemu —
@@ -41,21 +38,16 @@
 
     var MODAL_ID = 'ag-pv-modal';
     var STYLE_ID = 'ag-pv-style';
-    var LS_KOD = 'agOvereniKod_v1';     // ZÁMĚRNĚ týž klíč jako Ověření bodů
+    var LS_MEZ = 'agPovolenyRozdil_v1';     // společný klíč pro Ověření bodů i Protokol vytyčení
 
     var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>';
 
-    // Mezní polohová odchylka podle kódu kvality. Hodnoty se NEPOČÍTAJÍ ze vzorce,
-    // ale berou se TAK, JAK JE PUBLIKUJE tabulka v katastrální vyhlášce
-    // č. 357/2013 Sb. (příloha bod 13) — tutéž tabulku ukazuje Příručka
-    // (data/predpisy.json). Vzorec 2·√2·mxy dá pro kód 3 hodnotu 0,3960 m, kdežto
-    // vyhláška uvádí 0,39 m; kdyby appka počítala, hlásila by o centimetr jinou mez,
-    // než má uživatel na papíře.
-    var MEZ = { 3: 0.39, 4: 0.74, 5: 1.41, 6: 0.59, 7: 1.41, 8: 2.82 };
-    function mez(k) { return MEZ[k] || MEZ[3]; }
-    function kod() {
-        try { var v = parseInt(localStorage.getItem(LS_KOD), 10); if (MEZ[v]) return v; } catch (e) { swallow(e, 'protvyt:kod'); }
-        return 3;
+    // Povolený rozdíl v metrech si volí uživatel. Kódy kvality z katastrální vyhlášky tu do v447 byly
+    // a šly pryč: mobil je nikdy nesplní, takže podle nich skoro každý bod vycházel jako chybný.
+    var MEZE = [0.5, 1, 2, 3];
+    function mez() {
+        try { var v = parseFloat(localStorage.getItem(LS_MEZ)); if (MEZE.indexOf(v) >= 0) return v; } catch (e) { swallow(e, 'protvyt:mez'); }
+        return 1;
     }
 
     function swallow(e, kde) { try { if (window.AG && AG.swallow) AG.swallow(e, kde || 'protokol-vytyceni'); } catch (err) { /* nic */ } }
@@ -168,7 +160,7 @@
         if (!d) return [];
         var body = [];
         try { if (typeof arPoints !== 'undefined' && arPoints) body = arPoints; } catch (e) { swallow(e, 'protvyt:radky'); }
-        var out = [], m = mez(kod());
+        var out = [], m = mez();
         for (var i = 0; i < body.length; i++) {
             var pt = body[i], rec = d[pt.id];
             if (!rec) continue;
@@ -234,11 +226,9 @@
         m.className = 'modal-overlay'; m.id = MODAL_ID;
         m.innerHTML = '<div class="modal-content">'
             + '<h3 style="color:var(--accent); margin-top:0;">Protokol vytyčení</h3>'
-            + '<label class="filter-row" style="margin:2px 0 6px;">Mezní odchylka podle kódu kvality: '
+            + '<label class="filter-row" style="margin:2px 0 6px;">Povolený rozdíl: '
             + '<select id="ag-pv-kod" style="margin-left:6px;">'
-            + '<option value="3">3 — nové zaměření (mez 39 cm)</option>'
-            + '<option value="4">4 — zaměření (mez 74 cm)</option>'
-            + '<option value="5">5 — zaměření (mez 141 cm)</option>'
+            + MEZE.map(function (m) { return '<option value="' + m + '">' + String(m).replace('.', ',') + ' m</option>'; }).join('')
             + '</select></label>'
             + '<div id="ag-pv-souhrn"></div>'
             + '<div class="modal-body" id="ag-pv-list"></div>'
@@ -253,7 +243,7 @@
         m.querySelector('#ag-pv-csv').addEventListener('click', exportCsv);
         m.querySelector('#ag-pv-print').addEventListener('click', tisk);
         m.querySelector('#ag-pv-kod').addEventListener('change', function () {
-            try { localStorage.setItem(LS_KOD, this.value); } catch (e) { swallow(e, 'protvyt:kodSave'); }
+            try { localStorage.setItem(LS_MEZ, this.value); } catch (e) { swallow(e, 'protvyt:kodSave'); }
             render();
         });
         return m;
@@ -296,7 +286,7 @@
             }).join('') + '</tbody></table>'
             + '<p style="opacity:0.7; margin-top:10px; font-size:calc(11.5px * var(--ag-font-scale, 1));">'
             + 'Hodnoty v <b>centimetrech</b>. Δp = polohová odchylka skutečnosti od projektu, ± = dosažená přesnost při odškrtnutí. '
-            + 'Mez ' + cm(mez(kod())) + ' cm = 2·√2·mxy (katastrální vyhláška č. 357/2013 Sb., příloha bod 13). '
+            + 'Povolený rozdíl ' + cm(mez()) + ' cm. '
             + '<b>Neprůkazné</b> = telefon měl v tu chvíli horší přesnost než polovinu meze, takže verdikt by nic neznamenal.</p>';
     }
 
@@ -377,8 +367,7 @@
                     + '<td class="' + (s.cls === 'ok' ? '' : s.cls) + '">' + esc(s.txt) + '</td>'
                     + '<td>' + esc(datum(r.t)) + '</td></tr>';
             }).join('') + '</tbody></table>'
-            + '<p class="pozn">Mezní polohová odchylka ' + mez(kod()).toFixed(2) + ' m = 2·√2·mxy pro kód kvality ' + kod()
-            + ' (katastrální vyhláška č. 357/2013 Sb., příloha bod 13).<br>'
+            + '<p class="pozn">Povolený rozdíl ' + mez().toFixed(2) + ' m.<br>'
             + 'Skutečná poloha je určena GNSS přijímačem mobilního telefonu v okamžiku odškrtnutí bodu; '
             + 'sloupec „Přesnost" udává dosaženou přesnost tohoto určení. Řádky označené „neprůkazné" mají přesnost horší '
             + 'než polovinu mezní odchylky — u nich se o dodržení meze nedá rozhodnout.</p>'
@@ -394,7 +383,7 @@
     function open() {
         var m = ensureModal();
         var sel = document.getElementById('ag-pv-kod');
-        if (sel) sel.value = String(kod());
+        if (sel) sel.value = String(mez());
         render();
         m.style.display = 'flex';
     }

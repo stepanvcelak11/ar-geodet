@@ -42,11 +42,8 @@
 // které body kontrolu mají, které ne a které ji neprošly — a dává verdikt proti
 // MEZNÍ ODCHYLCE, ne jen číslo rozdílu.
 //
-// MEZNÍ ODCHYLKA: mezní polohová odchylka podle kódu kvality, převzatá TAK, JAK
-// JI PUBLIKUJE katastrální vyhláška č. 357/2013 Sb. (příloha bod 13) — tytéž
-// hodnoty, jaké appka ukazuje v Příručce (data/predpisy.json), aby si dvě místa
-// v appce neodporovala. Kód se volí v soupisu, výchozí je 3 (nové zaměření
-// v terénu, mez 0,39 m). Podrobnosti u konstanty MEZ níž.
+// POVOLENÝ ROZDÍL: v metrech, volí se v soupisu (výchozí 1 m). Kódy kvality z katastrální
+// vyhlášky tu byly do v447 a šly pryč — mobil je nikdy nesplní.
 //
 // POCTIVĚ: dvě určení ze stejného sezení a stejné konstelace družic si můžou
 // sednout na sebe, i když jsou obě vedle. Modul proto u páru ukazuje ODSTUP
@@ -62,23 +59,18 @@
 
     var MODAL_ID = 'ag-ov-modal';
     var STYLE_ID = 'ag-ov-style';
-    var LS_KOD = 'agOvereniKod_v1';         // zvolený kód kvality (mez odchylky)
+    var LS_MEZ = 'agPovolenyRozdil_v1';     // společný klíč pro Ověření bodů i Protokol vytyčení
     var SLABA_KONTROLA_MS = 20 * 60 * 1000; // dvě určení blíž než 20 min = slabá kontrola
     var CEKANI_MS = 15 * 60 * 1000;         // jak dlouho platí „teď zakládám kontrolní bod"
 
     var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.2 3 7.6 8 9 5-1.4 8-4.8 8-9V6z"/><path d="m8.6 12.2 2.3 2.3 4.5-4.6"/></svg>';
 
-    // Mezní polohová odchylka podle kódu kvality. Hodnoty se NEPOČÍTAJÍ ze vzorce,
-    // ale berou se TAK, JAK JE PUBLIKUJE tabulka v katastrální vyhlášce
-    // č. 357/2013 Sb. (příloha bod 13) — tutéž tabulku ukazuje Příručka
-    // (data/predpisy.json). Vzorec 2·√2·mxy dá pro kód 3 hodnotu 0,3960 m, kdežto
-    // vyhláška uvádí 0,39 m; kdyby appka počítala, hlásila by o centimetr jinou mez,
-    // než má uživatel na papíře.
-    var MEZ = { 3: 0.39, 4: 0.74, 5: 1.41, 6: 0.59, 7: 1.41, 8: 2.82 };
-    function mez(k) { return MEZ[k] || MEZ[3]; }
-    function kod() {
-        try { var v = parseInt(localStorage.getItem(LS_KOD), 10); if (MEZ[v]) return v; } catch (e) { swallow(e, 'overeni:kod'); }
-        return 3;
+    // Povolený rozdíl v metrech si volí uživatel. Kódy kvality z katastrální vyhlášky tu do v447 byly
+    // a šly pryč: mobil je nikdy nesplní, takže podle nich skoro každý bod vycházel jako chybný.
+    var MEZE = [0.5, 1, 2, 3];
+    function mez() {
+        try { var v = parseFloat(localStorage.getItem(LS_MEZ)); if (MEZE.indexOf(v) >= 0) return v; } catch (e) { swallow(e, 'overeni:mez'); }
+        return 1;
     }
 
     function swallow(e, kde) { try { if (window.AG && AG.swallow) AG.swallow(e, kde || 'overeni-bodu'); } catch (err) { /* nic */ } }
@@ -233,7 +225,7 @@
                 slaba: dt > 0 && dt < SLABA_KONTROLA_MS,
                 mode: rc.mode || ''
             };
-            z.mez = mez(kod());
+            z.mez = mez();
             z.ok = z.d <= z.mez;
             return z;
         }
@@ -255,7 +247,7 @@
             if (!nej || dt > nej.odstupMs) nej = rec;
         }
         if (!nej) return null;
-        nej.mez = mez(kod());
+        nej.mez = mez();
         nej.ok = nej.d <= nej.mez;
         return nej;
     }
@@ -310,11 +302,9 @@
         m.className = 'modal-overlay'; m.id = MODAL_ID;
         m.innerHTML = '<div class="modal-content">'
             + '<h3 style="color:var(--accent); margin-top:0;">Ověření bodů</h3>'
-            + '<label class="filter-row" style="margin:2px 0 6px;">Mezní odchylka podle kódu kvality: '
+            + '<label class="filter-row" style="margin:2px 0 6px;">Povolený rozdíl: '
             + '<select id="ag-ov-kod" style="margin-left:6px;">'
-            + '<option value="3">3 — nové zaměření (mez 39 cm)</option>'
-            + '<option value="4">4 — zaměření (mez 74 cm)</option>'
-            + '<option value="5">5 — zaměření (mez 141 cm)</option>'
+            + MEZE.map(function (m) { return '<option value="' + m + '">' + String(m).replace('.', ',') + ' m</option>'; }).join('')
             + '</select></label>'
             + '<div id="ag-ov-souhrn"></div>'
             + '<div class="modal-body" id="ag-ov-list"></div>'
@@ -325,7 +315,7 @@
         m.querySelector('#ag-ov-close').addEventListener('click', function () { m.style.display = 'none'; });
         m.querySelector('#ag-ov-csv').addEventListener('click', exportCsv);
         m.querySelector('#ag-ov-kod').addEventListener('change', function () {
-            try { localStorage.setItem(LS_KOD, this.value); } catch (e) { swallow(e, 'overeni:kodSave'); }
+            try { localStorage.setItem(LS_MEZ, this.value); } catch (e) { swallow(e, 'overeni:kodSave'); }
             render();
         });
         return m;
@@ -406,7 +396,7 @@
     function open() {
         var m = ensureModal();
         var sel = document.getElementById('ag-ov-kod');
-        if (sel) sel.value = String(kod());
+        if (sel) sel.value = String(mez());
         render();
         m.style.display = 'flex';
     }

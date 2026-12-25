@@ -522,17 +522,6 @@
         return '<div class="ag-sp-row"><span class="ag-sp-dot ' + s.c + '"></span><span class="ag-sp-k">' + esc(name) + '</span>'
             + '<span class="ag-sp-v">' + esc(T(s.d)) + (extra || '') + (s.a ? '<span class="ag-sp-a">' + esc(T(s.a)) + '</span>' : '') + '</span></div>';
     }
-    // Dosažený kód kvality podle katastrální vyhlášky — jen informace k číslu, které
-    // už na řádku svítí. (Věta o „cílové třídě zakázky" tu byla, dokud existovala
-    // cílená přesnost; ta je na přání zrušená, mobilem ji stejně nešlo dosáhnout.)
-    function qcHtml() {
-        try {
-            var r = (typeof gpsAvgResult !== 'undefined') ? gpsAvgResult : null;
-            if (!r || r.coarse || !(r.n >= 2) || !window.AGQc || !AGQc.codeForSigma) return '';
-            var g = AGQc.codeForSigma(r.sterr);
-            return g ? (' ' + T('Kód kvality <b>{k}</b>.', { k: g.kod })) : ' ' + T('Na kód kvality 5 to zatím nestačí.');
-        } catch (e) { return ''; }
-    }
     function actsHtml() {
         var h = '';
         if (typeof window.agOpenCalibrate === 'function' || typeof window.openCompassModal === 'function') h += '<button type="button" class="ag-sp-prim" data-act="sever">Srovnat sever</button>';
@@ -561,7 +550,7 @@
               + '<span class="ag-sp-note-go" aria-hidden="true">›</span></button>'
             : '';
         return noteRow
-            + row('GPS', g, gExtra + qcHtml())
+            + row('GPS', g, gExtra)
             + row('Sever', ar, arExtra)
             + row('Data', d)
             + row('Baterie', b)

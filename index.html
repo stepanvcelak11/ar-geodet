@@ -295,8 +295,6 @@
     <link rel="stylesheet" href="css/ar-fusion.css">
     <link rel="stylesheet" href="css/power-save.css">
     <link rel="stylesheet" href="css/seznam-souradnic.css">
-    <!-- QC INSPEKTOR / kód kvality (odpojitelné: smaž tento řádek + css/qc-engine.css + js/qc-engine.js) -->
-    <link rel="stylesheet" href="css/qc-engine.css">
     <!-- VIZUÁLNÍ DOLADĚNÍ NÁSTROJŮ — jednotný vzhled oken nástrojů (odpojitelné: smaž tento řádek + css/tools-polish.css) -->
     <link rel="stylesheet" href="css/tools-polish.css">
     <!-- JEDNODUCHÝ REŽIM — celoobrazovkový přebal „jen bod + navigace"
@@ -572,7 +570,6 @@
                 <div class="ga-row"><span>Stř. chyba ⌀:</span> <b id="ga-pos">—</b></div>
                 <div class="ga-row"><span>Rozptyl σ:</span> <b id="ga-se">—</b></div>
                 <div class="ga-row" id="ga-warn" style="display:none; color:var(--danger); font-weight:600;"></div>
-                <div id="gaq-qc"></div>
             </div>
             <button class="btn btn-secondary" style="margin-top: 15px;" onclick="document.getElementById('gpsavg-modal').style.display='none';">Zavřít</button>
         </div>
@@ -991,7 +988,7 @@
                     <div id="set-ucet-proxy"></div>
                     <!-- PASSKEY (25. 9. 2026, f1): obsluhuje js/passkey.js (ag/lazy); bez účtu nebo podpory zůstane schovaný -->
                     <div id="set-passkey" class="set-card" hidden style="padding:12px 14px;margin:0 0 10px;">
-                        <div class="st-lab">Přihlášení přes Face ID<small>přístupový klíč v Klíčence na iCloudu — přežije přeinstalaci appky i nový telefon</small></div>
+                        <div class="st-lab">Přihlášení bez hesla<small>obličejem, otiskem nebo kódem telefonu; přežije i přeinstalaci appky</small></div>
                         <div id="set-passkey-stav" style="font-size:calc(12px * var(--ag-font-scale, 1));color:var(--text-muted);margin:6px 0 8px;"></div>
                         <button type="button" class="btn btn-primary" id="set-passkey-zapnout" style="margin:0;">Zapnout přihlášení přes Face ID</button>
                     </div>
@@ -1672,8 +1669,6 @@
     <script defer src="js/vylepseni.js"></script>
     <!-- Karta zakázky na úvodu (Návrh C) — až za vším, ať obalí finální loadProjectSettings/renderProjectSelect -->
     <script type="ag/lazy" data-src="js/welcome-card.js"></script>
-    <!-- QC inspektor / kód kvality — až za logikou, grafikou, brutal-gps a pdf-protocol (obaluje jejich funkce) -->
-    <script defer src="js/qc-engine.js"></script>
     <!-- Firemní režim: účty, role, přihlašování (ucty.js = jádro, ucty-admin.js = administrace) -->
     <script defer src="js/ucty.js"></script>
     <!-- vstup do administrace (dlaždice, menu); samotná administrace se stahuje až při otevření -->
@@ -1862,6 +1857,10 @@
     <script type="ag/lazy" data-src="js/moje-presnost.js"></script>
     <!-- KRUH NEJISTOTY (odpojitelné, 6. 10. 2026): oblast kolem navigovaného bodu v AR i mapě, řádek „hledej v okruhu ±X m“ v HUD -->
     <script type="ag/lazy" data-src="js/nejistota.js"></script>
+    <!-- NOVÝ BOD na jedno klepnutí + ZMĚŘIT PŘESNĚJI (3× minutu s odstupem), v448, odpojitelné -->
+    <script type="ag/lazy" data-src="js/novy-bod.js"></script>
+    <script type="ag/lazy" data-src="js/zmerit-presneji.js"></script>
+    <script type="ag/lazy" data-src="js/host-zaloha.js"></script>   <!-- v448: kdo je bez účtu, dostane ho nabídnutý, až má co zálohovat -->
     <!-- STAČÍ NA TO TELEFON? (odpojitelné, 6. 10. 2026): u nástrojů s `acc` v registru řekne, když telefon měří hůř, než výsledek potřebuje -->
     <script type="ag/lazy" data-src="js/presnost-nastroje.js"></script>
     <!-- STOJÍŠ U ÚŘEDNÍHO BODU? (odpojitelné, 6. 10. 2026): po zastavení u TB/ZhB/PBPP nabídne opravu GPS podle něj (js/ref-calibration.js) -->

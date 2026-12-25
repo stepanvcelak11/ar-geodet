@@ -74,7 +74,7 @@
             { n: 'Zákon hromadění středních chyb', f: 'm<sub>f</sub>² = (∂f/∂x<sub>1</sub>)² m<sub>1</sub>² + (∂f/∂x<sub>2</sub>)² m<sub>2</sub>² + …',
               s: 'Pro součet/rozdíl m = √(m<sub>1</sub>² + m<sub>2</sub>²). V AR: σ<sub>bod</sub> = √(σ<sub>GPS</sub>² + (d · sin σ<sub>kompas</sub>)²) — viz „Proč ±4 m?".', tool: 'chybovy-rozpocet' },
             { n: 'Střední chyba jednotková a mezní odchylka', f: 'm<sub>0</sub> = √(Σ p v² / (n − k)) · Δ<sub>mez</sub> = 2 · m (95 %) · 2,5 · m (99 %)',
-              s: 'n měření, k neznámých, p váhy. Mezní odchylky pro katastr (m<sub>xy</sub> = 0,14 m pro kód 3) a nivelaci: Příručka → Předpisy.', tool: 'predpisy' },
+              s: 'n měření, k neznámých, p váhy. Mezní odchylky pro katastr (m<sub>xy</sub> = 0,14 m) a nivelaci: Příručka → Předpisy.', tool: 'predpisy' },
             { n: 'Mezní odchylka technické nivelace', f: 'Δ<sub>h</sub> = 40 · √R [mm]',
               s: 'R délka pořadu v km (podle metodiky ČÚZK pro TN; přesná nivelace má jiné konstanty — viz Předpisy).', tool: 'predpisy' }
         ] },

@@ -3348,3 +3348,8 @@ html.ag-lite #bottom-sheet,
 html.ag-lite .dock-btn:not(.dock-primary) {
     background-color: var(--bg-elev, #171b20) !important;
 }
+
+/* kompaktní jednořádkový panel GPS (klik otevře detail v modálu) */
+#gps-avg { cursor: pointer; }
+.ga-line-wrap { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.ga-line-wrap .icon { width: 16px; height: 16px; flex: 0 0 auto; }
