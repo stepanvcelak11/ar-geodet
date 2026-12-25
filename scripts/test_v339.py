@@ -185,13 +185,13 @@ async def beh(url):
             const acts = [...document.querySelectorAll('#ag-kb-acts button')].map(b => b.getAttribute('data-a'));
             const tiles = [...document.querySelectorAll('#ag-kb-bento .ag-kb-t small')].map(s => s.textContent.trim());
             return { sub: document.getElementById('det-subtitle').textContent, acts, tiles, hint: document.getElementById('ag-kb-hint').textContent,
-                     hex: !!document.querySelector('#ag-kb-bento .ic svg path[d^="M12 3l8"]'), txt: bs.innerText };
+                     hex: !!document.querySelector('#det-subtitle .ag-kb-chip svg path[d^="M12 3l8"]'), txt: bs.innerText };
         }""")
         ok('B2 podtitul „Tihovy bod · Praha"', 'Tíhový bod' in b['sub'] and 'Praha' in b['sub'], b['sub'])
         ok('B3 zadna dlazdice Stav (vytyceno)', 'Stav' not in b['tiles'] and 'nevytyčeno' not in b['txt'], b['tiles'])
         ok('B4 u uredniho bodu neni tlacitko Vytyceno; u tihoveho ani Opravit GPS', 'staked' not in b['acts'] and 'ref' not in b['acts'] and 'check' in b['acts'], b['acts'])
         ok('B5 napoveda vysvetluje Kontrolni bod', 'Kontrolní bod' in b['hint'] and 'záznam' in b['hint'], b['hint'])
-        ok('B6 ikona v mozaice = sestiuhelnik', b['hex'])
+        ok('B6 ikona u druhu bodu = sestiuhelnik', b['hex'])
         await page.evaluate("() => { closeBottomSheet(); var p = arPoints.find(x => x.id === 'p_tb'); showDetails(p, 30); }")
         await cekej(page, "document.getElementById('ag-kb-hint') && document.getElementById('bottom-sheet').classList.contains('open') && document.getElementById('det-title').textContent.indexOf('19') >= 0", 20)
         b2 = await page.evaluate("""() => ({ acts: [...document.querySelectorAll('#ag-kb-acts button')].map(b => b.getAttribute('data-a')), txt: document.getElementById('bottom-sheet').textContent,

@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 449,
+     "datum": "2026-12-26",
+     "nadpis": "Moins à l'écran, trajets par les chemins, limites à l'étranger",
+     "body": [
+      "La <b>navigation</b> suit les rues et les chemins. Elle contourne cours et jardins, et prévient quand il n'y a pas d'autre passage.",
+      "Les <b>limites dans la caméra</b> ont un seul interrupteur. Éteint, elles disparaissent de la caméra et de la carte.",
+      "Les limites de parcelles marchent aussi en France, aux Pays-Bas, en Norvège, Finlande, Estonie, Croatie, Pologne, Flandre et Rhénanie-du-Nord-Westphalie.",
+      "Les <b>chantiers</b> sont dans la colonne de droite, avec le nombre de points et la distance.",
+      "La <b>fiche du point</b> est plus lisible et les commandes retrouvent leur taille d'origine."
+     ]
+    },
+    {
      "v": 448,
      "datum": "2026-12-25",
      "nadpis": "Mon terrain, limites dans la caméra et points plus précis",

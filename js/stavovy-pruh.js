@@ -9,7 +9,7 @@
 //     sever") a pak se zase stáhne na tečku a čísla — neřve pořád.
 //   • Klepnutí = detail se ROZBALÍ NA MÍSTĚ (pod pilulkou, kamera zůstane vidět):
 //     řádky GPS · Sever · Data · Baterie s radou, co udělat, + akce
-//     Srovnat sever / Detail GPS / Skóre místa. Klepnutí mimo zavře.
+//     Detail GPS. Klepnutí mimo zavře.
 //   • Rozbalený detail NIKDY nesahá na ovládání: jeho strop se počítá z živé polohy
 //     svislé lišty #dock (Nástroje / Body / Nový bod…) a přebývající obsah roluje.
 //     Když se ho uživatel půl minuty nedotkne, sbalí se sám.
@@ -166,10 +166,10 @@
             if (haveUser() && ci.lat != null && typeof getDistance === 'function') { try { dist = getDistance(userLat, userLng, ci.lat, ci.lng); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'stavovy-pruh:arState'); } }
             var stale = ageMs > CAL_MAX_AGE || (dist != null && dist > CAL_MAX_DIST);
             if (!stale) return { c: 'green', t: 'AR ✓', d: T('Sever srovnán před {n} min', { n: Math.round(ageMs / 60000) }) + (dist != null ? ' (' + T('{d} m odsud', { d: Math.round(dist) }) + ')' : '') + '.', a: 'Platí. Po přesunu jinam nebo za ~30 min srovnej znovu.' };
-            return { c: 'yellow', t: 'AR ?', d: (dist != null ? T('Sever byl srovnán před {n} min a {d} m odsud — už nemusí platit.', { n: Math.round(ageMs / 60000), d: Math.round(dist) }) : T('Sever byl srovnán před {n} min — už nemusí platit.', { n: Math.round(ageMs / 60000) })), a: 'Srovnej znovu podle bodu — tlačítko níž.' };
+            return { c: 'yellow', t: 'AR ?', d: (dist != null ? T('Sever byl srovnán před {n} min a {d} m odsud — už nemusí platit.', { n: Math.round(ageMs / 60000), d: Math.round(dist) }) : T('Sever byl srovnán před {n} min — už nemusí platit.', { n: Math.round(ageMs / 60000) })), a: 'Když značky nesedí, srovnej sever znovu: Nastavení → AR kamera → Kompas a kalibrace.' };
         }
-        if (hoff) return { c: 'yellow', t: 'AR ~', d: 'Sever má ruční korekci, ale nevím odkdy.', a: 'Když značky nesedí, srovnej znovu — tlačítko níž.' };
-        return { c: 'yellow', t: 'AR kompas', d: 'Sever jede jen z kompasu telefonu (typicky ±5–15°).', a: 'Pro přesné cílení srovnej sever podle známého bodu — tlačítko níž.' };
+        if (hoff) return { c: 'yellow', t: 'AR ~', d: 'Sever má ruční korekci, ale nevím odkdy.', a: 'Když značky nesedí, srovnej sever znovu: Nastavení → AR kamera → Kompas a kalibrace.' };
+        return { c: 'yellow', t: 'AR kompas', d: 'Sever jede jen z kompasu telefonu (typicky ±5–15°).', a: 'Když značky nesedí, srovnej sever znovu: Nastavení → AR kamera → Kompas a kalibrace.' };
     }
     // stabilita kompasu (dřívější prvek #ag-cstab) — jen doplněk do řádku Sever
     function cstabText() {
@@ -524,13 +524,9 @@
     }
     function actsHtml() {
         var h = '';
-        if (typeof window.agOpenCalibrate === 'function' || typeof window.openCompassModal === 'function') h += '<button type="button" class="ag-sp-prim" data-act="sever">Srovnat sever</button>';
+        // jen Detail GPS (v449, uživatel: „ten zbytek bych dal pryč, zbytečně to tam překáží"):
+        // Srovnat sever, Skóre místa a Proč ± z bubliny pryč
         if (typeof window.openGpsAvgModal === 'function') h += '<button type="button" data-act="gps">Detail GPS</button>';
-        if (window.AGSemafor && AGSemafor.open) h += '<button type="button" data-act="skore">Skóre místa</button>';
-        // „Proč ±?" (js/chybovy-rozpocet.js, 13. 9. 2026): rozpočet chyby GPS + kompas
-        // na vzdálenost bodu. Modul je odložený (ag/lazy), takže se tlačítko ukazuje,
-        // i když funkce ještě není — onAct si ho přes AGLazy.need dotáhne.
-        if (typeof window.agOpenChybovyRozpocet === 'function' || (window.AGLazy && AGLazy.need)) h += '<button type="button" data-act="proc">Proč ±?</button>';
         return h ? '<div class="ag-sp-acts">' + h + '</div>' : '';
     }
     function bodyHtml(g, ar, d, b) {
@@ -669,13 +665,7 @@
         close();
         try {
             if (act === 'notes') { if (window.AGNotify && AGNotify.expand) AGNotify.expand(); }
-            else if (act === 'sever') { if (typeof window.agOpenCalibrate === 'function') window.agOpenCalibrate(); else if (typeof window.openCompassModal === 'function') window.openCompassModal(); }
             else if (act === 'gps') { if (typeof window.openGpsAvgModal === 'function') window.openGpsAvgModal(); }
-            else if (act === 'skore') { if (window.AGSemafor && AGSemafor.open) AGSemafor.open(); }
-            else if (act === 'proc') {
-                if (typeof window.agOpenChybovyRozpocet === 'function') window.agOpenChybovyRozpocet();
-                else if (window.AGLazy && AGLazy.need) AGLazy.need('js/chybovy-rozpocet.js', function () { if (typeof window.agOpenChybovyRozpocet === 'function') window.agOpenChybovyRozpocet(); });
-            }
         } catch (err) { window.AG && AG.swallow && AG.swallow(err, 'stavovy-pruh:onAct'); }
     }
 

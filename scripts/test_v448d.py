@@ -12,7 +12,7 @@ u"""Regrese k v448 (25. 12. 2026): Můj pozemek, hranice v kameře, geodet, cest
      K3  v Základu není u katastru ani u hranic zámek Pro
   G  zadání pro geodeta: parcely, katastr, výměra, počet rohů
   C  cesta nováčka: start a hranice se započtou jednou; starší telefon se nepočítá
-  R  čitelnost karty: písmo ≥ 14 px, tlačítka ≥ 44 px
+  R  čitelnost karty: písmo ≥ 13 px, tlačítka ≥ 40 px (v449: menší, uživatel nechtěl zvětšené ovládání)
   Z  bez chyb stránky
 """
 import json
@@ -126,7 +126,7 @@ async def beh(url):
         ok('G zadani pro geodeta', all(x in zad for x in ('12/3, st. 45', 'Lhota (123456)', '950', u'rohů: 4')), zad)
 
         cit = await page.evaluate("""() => [...document.querySelectorAll('#ag-mp *')].filter(e => e.offsetWidth).map(e => { const c = getComputedStyle(e), r = e.getBoundingClientRect();
-            const tx = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); return [e.tagName, tx ? parseFloat(c.fontSize) : 99, e.tagName === 'BUTTON' ? Math.min(r.width, r.height) : 99]; }).filter(x => x[1] < 14 || x[2] < 44)""")
+            const tx = [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()); return [e.tagName, tx ? parseFloat(c.fontSize) : 99, e.tagName === 'BUTTON' ? Math.min(r.width, r.height) : 99]; }).filter(x => x[1] < 13 || x[2] < 40)""")
         ok('R citelnost karty', not cit, cit)
         await page.locator('#ag-mp [data-a="geodet"]').click()
         g = await page.inner_text('#ag-mp')
