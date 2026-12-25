@@ -1926,7 +1926,7 @@ if ('serviceWorker' in navigator) {
             const officialCount = arPoints.filter(p => p.cat !== 'CUSTOM').length;
             if ((lastFetchNetworkError || lastFetchServerError) && officialCount === 0) {
                 const why = lastFetchNetworkError ? 'nedostupné / offline' : 'neodpovídá (limit?)';
-                document.getElementById('info').innerHTML = `<div class="rdt"><span class="rdt-l">ČÚZK</span><span class="rdt-v" style="color:var(--danger);">${why}</span></div>`;
+                document.getElementById('info').innerHTML = `<div class="rdt"><span class="rdt-l">ČÚZK</span> <span class="rdt-v" style="color:var(--danger);">${why}</span></div>`;
             } else if (typeof updateInfoPanel === 'function') { updateInfoPanel(); }
         }
 

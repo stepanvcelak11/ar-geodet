@@ -306,6 +306,8 @@
     <!-- TOKENOVÁ VRSTVA ČITELNOSTI — venkovní režim + rukavice přes design tokeny;
          MUSÍ být POSLEDNÍ css (přepisuje tokeny). Náhled: docs/navrhy/nahledy-kontrast.html.
          Odpojitelné: smaž tento řádek + css/tokens-outdoor.css -->
+    <!-- ČITELNOST VENKU (v448): větší písmo a dotykové plochy na hlavních obrazovkách, odpojitelné -->
+    <link rel="stylesheet" href="css/citelnost.css">
     <link rel="stylesheet" href="css/tokens-outdoor.css">
 </head>
 <body>
@@ -1159,7 +1161,7 @@
                         <button type="button" id="btn-baselayer" class="ms-pod-c" onclick="agMapSetBase('ortofoto')">
                             <i class="ms-swatch sw-orto" aria-hidden="true"></i><b>Ortofoto</b><small>snímek ČÚZK</small>
                         </button>
-                        <button type="button" id="btn-katastr" class="ms-pod-c ms-pod-vrstva" onclick="toggleKatastr()" data-ms-pro="cadastre-vector">
+                        <button type="button" id="btn-katastr" class="ms-pod-c ms-pod-vrstva" onclick="toggleKatastr()">
                             <i class="ms-swatch sw-katastr" aria-hidden="true"></i><b>Katastr</b><small>hranice a čísla parcel; klepnutí = vlastník</small>
                         </button>
                     </div>
@@ -1177,7 +1179,7 @@
                     <!-- Katastrální mapa je od 18. 9. 2026 karta v záložce Podklad (vedle Mapy a Ortofota) -->
                     <!-- Řádek „Terén (DMR 5G)" tu byl do 11. 9. 2026 — terénní AR zrušen
                          (js/dmr-terrain.js zůstává jen jako datová služba výšek). -->
-                    <button type="button" class="ms-row" id="ms-parcely" hidden data-ms-pro="cadastre-vector">
+                    <button type="button" class="ms-row" id="ms-parcely" hidden>
                         <svg class="icon"><use href="#i-area"/></svg>
                         <span class="ms-row-t">Parcely (vektor)<em>Přesné hranice jako čáry — i v AR, funguje offline</em></span>
                         <span class="ms-go" aria-hidden="true">›</span>
