@@ -34,6 +34,7 @@
         'karta-bodu-plus.js', 'kalkulacka.js', 'vlastni-pole.js', 'sdilet-soubor.js', 'export.js', 'kml-export.js',
         'dxf-export.js', 'csv-validate.js', 'zaloha.js', 'zaloha-ucet.js', 'cuzk-geodata.js', 'nacrt-na-mapu.js',
         'oprava-bodu.js',                                       // v448: přepočet bodů uložených starší verzí
+        'muj-pozemek.js',                                       // v448: Můj pozemek, Hranice v kameře, najít geodeta
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině
         'cil-navigace.js', 'nejistota.js', 'body-sk.js', 'body-svet.js',
@@ -65,6 +66,7 @@
         '#exp-share-qr', '#exp-scan-qr', '#exp-protokol',              // Mé body: QR, protokol
         '#custom-modal-overlay button[onclick*="foto-body.js"]',       // Nový bod: Z fotky (OCR)
         '#custom-modal-overlay button[onclick*="agOpenBrutalGps"]',    //           Přesná GPS
+        '#ms-parcely',                                                 // nahradily Můj pozemek a Hranice v kameře
         '#ms-trasa', '#ms-hlidac', '#ms-overlay', '#ms-presnost',      // Mapa a vrstvy: trasa, hlídač, vlastní podklad, korekce GPS
         '#ag-domov [data-agd="poslat"]', '#ag-domov [data-agd="nacist"]',      // Domů: přenos zakázky,
         '#ag-domov [data-agd="qr"]', '#ag-domov [data-agd="skenovat"]',        //       body přes QR,
@@ -191,6 +193,8 @@
     // nejsou, takže by statistika zůstala prázdná. Tady se počítají základní úkony pod klíči „z:…"
     // (jen klíč a počet, nic o bodech; vypnuté hlášení nepočítá nic). Počítá se i v plné verzi.
     var POPISY = {
+        'z:f1-start': 'Cesta nováčka 1/3: spustil appku', 'z:f2-hranice': 'Cesta nováčka 2/3: uviděl hranici', 'z:f3-navrat': 'Cesta nováčka 3/3: vrátil se do týdne',
+        'z:pozemek': 'Můj pozemek — vybrán', 'z:pozemek-roh': 'Můj pozemek — doveď na roh', 'z:pozemek-kamera': 'Můj pozemek — v kameře', 'z:hranice-ar': 'Hranice v kameře', 'z:geodet': 'Chci to přesně (geodet)',
         'z:novy-bod': 'Nový bod — otevřít', 'z:bod-gps': 'Nový bod z GPS', 'z:bod-mapa': 'Nový bod z mapy', 'z:bod-ulozen': 'Bod uložen', 'z:bod-presneji': 'Změřit přesněji',
         'z:me-body': 'Mé body — seznam', 'z:export': 'Export bodů', 'z:import': 'Import bodů',
         'z:karta-uredni': 'Karta úředního bodu', 'z:karta-vlastni': 'Karta vlastního bodu', 'z:dovedme': 'Doveď mě',

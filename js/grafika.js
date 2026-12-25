@@ -1048,6 +1048,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             if (window.AGNacrtMapa && window.AGNacrtMapa.armed) { window.AGNacrtMapa.take(clickLatLng.lat, clickLatLng.lng); return; }
             // PŘEKÁŽKA V MAPĚ (js/hlidac-okoli.js, 16. 9. 2026): dvě klepnutí = obdélník (hromada, výkop…)
             if (window.AGOkoli && window.AGOkoli.armed) { window.AGOkoli.take(clickLatLng.lat, clickLatLng.lng); return; }
+            // MŮJ POZEMEK (js/muj-pozemek.js, v448): otevřená karta = klepnutí vybírá parcelu
+            if (window.AGPozemek && window.AGPozemek.armed) { window.AGPozemek.tap(clickLatLng.lat, clickLatLng.lng); return; }
             if (areaMode) { areaVertices.push({ lat: clickLatLng.lat, lng: clickLatLng.lng }); afterAreaChange(); return; }
             if (connectMode) { handleConnectTap(clickLatLng); return; }
             const clickPoint = map.latLngToContainerPoint(clickLatLng); const nearbyPoints = [];

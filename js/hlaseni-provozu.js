@@ -57,6 +57,31 @@
         ls(LS_DEV, d);
         return d;
     }
+    // CESTA NOVÁČKA (v448): z nových telefonů kolik lidí uvidí hranici pozemku a kolik se vrátí do týdne.
+    // Jen tři počítadla bez údajů navíc, každé z telefonu nejvýš jednou; telefony z doby před v448 se nepočítají.
+    var LS_CESTA = 'agCesta_v1';
+    if (!ls(LS_CESTA)) ls(LS_CESTA, JSON.stringify(ls(LS_DEV) ? { konec: 1 } : {}));   // nový = ještě nemá kód zařízení
+    function cesta() {
+        var c = null; try { c = JSON.parse(ls(LS_CESTA) || 'null'); } catch (e) { c = null; }
+        if (!c || c.konec) return true;
+        var zmena = false;
+        if (!c.od) { c.od = Date.now(); zmena = true; nastroj('z:f1-start'); }
+        var dny = (Date.now() - c.od) / 864e5;
+        if (!c.h && videl()) { c.h = 1; zmena = true; nastroj('z:f2-hranice'); }
+        if (!c.n && dny <= 7 && new Date(c.od).toDateString() !== new Date().toDateString()) { c.n = 1; zmena = true; nastroj('z:f3-navrat'); }
+        if ((c.h && c.n) || dny > 8) { c.konec = 1; zmena = true; }
+        if (zmena) ls(LS_CESTA, JSON.stringify(c));
+        return !!c.konec;
+    }
+    function videl() {
+        try {
+            if (window.AGPozemek && AGPozemek.parcely().length) return true;
+            if (viewMode !== 'map' && window.AGParcely && AGParcely.arZap() && AGParcely.tady()) return true;
+            return !!(viewMode !== 'ar' && visSettings.showKatastr && map.getZoom() >= 16);
+        } catch (e) { return false; }
+    }
+    var _tc = setInterval(function () { if (document.body.classList.contains('app-started') && cesta()) clearInterval(_tc); }, 5000);
+
     // čitelná podoba pro člověka (do Nastavení, ať ji může nadiktovat vlastníkovi)
     function kodCitelny() { var d = kodZarizeni().slice(1, 9).toUpperCase(); return d.slice(0, 4) + '-' + d.slice(4); }
 
