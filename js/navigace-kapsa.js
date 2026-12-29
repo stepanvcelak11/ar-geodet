@@ -250,12 +250,30 @@
             return true;
         }
     }
+    // POLOHA SE PŘESTALA OBNOVOVAT: v kapse je ticho stejné jako „jdeš dobře", tak to musí být slyšet a cítit.
+    // Dva dlouhé pulzy, pak znovu po půl minutě; s poslední známou polohou se dál nenavádí.
+    var MLCI = 15000;
+    function zamrzla() {
+        var f = window.AGFix, ted = Date.now();
+        if (!f || !f.ts || f.manual || ted - f.ts < MLCI) { bezi.mlci = 0; return false; }
+        var t = T('Poloha se přestala obnovovat');
+        pis(t); bezi.s.hist = []; bezi.s.kand = null;
+        var z = document.getElementById('ag-kapsa-zn'); if (z) z.textContent = '!';
+        if (!bezi.mlci || ted - bezi.mlci >= 30000) {
+            bezi.mlci = ted;
+            if (nast.kanal.vib && umiVibrovat()) { try { navigator.vibrate([900, 300, 900]); } catch (e) { swallow(e, 'vibrace'); } }
+            if (nast.kanal.zvuk) pipni('pozor', [600, 250, 600], 0);
+            if (nast.kanal.hlas) mluv(t + '. ' + T('Zastav se.'), true);
+        }
+        return true;
+    }
     function pis(t) { var x = document.getElementById('ag-kapsa-txt'); if (x) x.textContent = t; }
     function tik() {
         if (!bezi) return;
         if (document.visibilityState !== 'visible') return;
         var p = poloha(), c = bezi.cil, d = document.getElementById('ag-kapsa-d'), z = document.getElementById('ag-kapsa-zn');
         if (!p) { pis(T('Čekám na GPS…')); return; }
+        if (zamrzla()) return;
         var u = krok(bezi.s, Date.now(), p, c, nast);
         if (d) d.textContent = kratce(bezi.s.d);
         if (pozor(p, kurzChuze(bezi.s.hist, p.acc))) { bezi.s.posledni = Date.now(); return; }

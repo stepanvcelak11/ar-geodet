@@ -131,6 +131,14 @@ async def beh(url):
         await p.mouse.up()
         po = await p.evaluate("[AGKapsa.bezi(), !!document.getElementById('ag-kapsa-cerna')]")
         ok('K4 klepnutí nic neudělá, podržení ukončí', zije == [True, True, pred] and po == [False, False], [zije, po])
+        # poloha zamrzne v kapse → dva dlouhé pulzy a hlas, ne ticho (vypadalo by jako „jdeš dobře")
+        await p.evaluate("(() => { highlightedPointId = 'kap-1'; AGKapsa.spustit(); _vib.length = 0; _rec.length = 0; AGFix.ts = Date.now() - 20000; })()")
+        await p.wait_for_timeout(1300)
+        z = await p.evaluate("[_vib, _rec, document.getElementById('ag-kapsa-txt').textContent]")
+        await p.evaluate("AGFix.ts = Date.now()")
+        await p.wait_for_timeout(700)
+        z2 = await p.evaluate("(() => { const t = document.getElementById('ag-kapsa-txt').textContent; AGKapsa.konec(); return t; })()")
+        ok('K6 zamrzlá poloha se ozve jednou a po obnovení zmizí', len(z[0]) == 1 and z[0][0] == [900, 300, 900] and any('přestala' in r for r in z[1]) and 'přestala' in z[2] and 'přestala' not in z2, [z, z2])
         n = await p.evaluate("(() => { openSettings(); return ['set-kapsa', 'set-hodinky'].map(i => { const b = document.getElementById(i); return b && b.closest('.settings-tab').id; }); })()")
         ok('K5 Nastavení → Ovládání: Navigace v kapse a Hodinky Garmin', n == ['tab-ovladani', 'tab-ovladani'], n)
         await p.evaluate("document.getElementById('settings-modal').style.display = 'none'")
@@ -179,11 +187,17 @@ async def beh(url):
             const strmy = AGMapaTeren.znacky().filter(q => /svah/.test(q.typ))[0];
             const radek = document.getElementById('ms-teren'), vid = !radek.hidden; radek.click(); await new Promise(r => setTimeout(r, 300)); const vyp = document.querySelectorAll('.leaflet-agTeren-pane .leaflet-marker-icon').length; radek.click();
             AGMapaTeren._pixely = px; AGMapaTeren._osmFetch = os; AGMapaData.oblast = ob;
-            return { rovina, stran, kryti, sk: strmy && strmy.sk, vid, vyp, n: mk.length };
+            // bez signálu na jednom místě: 70 marných pokusů o tutéž dlaždici nesmí nic shodit
+            AGMapaTeren._test.vymaz(); AGMapaTeren._pixely = () => Promise.reject(new Error('bez signálu')); let pad = 0;
+            for (let i = 0; i < 70; i++) { try { await AGMapaTeren.obnov(); } catch (e) { pad++; } }
+            for (let i = 0; i < 6; i++) { try { AGMapaTeren.obnov(); } catch (e) { pad++; } }
+            AGMapaTeren._pixely = px;
+            return { pad, rovina, stran, kryti, sk: strmy && strmy.sk, vid, vyp, n: mk.length };
         }""", [LAT, LNG])
         ok('T1 rovina bez svahů, ale sráz, lom a důl jsou v mapě', not t['rovina'].get('svah') and not t['rovina'].get('svah2') and t['rovina'].get('sraz') and t['rovina'].get('lom') and t['rovina'].get('dul'), t)
         ok('T2 stráň má značky svahu, štítky se nekryjí', (t['stran'].get('svah', 0) + t['stran'].get('svah2', 0)) >= 3 and t['kryti'] == 0, t)
         ok('T3 vypínač ve Vrstvách značky schová', t['vid'] and t['vyp'] == 0 and t['n'] > 0, t)
+        ok('T4 dlouho bez signálu: opakované neúspěchy nic neshodí', t['pad'] == 0, t)
         await ctx.close()
 
         # ---------------- S: svět ----------------
@@ -197,6 +211,8 @@ async def beh(url):
             pass
         k = await p.evaluate("document.body.innerText")
         ok('S2 karta mimo Evropu: appka funguje i tady', 'zemi: XX' not in k and 'funguje i tady' in k, k[:400])
+        v = await p.evaluate("(() => { addImportedPoints([{ name: 'vys', lat: userLat + 1e-4, lng: userLng }]); showDetails(persistentCustomPoints.slice(-1)[0], 11); return document.getElementById('bottom-sheet').innerText; })()")
+        ok('S3 karta bodu v New Yorku nepíše Bpv', 'Bpv' not in v and 'ýška' in v, v[:300])
         await ctx.close()
         await br.close()
     ok('Z bez chyb stránky', not chyby, chyby[:4])

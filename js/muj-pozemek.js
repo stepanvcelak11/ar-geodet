@@ -53,9 +53,14 @@
             return AGParcelaKlik.dotaz(7, lat, lng, 'kod,nazev', false).then(function (k) { if (k[0]) p.kuNazev = k[0].attributes.nazev; return p; }, function () { return p; });
         });
     }
+    // Slabý signál umí spojení nechat viset bez konce → po 12 s to vzdát a říct to.
+    function stahni(u) {
+        var c = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 12000);
+        return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { clearTimeout(t); return d; }, function (e) { clearTimeout(t); throw e; });
+    }
     function sql(vrstva, kde, pole, geom) {
         var u = RUIAN + vrstva + '/query?where=' + encodeURIComponent(kde) + '&outFields=' + pole + '&returnGeometry=' + geom + '&outSR=' + (window.agSR ? agSR() : '4326') + '&resultRecordCount=20&f=json';
-        return fetch(u).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error.message || 'RÚIAN'); if (window.AGMrizka) AGMrizka.esri(j); return j.features || []; });
+        return stahni(u).then(function (j) { if (j.error) throw new Error(j.error.message || 'RÚIAN'); if (window.AGMrizka) AGMrizka.esri(j); return j.features || []; });
     }
     // „12/3 Lhota", „st. 45, k. ú. Lhota" = parcela; cokoli jiného je adresa
     function cisloParcely(t) {
@@ -72,7 +77,7 @@
     }
     function hledejAdresu(t) {
         var j = ja(), u = 'https://photon.komoot.io/api/?limit=8' + (cesko() ? '&bbox=12.0,48.5,18.9,51.1' : '') + '&q=' + encodeURIComponent(t) + (j ? '&lat=' + j.lat.toFixed(2) + '&lon=' + j.lng.toFixed(2) : '');
-        return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) {
+        return stahni(u).then(function (d) {
             return (d.features || []).filter(function (f) { return !f.properties.countrycode || f.properties.countrycode === zeme(); }).map(function (f) {
                 var a = f.properties, ul = (a.street || (a.housenumber ? a.city || a.locality || '' : '')) + (a.housenumber ? ' ' + a.housenumber : '');
                 return { nazev: a.name || ul.trim() || t, popis: [a.name ? ul.trim() : '', a.district, a.city, a.county].filter(function (x, i, s) { return x && s.indexOf(x) === i; }).join(', '), lat: f.geometry.coordinates[1], lng: f.geometry.coordinates[0] };

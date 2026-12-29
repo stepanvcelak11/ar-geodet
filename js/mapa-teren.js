@@ -92,18 +92,19 @@
     }
     function svahyDlazdice(x, y) {
         var k = x + '/' + y; if (_vysky[k]) return _vysky[k];
-        _vysky[k] = AGMapaTeren._pixely(TZ, x, y).then(function (h) { return svahy(h, x, y); });
-        _vysky[k].catch(function () { delete _vysky[k]; });
+        var p = _vysky[k] = AGMapaTeren._pixely(TZ, x, y).then(function (h) { return svahy(h, x, y); });
+        // nepovedená dlaždice musí pryč i z pořadí: bez signálu by se tam hromadila a úklid by pak smazal i tu právě vracenou
+        p.catch(function () { if (_vysky[k] === p) delete _vysky[k]; var i = _poradi.indexOf(k); if (i >= 0) _poradi.splice(i, 1); });
         _poradi.push(k); while (_poradi.length > 60) delete _vysky[_poradi.shift()];
-        return _vysky[k];
+        return p;
     }
     function nactiSvahy(b) {
         var n = Math.pow(2, TZ);
         function tx(lng) { return Math.floor((lng + 180) / 360 * n); }
         function ty(lat) { var r = Math.max(-85, Math.min(85, lat)) * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); }
-        var ps = [];
-        for (var x = tx(b.w); x <= tx(b.e); x++) for (var y = ty(b.n); y <= ty(b.s); y++) ps.push(svahyDlazdice(((x % n) + n) % n, y).catch(function () { return []; }));
-        if (ps.length > 16) return Promise.resolve([]);
+        var ps = [], x0 = tx(b.w), x1 = tx(b.e), y0 = ty(b.n), y1 = ty(b.s);
+        if ((x1 - x0 + 1) * (y1 - y0 + 1) > 16) return Promise.resolve([]);   // dřív, než se cokoli začne stahovat
+        for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) ps.push(svahyDlazdice(((x % n) + n) % n, y).catch(function () { return []; }));
         return Promise.all(ps).then(function (v) { return [].concat.apply([], v); });
     }
 

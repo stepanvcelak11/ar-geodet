@@ -402,7 +402,7 @@
         var z = ptElev(pt);
         // odkud výška je (js/vyska-gps.js → prov.z, 6. 10. 2026): z terénního modelu je o řád přesnější než z GPS
         var zZdroj = (z != null && pt.prov && pt.prov.z) ? (pt.prov.z === 'dmr' ? 'z terénu' : (pt.prov.z === 'gps' ? 'z GPS' : '')) : '';
-        tile('', 'Výška Bpv', '<b>' + (z != null ? nD(z) + ' m' : '—') + (zZdroj ? ' <i>' + esc(T(zZdroj)) + '</i>' : '') + '</b>');
+        tile('', T('Výška') + ' ' + T(agOsy().vyska || ''), '<b>' + (z != null ? nD(z) + ' m' : '—') + (zZdroj ? ' <i>' + esc(T(zZdroj)) + '</i>' : '') + '</b>');
         // přesnost: barevná tečka
         if (pt.acc != null && isFinite(pt.acc)) tile('acc ' + (pt.acc <= 0.5 ? 'ok' : (pt.acc <= 2 ? 'warn' : 'bad')), 'Přesnost', '<b>±' + n2(pt.acc) + ' m</b>');
         else if (pt.type !== 'custom') tile('acc ok', 'Přesnost', '<b class="t">' + esc(T('úřední bod')) + '</b>');
