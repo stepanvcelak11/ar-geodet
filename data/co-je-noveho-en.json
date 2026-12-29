@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 449,
+     "datum": "2026-12-26",
+     "nadpis": "Less on screen, routes along roads, boundaries abroad",
+     "body": [
+      "<b>Navigation</b> follows roads and streets. It goes around yards and gardens, and tells you when there is no other way.",
+      "<b>Boundaries in the camera</b> have one switch. Off means gone from the camera and the map.",
+      "Plot boundaries also work in France, the Netherlands, Norway, Finland, Estonia, Croatia, Poland, Flanders and North Rhine-Westphalia.",
+      "<b>Jobs</b> are one tap away in the right column, with point count and distance.",
+      "The <b>point card</b> is easier to read and the controls are back to their original size."
+     ]
+    },
+    {
      "v": 448,
      "datum": "2026-12-25",
      "nadpis": "My land, boundaries in the camera and more accurate points",

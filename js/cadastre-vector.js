@@ -5,7 +5,7 @@
 //   • Stáhne POLYGONY PARCEL (KN) v okolí z RÚIAN ArcGIS služby ČÚZK
 //     (stejný host jako bodová pole → funguje z prohlížeče) a uloží je OFFLINE.
 //   • Řekne ti „NA KTERÉ PARCELE STOJÍŠ" (číslo, výměra, druh) + vzdálenost k hranici.
-//   • Vykreslí hranice v MAPĚ i v AR KAMEŘE.
+//   • Vykreslí hranice v AR KAMEŘE (Vrstvy → Hranice v kameře) a na přání i v MAPĚ.
 //   • Naviguje na NEJBLIŽŠÍ LOMOVÝ BOD hranice (uloží ho jako bod + zvýrazní).
 //   • Nouzově umí načíst parcely z GeoJSON souboru (offline, bez ČÚZK).
 //
@@ -25,9 +25,21 @@
 
     var _parcels = [];         // [{id, cislo, vymera, druh, ku, rings:[[{lat,lng}]]}]
     var _mapGroup = null;
-    var _arSvg = null, _arRAF = null, _arOn = true, _arIdleT = 0;
+    var _arSvg = null, _arRAF = null, _arIdleT = 0;
     var _here = null;          // parcela, na které stojím
     var _busy = false;
+    // DVA NEZÁVISLÉ VYPÍNAČE (v449, hlášení: „jakmile to vypnu, v mapě zůstanou a z kamery nezmizí"):
+    // kamera (Vrstvy → Hranice v kameře) a mapa (jen nástroj Katastr — parcely; hranice v mapě jinak
+    // kreslí karta Katastr). Obojí se pamatuje a VÝCHOZÍ JE VYPNUTO; dřív se stažené parcely kreslily samy.
+    var LS_AR = 'agHraniceAR_v1', LS_MAPA = 'agHraniceMapa_v1';
+    function flag(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+    function flagSet(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-vector:flag'); } }
+    var _arOn = flag(LS_AR), _vMape = flag(LS_MAPA), _stazeno = null;   // _stazeno = { lat, lng, ts } posledního stažení
+    function zeme() { try { return (window.AGSour && AGSour.kod()) || 'CZ'; } catch (e) { return 'CZ'; } }
+    // země, která dává parcely jako data, ale ne jako obrázek (NO, FI, EE, HR, DE-NRW): karta Katastr tu kreslí tyhle
+    function zaKatastr() {
+        try { var k = zeme(), Z = window.AGZdroje; return k !== 'CZ' && !!visSettings.showKatastr && !!Z && Z.umi(k) && !(Z.ZDROJE[k] && Z.ZDROJE[k].katastr); } catch (e) { return false; }
+    }
     var _moje = [];            // obvod mého pozemku: [[a, b], …] (js/muj-pozemek.js)
 
     function agAlert(t, m) { try { if (typeof window.agAlert === 'function') return window.agAlert({ title: t, message: m }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-vector:agAlert'); } agInfo(t + (m ? '\n\n' + String(m).replace(/<[^>]*>/g, '') : '')); }
@@ -67,7 +79,8 @@
     // tise = volá js/muj-pozemek.js: hlášky si řekne sám, dostane Promise
     function downloadAround(radius, tise) {
         if (!haveUser()) { if (!tise) agAlert('Bez GPS', 'Čekám na GPS polohu.'); return Promise.reject(new Error('GPS')); }
-        if (_busy) return Promise.reject(new Error('busy')); _busy = true; setStatus('Stahuji parcely z ČÚZK…');
+        if (_busy) return Promise.reject(new Error('busy')); _busy = true; setStatus('Stahuji parcely z katastru…');
+        var kde = { lat: userLat, lng: userLng, ts: Date.now() }, cizi = zeme() !== 'CZ';
         var bb = bbox(userLat, userLng, radius);
         var collected = [], offset = 0, MAXP = 6;
         function page(n) {
@@ -80,8 +93,9 @@
                 if (j && j.exceededTransferLimit && feats.length > 0 && n + 1 < MAXP) return page(n + 1);
             });
         }
-        return page(0).then(function () {
-            _parcels = collected;
+        return (cizi ? (window.AGZdroje ? AGZdroje.oblast(kde.lat, kde.lng, radius).then(function (ps) { collected = ps; }) : Promise.reject(new Error('země'))) : page(0)).then(function () {
+            _parcels = collected; _stazeno = kde;
+            if (!tise) { _vMape = true; flagSet(LS_MAPA, true); if (localStorage.getItem(LS_AR) == null) arNastav(true); }
             persist(); drawMap(); whereAmI(); renderInfo();
             setStatus('');
             if (!tise) toast(T('Staženo {n} parcel', { n: _parcels.length }));
@@ -89,7 +103,7 @@
         }).catch(function (e) {
             _busy = false; setStatus('');
             if (tise) throw e;
-            agAlert('ČÚZK nedostupné', T('Parcely se nepodařilo stáhnout: {e}', { e: (e && e.message || e) }) + '\n\n' + T('Zkus to s připojením, nebo nouzově načti parcely ze souboru GeoJSON.'));
+            agAlert('Katastr teď neodpovídá', T('Parcely se nepodařilo stáhnout: {e}', { e: (e && e.message || e) }) + '\n\n' + T('Zkus to s připojením, nebo nouzově načti parcely ze souboru GeoJSON.'));
         });
     }
 
@@ -112,7 +126,7 @@
             });
         });
         if (!out.length) throw new Error(T('Žádné polygony parcel (Polygon/MultiPolygon) v souboru.'));
-        _parcels = out; persist(); drawMap(); whereAmI(); renderInfo();
+        _parcels = out; _parcels[0].soubor = true; _vMape = true; flagSet(LS_MAPA, true); if (localStorage.getItem(LS_AR) == null) arNastav(true); persist(); drawMap(); whereAmI(); renderInfo();
         toast(T('Načteno {n} parcel ze souboru', { n: _parcels.length }));
     }
 
@@ -174,6 +188,7 @@
     function ensureMapGroup() { var m = getMap(); if (!m || typeof L === 'undefined') return null; if (!_mapGroup) _mapGroup = L.layerGroup().addTo(m); return _mapGroup; }
     function drawMap() {
         var g = ensureMapGroup(); if (!g) return; g.clearLayers();
+        if (!_vMape && !zaKatastr()) return;
         _parcels.forEach(function (p) {
             var latlngs = p.rings.map(function (r) { return r.map(function (v) { return [v.lat, v.lng]; }); });
             var isHere = (_here && _here === p);
@@ -187,7 +202,7 @@
         var html = '<div style="font:600 13px/1.4 system-ui,sans-serif;color:#0e1216;">' + T('Parcela') + ' <b>' + escapeHtml(p.cislo) + '</b>'
             + (p.vymera != null ? '<br>' + T('Výměra:') + ' <b>' + Number(p.vymera).toLocaleString('cs') + ' m²</b>' : '')
             + (p.ku ? '<br>' + T('KÚ:') + ' ' + escapeHtml(p.ku) : '')
-            + '<br><span style="font-size:calc(11px * var(--ag-font-scale, 1));opacity:.7">© ČÚZK</span></div>';
+            + (zeme() === 'CZ' ? '<br><span style="font-size:calc(11px * var(--ag-font-scale, 1));opacity:.7">© ČÚZK</span>' : '') + '</div>';
         L.popup({ maxWidth: 220 }).setLatLng(latlng || [p.rings[0][0].lat, p.rings[0][0].lng]).setContent(html).openOn(m);
     }
 
@@ -254,6 +269,26 @@
     }
     // _lastArHeading = null: bez toho by se po zapnutí nic nekreslilo, dokud telefonem nepohneš
     function startAr() { _lastArHeading = null; if (ensureArSvg() && !_arRAF && !_arIdleT) _arRAF = requestAnimationFrame(arLoop); }
+    function arNastav(z) {
+        _arOn = !!z; flagSet(LS_AR, _arOn);
+        var c = document.getElementById('agcv-ar'); if (c) c.checked = _arOn;
+        if (_arOn) startAr(); else stopAr();
+        try { document.dispatchEvent(new CustomEvent('ag:hranice', { detail: { zap: _arOn } })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-vector:arNastav'); }
+    }
+    // Zapnuté hranice jdou s tebou: když z nich vyjdeš, dotáhnou se nové (nejdřív po 20 s a 60 m)
+    function dotahni() {
+        try {
+            var kam = _arOn && typeof viewMode !== 'undefined' && viewMode !== 'map', z = zaKatastr();
+            if (z !== dotahni._z) { dotahni._z = z; drawMap(); }
+            if (!(kam || z) || _busy || !haveUser() || navigator.onLine === false || document.visibilityState !== 'visible') return;
+            if (_parcels[0] && _parcels[0].soubor) return;   // parcely ze souboru nepřepisovat
+            whereAmI(); if (_here) return;
+            if (_stazeno && (Date.now() - _stazeno.ts < 20000 || (getDistance(userLat, userLng, _stazeno.lat, _stazeno.lng) < 60 && Date.now() - _stazeno.ts < 300000))) return;
+            if (window.AGZdroje ? !AGZdroje.umi(null, userLat, userLng) : zeme() !== 'CZ') return;
+            var me = { lat: userLat, lng: userLng, ts: Date.now() };
+            downloadAround(200, true).catch(function () { _stazeno = me; });   // neúspěch = za chvíli znovu, ne každé 3 s
+        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cadastre-vector:dotahni'); }
+    }
     function stopAr() { if (_arRAF) { cancelAnimationFrame(_arRAF); _arRAF = null; } if (_arIdleT) { clearTimeout(_arIdleT); _arIdleT = 0; } if (_arSvg) _arSvg.innerHTML = ''; }
 
     // ---- vytyčení nejbližšího lomového bodu -----------------------------------
@@ -299,7 +334,8 @@
             + '<button class="btn btn-blue" id="agcv-dl"><svg class="icon"><use href="#i-download"/></svg> Stáhnout parcely v okolí</button>'
             + '<div id="agcv-status" style="font-size:calc(12.5px * var(--ag-font-scale, 1));color:var(--warning,#fbbf24);margin:6px 2px;"></div>'
             + '<div id="agcv-info" style="font-size:calc(13px * var(--ag-font-scale, 1));margin:8px 0;opacity:.9;"></div>'
-            + '<label class="agcv-sw" style="margin-top:6px;"><input type="checkbox" id="agcv-ar" checked> Zobrazit hranice v AR kameře</label>'
+            + '<label class="agcv-sw" style="margin-top:6px;"><input type="checkbox" id="agcv-ar"> Zobrazit hranice v AR kameře</label>'
+            + '<label class="agcv-sw" style="margin-top:10px;"><input type="checkbox" id="agcv-mapa"> Zobrazit hranice v mapě</label>'
             + '<button class="btn" id="agcv-stake" style="margin-top:10px;"><svg class="icon"><use href="#i-navigation"/></svg> Navést na nejbližší lomový bod</button>'
             + '<details class="adv" style="margin-top:12px;"><summary><svg class="icon"><use href="#i-folder"/></svg> Nouzově / offline: parcely ze souboru</summary><div class="adv-body">'
             + '  <p style="font-size:calc(12px * var(--ag-font-scale, 1));opacity:.75;margin:4px 0;">Načti GeoJSON s parcelami (Polygon/MultiPolygon; číslo v poli cisloparcely/cislo/PARCISLO).</p>'
@@ -313,7 +349,8 @@
         document.body.appendChild(el);
         document.getElementById('agcv-rad').addEventListener('input', function () { document.getElementById('agcv-rad-val').innerText = this.value; });
         document.getElementById('agcv-dl').addEventListener('click', function () { downloadAround(parseInt(document.getElementById('agcv-rad').value, 10) || 300).catch(function () { /* hlášku už ukázal */ }); });
-        document.getElementById('agcv-ar').addEventListener('change', function () { _arOn = this.checked; if (_arOn) startAr(); else stopAr(); });
+        document.getElementById('agcv-ar').addEventListener('change', function () { arNastav(this.checked); });
+        document.getElementById('agcv-mapa').addEventListener('change', function () { _vMape = this.checked; flagSet(LS_MAPA, _vMape); drawMap(); });
         document.getElementById('agcv-stake').addEventListener('click', stakeNearestVertex);
         document.getElementById('agcv-imp').addEventListener('click', function () { document.getElementById('agcv-imp-file').click(); });
         document.getElementById('agcv-imp-file').addEventListener('change', function (ev) {
@@ -322,7 +359,7 @@
         });
         document.getElementById('agcv-clear').addEventListener('click', async function () {
             if (!(await agAsk('Vymazat stažené parcely z této zakázky?', { okText: 'Vymazat', danger: true }))) return;
-            _parcels = []; _here = null; persist(); drawMap(); stopAr(); renderInfo();
+            _parcels = []; _here = null; _stazeno = null; persist(); drawMap(); arNastav(false); renderInfo();
         });
     }
     function renderInfo() {
@@ -339,15 +376,15 @@
         if (info) info.innerHTML = _parcels.length ? ('Načteno <b>' + _parcels.length + '</b> parcel v okolí.') : '<span style="opacity:.6">Žádné parcely. Stáhni je tlačítkem výše (potřebuje internet) nebo načti ze souboru.</span>';
     }
 
-    function openTool() { ensureModal(); whereAmI(); renderInfo(); document.getElementById('agcv-modal').style.display = 'flex'; }
+    function openTool() { ensureModal(); whereAmI(); renderInfo(); document.getElementById('agcv-ar').checked = _arOn; document.getElementById('agcv-mapa').checked = _vMape; document.getElementById('agcv-modal').style.display = 'flex'; }
     function closeModal() { var m = document.getElementById('agcv-modal'); if (m) m.style.display = 'none'; }
     window.agCloseCadastreVector = closeModal;
     window.agOpenCadastreVector = openTool;
     // parcely pro js/hrany.js (přichycení k lomu, korekce po hraně, 16. 9. 2026) — jen čtení
     window.AGParcely = { seznam: function () { return _parcels; }, tady: function () { whereAmI(); return _here; },
         stahni: function (r) { return downloadAround(r, true); }, arZap: function () { return _arOn; },
-        ar: function (z) { _arOn = z; var c = document.getElementById('agcv-ar'); if (c) c.checked = z; if (z) startAr(); else stopAr(); },
-        moje: function (h) { _moje = h || []; _lastArHeading = null; if (_moje.length) startAr(); } };
+        ar: arNastav, vMape: function () { return _vMape || zaKatastr(); },
+        moje: function (h) { _moje = h || []; _lastArHeading = null; if (_moje.length && _arOn) startAr(); } };
 
     // periodicky aktualizuj „kde stojím" když je modal otevřený
     var _liveTimer = null;
@@ -368,7 +405,8 @@
 
     function register() {
         injectStyles(); load(); startLive();
-        if (_parcels.length) { drawMap(); startAr(); }
+        drawMap(); if (_arOn) startAr();
+        if (!register._dotah) register._dotah = setInterval(dotahni, 3000);
         if (typeof window.agRegisterFieldTool === 'function') {
             window.agRegisterFieldTool({ id: 'cadastre-vector', label: 'Katastr — parcely', icon: ICON, onClick: openTool, order: 12 });
         } else { ensureFallbackFab(); }

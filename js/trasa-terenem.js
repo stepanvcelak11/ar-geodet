@@ -4,9 +4,12 @@
 // Geodet nechodí po silnicích — jde přes pole, ale ne skrz dům, rybník nebo oplocený areál.
 // Proto NE cizí routovací služba (zná jen cesty), ale vlastní výpočet v telefonu z dat
 // vektorové mapy (A1) a ručních překážek (B2):
-//   • kolem mě a cíle (okraj 40 m, nejvýš ~1,5 km) mřížka 2 m (delší trasy 3–4 m),
-//   • cena políčka: cesta/silnice 1,0 · louka 1,3 · pole 1,6 · křoví 2,5 · les 3 · areál
-//     (průmysl, dráha, lom, vojsko) 4 · koleje 6 (přejít jde, ale draze) · budova, voda,
+//   • PO CESTÁCH, NE PŘES CIZÍ POZEMKY (v449, uživatel: „navigace mě vede vyloženě přes pozemky,
+//     a to není možný"): dvory a zahrady jsou skoro tak drahé jako zeď (z katastru RÚIAN, který si
+//     trasa stáhne sama i bez zapnuté vrstvy), zástavba, pole a louky jsou několikrát dražší než cesta;
+//     lem kolem mě a cíle 120–300 m, ať se do výřezu vejde i objížďka po ulici. Když to jinak nejde
+//     (bod uprostřed zahrad), dovede nejkratším kusem a řekne to.
+//   • cena políčka viz CENA a PARCELA; budova, voda,
 //     dálnice, ruční překážka = neprůchodné; silnice se kreslí až po vodě → most je průchozí,
 //   • A* (8 sousedů, binární halda) najde nejlevnější průchod → lomená čára (RDP 1,5 m).
 // Výsledek: v mapě čára po trase místo přímky (js/cil-navigace.js), páska i šipka v AR
@@ -29,7 +32,8 @@
     try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.zap != null) st.zap = !!s.zap; } catch (e) { swallow(e, 'load'); }
     function uloz() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { swallow(e, 'save'); } }
 
-    var CENA = { open: 1.5, cesta: 1.0, stred: 0.7, louka: 1.3, pole: 1.6, krovi: 2.5, les: 3.0, areal: 4.0, koleje: 6.0, potok: 4.0, hranice: 12.0 };
+    // stupnice: nejvýš 22,9 (rastr je červený kanál 0–255 = cena × 10, od 230 neprůchodné)
+    var CENA = { open: 2.0, cesta: 1.0, stred: 0.7, park: 1.3, louka: 3.0, pole: 3.5, krovi: 4.0, les: 3.0, sad: 8.0, zahrada: 13.0, zastavba: 5.0, rychla: 9.0, areal: 7.0, koleje: 6.0, potok: 4.5, hranice: 22.0, soukrome: 18.0 };
     // DALEKÝ CÍL (18. 9. 2026, hlášení: „k polohovému bodu se navigace láme podle cesty, k niveláku
     // a k trigonometrickému bodu vede pořád jen přímka"): PPBP jsou v obci každých pár set metrů,
     // ale nejbližší nivelační bod nebo TB bývá kilometry daleko — a nad 3 km se trasa nepočítala vůbec.
@@ -37,8 +41,27 @@
     // z dlaždic z14/z13 (js/mapa-data.js) — v ní jsou silnice, cesty, voda a plochy, takže trasa
     // drží komunikace; drobné budovy se v tak hrubé mřížce stejně neřeší. Nad 20 km přímka.
     var _hranicVPosledni = 0;   // kolik hranic parcel šlo do posledního rastru (test, popisek)
-    var NEPRUCHOD = 255, OKRAJ = 40, MAX_STRANA = 20000, BLIZKO = 3000, MAX_BUNEK = 480 * 480, MAX_BUNEK_DALKA = 720 * 720;
-    var LES = ['forest', 'wood'], KROVI = ['scrub', 'heath'], LOUKA = ['grassland', 'grass', 'meadow', 'park', 'garden', 'village_green', 'recreation_ground', 'cemetery', 'golf_course', 'pitch', 'playground'], POLE = ['farmland', 'orchard', 'vineyard', 'allotments', 'farmyard'], AREAL = ['industrial', 'railway', 'quarry', 'military', 'aerodrome', 'landfill', 'naval_base'];
+    var NEPRUCHOD = 255, OKRAJ = 40, MAX_STRANA = 20000, BLIZKO = 3000, MAX_BUNEK = 560 * 560, MAX_BUNEK_DALKA = 720 * 720;
+    // plochy z mapy v pořadí kreslení (pozdější přepíše dřívější)
+    var PLOCHY = [
+        [['residential'], CENA.zastavba], [['farmland'], CENA.pole], [['grassland', 'grass', 'meadow', 'golf_course'], CENA.louka],
+        [['park', 'village_green', 'recreation_ground', 'cemetery', 'pitch', 'playground'], CENA.park], [['scrub', 'heath'], CENA.krovi], [['forest', 'wood'], CENA.les],
+        [['orchard', 'vineyard', 'farmyard'], CENA.sad], [['garden', 'allotments'], CENA.zahrada],
+        [['industrial', 'railway', 'quarry', 'military', 'aerodrome', 'landfill', 'naval_base'], CENA.areal]];
+    // PARCELY Z KATASTRU: cena podle druhu pozemku a způsobu využití (číselníky RÚIAN)
+    function cenaParcely(p) {
+        var d = p.druh, v = p.vyuziti;
+        if (d === 14 && (v === 16 || v === 17 || v === 18)) return 1.1;                       // silnice, ostatní komunikace
+        if (d === 14 && v === 19) return 1.5;                                                  // zeleň
+        if (d === 14 && v === 23) return 6;                                                    // manipulační plocha
+        if (d === 14 && (v === 24 || v === 25)) return 8;                                      // lom, skládka
+        if (v === 29) return 15;                                                               // fotovoltaika
+        if (d === 13) return v === 12 ? 8 : CENA.soukrome;                                     // dvůr (společný dvůr mírněji)
+        if (d === 5 || d === 4 || d === 6 || d === 3) return CENA.soukrome;                    // zahrada, vinice, sad, chmelnice
+        if (d === 2 || d === 7 || d === 8) return 4;                                           // orná, travní porost
+        if (d === 10) return CENA.les;
+        return d ? 5 : 0;                                                                    // 0 = druh neznám, jen hranice
+    }
 
     var trasa = null;      // { id, body:[{lat,lng}], delka, ts, profil, lomy }
     var _grp = null, _tik = null, _posledniCil = null, _pocitam = false;
@@ -69,16 +92,17 @@
     // ---- rastr cen -----------------------------------------------------------------------------
     // okraj = lem kolem obdélníku start–cíl (výchozí OKRAJ 40 m); jenDlazdice = počítat JEN z dlaždic
     // (širší lem se z výřezu mapy na obrazovce poskládat nedá — za okrajem displeje by „nic nebylo")
+    function lem(od, kam) { var d = dist(od, kam); return d > BLIZKO ? OKRAJ : Math.max(120, Math.min(300, 0.6 * d)); }
     function rastr(od, kam, okraj, jenDlazdice) {
-        okraj = okraj || OKRAJ;
+        okraj = okraj || lem(od, kam);
         var m = AGHrany.mPerDeg((od.lat + kam.lat) / 2);
         var s = Math.min(od.lat, kam.lat) - okraj / m.lat, n = Math.max(od.lat, kam.lat) + okraj / m.lat;
         var w = Math.min(od.lng, kam.lng) - okraj / m.lng, e = Math.max(od.lng, kam.lng) + okraj / m.lng;
         var sirka = (e - w) * m.lng, vyska = (n - s) * m.lat, strana = Math.max(sirka, vyska);
-        if (strana > MAX_STRANA + 2 * OKRAJ) return null;
+        if (strana > MAX_STRANA + 2 * okraj) return null;
         // mřížka 1 m, dokud se vejde do rozpočtu buněk (do ~400 m trasy) — na cestě 3 m široké
         // je pak rozdíl mezi „po cestě" a „metr vedle" vidět; daleký cíl (> 3 km) má větší rozpočet
-        var rozpocet = strana > BLIZKO + 2 * OKRAJ ? MAX_BUNEK_DALKA : MAX_BUNEK;
+        var rozpocet = strana > BLIZKO + 2 * okraj ? MAX_BUNEK_DALKA : MAX_BUNEK;
         var bunka = 1; while ((sirka / bunka) * (vyska / bunka) > rozpocet) bunka += 1;
         var W = Math.ceil(sirka / bunka), H = Math.ceil(vyska / bunka);
         var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -97,13 +121,41 @@
         // po 5 s, dojetí dlaždic spustí přepočet samo), ne kreslit „trasu" přes prázdný rastr
         if (!T && jenDlazdice) return null;   // širší lem čeká na dlaždice (po dojetí přijde prepocitej('data'))
         if (!T && !mapaNaObrazovce()) { var chD = window.AGMapaData && AGMapaData.chyba && AGMapaData.chyba(); _rastrDuvod = chD ? TT('data mapy nejdou stáhnout — {e}', { e: chD }) : (window.AGMapaData ? TT('data mapy se stahují (bez signálu to nejde)') : TT('data mapy nejsou k dispozici')); return null; }
+        // parcely v obdélníku: má druh → cena; veřejné (cesty, zeleň) se kreslí HNED po plochách z mapy,
+        // soukromé až nad vším ostatním kromě cest. Parcela, kde stojím nebo kde je cíl, a Můj pozemek se nezdražují.
+        var verejne = [], soukrome = [], hranice = [];
+        try {
+            var parc = (window.AGMapaParcely && AGMapaParcely.parcely && AGMapaParcely.parcely()) || [];
+            if (!parc.length) parc = (window.AGParcely && AGParcely.seznam && AGParcely.seznam()) || [];
+            var moje = {}; try { (window.AGPozemek ? AGPozemek.parcely() : []).forEach(function (x) { moje[String(x.id)] = 1; }); } catch (e0) { swallow(e0, 'moje'); }
+            var dl = (n - s) * 0.1, dg = (e - w) * 0.1;
+            parc.forEach(function (pc) {
+                var tu = (pc.rings || []).some(function (ring) {
+                    var a1 = Infinity, a2 = -Infinity, b1 = Infinity, b2 = -Infinity;
+                    ring.forEach(function (q) { a1 = Math.min(a1, q.lat); a2 = Math.max(a2, q.lat); b1 = Math.min(b1, q.lng); b2 = Math.max(b2, q.lng); });
+                    return a2 >= s - dl && a1 <= n + dl && b2 >= w - dg && b1 <= e + dg;
+                });
+                if (!tu) return;
+                var c = cenaParcely(pc), vlastni = moje[String(pc.id)] || uvnitr(pc.rings, od) || uvnitr(pc.rings, kam);
+                if (c && c < 2) verejne.push([pc.rings, c]); else if (c && !vlastni) soukrome.push([pc.rings, c]);
+                if ((!c || c >= 6) && !moje[String(pc.id)]) hranice.push(pc.rings);   // plot bývá kolem dvora a zahrady, ne kolem pole
+            });
+        } catch (e9) { swallow(e9, 'parcely'); }
+        // příjezdy k domům a účelové cesty: levné, dokud neleží na soukromé parcele (kreslí se před nimi)
+        function ucelova(l) { return l.vlastnosti.kind_detail === 'service' && !l.vlastnosti.is_tunnel; }
+        function podklad() {
+            verejne.forEach(function (p) { plocha(p[0], p[1]); });
+            silnice.forEach(function (l) { if (ucelova(l)) cara(l, l.vlastnosti.service === 'driveway' ? CENA.zastavba : CENA.cesta, 5); });
+        }
         if (T) {
             // z dlaždic: plochy (po druzích, dražší přes levnější), voda, budovy, silnice
             try {
-                [[POLE, CENA.pole], [LOUKA, CENA.louka], [KROVI, CENA.krovi], [LES, CENA.les], [AREAL, CENA.areal]].forEach(function (d) {
+                PLOCHY.forEach(function (d) {
                     T.landcover.concat(T.landuse).forEach(function (f) { if (f.geom === 'Polygon' && d[0].indexOf(f.props.kind) >= 0) f.polys.forEach(function (rings) { plocha(rings, d[1]); }); });
                 });
             } catch (e2) { swallow(e2, 'plochy'); }
+            try { T.roads.forEach(function (f) { if (f.geom === 'LineString') f.lines.forEach(function (l) { l.vlastnosti = f.props; silnice.push(l); }); }); } catch (e5) { swallow(e5, 'silnice'); }
+            podklad();
             try {
                 T.water.forEach(function (f) {
                     if (f.geom === 'Polygon') f.polys.forEach(function (rings) { plocha(rings, NEPRUCHOD); });
@@ -111,16 +163,17 @@
                 });
             } catch (e3) { swallow(e3, 'voda'); }
             try { T.buildings.forEach(function (f) { if (f.geom === 'Polygon') f.polys.forEach(budova); }); } catch (e4) { swallow(e4, 'budovy'); }
-            try { T.roads.forEach(function (f) { if (f.geom === 'LineString') f.lines.forEach(function (l) { l.vlastnosti = f.props; silnice.push(l); }); }); } catch (e5) { swallow(e5, 'silnice'); }
             // vchody z OSM (pokud je základní mapa nese): kind 'entrance', únikové (emergency) NE
             try { (T.pois || []).forEach(function (f) { if (f.geom === 'Point' && f.props.kind === 'entrance' && f.props.kind_detail !== 'emergency' && f.props.kind_detail !== 'exit') f.pts.forEach(function (q) { vchody.push(q); }); }); } catch (e6) { swallow(e6, 'vchody'); }
         } else {
             // náhrada: to, co má mapa zrovna načtené (jen výřez) — přepočet přijde, až dojedou dlaždice
             try {
-                [[POLE, CENA.pole], [LOUKA, CENA.louka], [KROVI, CENA.krovi], [LES, CENA.les], [AREAL, CENA.areal]].forEach(function (d) {
+                PLOCHY.forEach(function (d) {
                     MV.plochy(['landcover', 'landuse'], d[0]).forEach(function (rings) { plocha(rings, d[1]); });
                 });
             } catch (e) { swallow(e, 'plochy'); }
+            try { silnice = MV.cary('roads'); } catch (e) { swallow(e, 'silnice'); }
+            podklad();
             try {
                 var mv = MV.mapa(), vody = [];
                 if (mv && mv.isStyleLoaded()) vody = mv.querySourceFeatures('pm', { sourceLayer: 'water' }) || [];
@@ -131,34 +184,23 @@
                 });
             } catch (e) { swallow(e, 'voda'); }
             try { AGHrany.budovyPolygony((s + n) / 2, (w + e) / 2, Math.max(sirka, vyska)).forEach(function (b) { budova(b.rings); }); } catch (e) { swallow(e, 'budovy'); }
-            try { silnice = MV.cary('roads'); } catch (e) { swallow(e, 'silnice'); }
         }
-        // HRANICE PARCEL Z KATASTRU (14. 11. 2026, uživatel: „navigace mě občas táhne přes pozemky
-        // lidí, přes plot"). Hranice pozemku je v terénu často plot, zeď nebo živý plot — přejít ji
-        // jde (do cílové parcely se vejít musí), ale draze: pás 1,5 m za cenu 12 = objížďka do ~20 m
-        // po cestě nebo po veřejném pozemku vyjde levněji než skok přes plot. Silnice a cesty se
-        // kreslí AŽ PO hranicích, takže přechod hranice na cestě zůstává levný (vjezd, branka).
-        // Zdroj: parcely RÚIAN, jsou-li načtené (karta Katastr ve vlastní mapě) — jinak beze změny.
+        // CIZÍ DVORY A ZAHRADY (v449; hranice parcel se zdražují od 14. 11. 2026). 'lighten' = na každém
+        // políčku vyhraje VYŠŠÍ cena (červený kanál): parcela přes budovu nebo řeku ji nesmí zlevnit.
+        // Silnice a pěší cesty se kreslí AŽ POTOM, takže cesta vedená přes parcelu zůstává průchozí.
         try {
-            var parc = (window.AGMapaParcely && AGMapaParcely.parcely && AGMapaParcely.parcely()) || (window.AGParcely && AGParcely.seznam && AGParcely.seznam()) || [];
-            var dl = (n - s) * 0.1, dg = (e - w) * 0.1, hranic = 0;
-            // 'lighten' = na každém políčku vyhraje VYŠŠÍ cena (červený kanál): hranice přes budovu
-            // nebo řeku ji nesmí zlevnit — jinak by po hranici parcely vedl průchod zdí nebo vodou
             ctx.globalCompositeOperation = 'lighten';
-            parc.forEach(function (pc) {
-                (pc.rings || []).forEach(function (ring) {
-                    var tu = false;
-                    for (var i = 0; i < ring.length && !tu; i++) { var q = ring[i]; tu = q.lat >= s - dl && q.lat <= n + dl && q.lng >= w - dg && q.lng <= e + dg; }
-                    if (tu) { cara(ring, CENA.hranice, 1.5); hranic++; }
-                });
-            });
-            _hranicVPosledni = hranic;
+            soukrome.forEach(function (p) { plocha(p[0], p[1]); });
+            hranice.forEach(function (rings) { rings.forEach(function (ring) { cara(ring, CENA.hranice, 1.5); }); });
+            _hranicVPosledni = hranice.length;
         } catch (e) { swallow(e, 'hranice'); }
         ctx.globalCompositeOperation = 'source-over';
         // silnice a cesty: celá šířka za cenu cesty, OSA o třetinu levnější → A* drží střed, ne krajnici
         var osy = [];
         try {
-            silnice.forEach(function (l) {
+            // dálnice, rychlostní silnice a koleje PRVNÍ: nadchod, podchod nebo křižovatka přes ně pak zůstanou průchozí
+            var zed = function (l) { var k = l.vlastnosti.kind, d = l.vlastnosti.kind_detail; return k === 'highway' || k === 'rail' || d === 'trunk' || d === 'trunk_link'; };
+            silnice.filter(zed).concat(silnice.filter(function (l) { return !zed(l); })).forEach(function (l) {
                 var k = l.vlastnosti.kind, kd = l.vlastnosti.kind_detail;
                 // metro, železniční tunely a dlouhé silniční tunely jsou POD zemí — v rastru by přepsaly budovy
                 // a otevřely průchod skrz dům. PODCHODY A PRŮCHODY DOMEM (path / minor_road s is_tunnel) se
@@ -167,7 +209,8 @@
                 if ((k === 'major_road' || k === 'highway') && l.vlastnosti.is_tunnel) return;
                 if (k === 'highway') { cara(l, NEPRUCHOD, 12); return; }
                 if (k === 'rail') { cara(l, CENA.koleje, 4); return; }
-                if (k === 'ferry' || k === 'aerialway') return;
+                if (kd === 'trunk' || kd === 'trunk_link') { cara(l, CENA.rychla, 9); return; }   // víc pruhů a svodidla: přejít jen na křižovatce
+                if (k === 'ferry' || k === 'aerialway' || ucelova(l)) return;
                 var sir = k === 'path' ? 3 : 7;
                 cara(l, CENA.cesta, sir); osy.push({ l: l, sir: sir });
             });
@@ -177,7 +220,18 @@
         try { if (window.AGOkoli) AGOkoli.prekazky().forEach(function (p) { plocha(AGOkoli.prekazkaRings(p), NEPRUCHOD); }); } catch (e) { swallow(e, 'prekazky'); }
         var data8 = ctx.getImageData(0, 0, W, H).data, cost = new Float32Array(W * H);
         for (var i = 0; i < W * H; i++) { var r = data8[i * 4]; cost[i] = r >= 230 ? Infinity : Math.max(0.5, r / 10); }   // ≥ 230 = hrana neprůchodného rozmazaná vyhlazováním plátna
-        return { cost: cost, W: W, H: H, bunka: bunka, okraj: okraj, w: w, n: n, m: m, zdroj: D.zdroj, z: D.z, osy: osy, budovy: budovy, vchody: vchody, px: function (p) { return { x: Math.min(W - 1, Math.max(0, Math.floor((p.lng - w) * m.lng / bunka))), y: Math.min(H - 1, Math.max(0, Math.floor((n - p.lat) * m.lat / bunka))) }; }, ll: function (x, y) { return { lat: n - (y + 0.5) * bunka / m.lat, lng: w + (x + 0.5) * bunka / m.lng }; } };
+        return { cost: cost, W: W, H: H, bunka: bunka, okraj: okraj, soukromych: soukrome.length, w: w, n: n, m: m, zdroj: D.zdroj, z: D.z, osy: osy, budovy: budovy, vchody: vchody, px: function (p) { return { x: Math.min(W - 1, Math.max(0, Math.floor((p.lng - w) * m.lng / bunka))), y: Math.min(H - 1, Math.max(0, Math.floor((n - p.lat) * m.lat / bunka))) }; }, ll: function (x, y) { return { lat: n - (y + 0.5) * bunka / m.lat, lng: w + (x + 0.5) * bunka / m.lng }; } };
+    }
+    function uvnitr(rings, p) { var c = 0; (rings || []).forEach(function (x) { if (vRingu(x, p)) c++; }); return c % 2 === 1; }
+    // kolik metrů trasy jde přes cizí dvůr, zahradu nebo sad (cena ≥ 7,5 mimo pás hranice)
+    function presCizi(r, body) {
+        if (!r.soukromych) return 0;
+        var m = 0;
+        for (var i = 1; i < body.length; i++) {
+            var a = body[i - 1], b = body[i], L = dist(a, b), n = Math.max(1, Math.round(L));
+            for (var k = 0; k < n; k++) { var t = (k + 0.5) / n, q = r.px({ lat: a.lat + (b.lat - a.lat) * t, lng: a.lng + (b.lng - a.lng) * t }), c = r.cost[q.y * r.W + q.x]; if (c >= 7.5 && c < 20) m += L / n; }
+        }
+        return m;
     }
     // lomy ležící na cestě přitáhnout na její osu (do půl šířky + 1 m) — čára v mapě pak leží
     // NA cestě, ne metr vedle (hlášení 17. 9. 2026)
@@ -363,7 +417,7 @@
             }
         }
         var body = v.body; if (vy) body = [{ lat: od.lat, lng: od.lng }].concat(body);
-        return { id: c.id, name: c.name, body: body, delka: delka(body), bunka: r.bunka, okraj: r.okraj, z: r.z, ts: Date.now(), profil: null, od: od, zdroj: r.zdroj, vychod: vy, nedosazitelne: !!v.nedosazitelne };
+        return { id: c.id, name: c.name, body: body, delka: delka(body), bunka: r.bunka, okraj: r.okraj, z: r.z, ts: Date.now(), profil: null, od: od, zdroj: r.zdroj, vychod: vy, nedosazitelne: !!v.nedosazitelne, cizi: presCizi(r, v.nedosazitelne ? v.body.slice(0, -1) : v.body) };
     }
     function pripravenoProc() {
         if (!st.zap) return TT('navigace podle terénu je vypnutá (zapni ji: Vrstvy → Trasa terénem)');
@@ -371,11 +425,24 @@
         if (!window.AGMapaData && !mapaNaObrazovce()) return TT('data mapy se ještě načítají');
         return '';
     }
+    // Parcely pro obdélník trasy se stáhnou samy (jen Česko, do 1,5 km); až přijdou, trasa se přepočítá.
+    var _parcDotaz = {};
+    function dotahniParcely(od, c) {
+        try {
+            var MP = window.AGMapaParcely; if (!MP || !MP.oblast || dist(od, c) > 1500) return;
+            var k = c.id + '|' + od.lat.toFixed(3) + '|' + od.lng.toFixed(3); if (_parcDotaz[k] > Date.now() - 60000) return;
+            _parcDotaz[k] = Date.now();
+            var l = lem(od, c), m = AGHrany.mPerDeg(od.lat);
+            MP.oblast([Math.min(od.lng, c.lng) - l / m.lng, Math.min(od.lat, c.lat) - l / m.lat, Math.max(od.lng, c.lng) + l / m.lng, Math.max(od.lat, c.lat) + l / m.lat])
+                .then(function (nove) { var t = cil(); if (nove && t && t.id === c.id) prepocitej('parcely'); });
+        } catch (e) { swallow(e, 'dotahniParcely'); }
+    }
     function prepocitej(duvod) {
         var me = poloha(), c = cil();
         if (!me || !c || !pripraveno()) { _duvod = !c ? '' : (!me ? TT('bez polohy GPS') : pripravenoProc()); if (trasa) { trasa = null; kresli(); } return null; }
         if (_pocitam) return trasa; _pocitam = true;
         try {
+            dotahniParcely(me, c);
             var t0 = Date.now(), t = spocitej(me, c);
             if (t) {
                 t.ms = Date.now() - t0; t.duvod = duvod; trasa = t; kresli();
@@ -384,6 +451,8 @@
             }
             else { trasa = null; kresli(); }
         } catch (e) { swallow(e, 'prepocitej'); trasa = null; _duvod = TT('chyba výpočtu: {e}', { e: ((e && e.message) || e) }); } finally { _pocitam = false; }
+        // jinudy to nejde: říct to jednou na cíl, ať člověk nejde cizí zahradou bez vědomí
+        try { if (trasa && trasa.cizi > 4 && prepocitej._cizi !== c.id) { prepocitej._cizi = c.id; pilulka(TT('Kus trasy vede přes cizí dvůr nebo zahradu. Domluv se s majitelem.')); } } catch (e) { swallow(e, 'cizi'); }
         // bez trasy řekni PROČ (jednou na cíl a důvod) — v348 uživatel viděl jen přímku a nevěděl, co se děje
         // ⚠ NIKDY MODÁLNĚ (18. 9. 2026): agInfo = okno s tlačítkem Rozumím; při chůzi k bodu ho musel
         //   uživatel odklikat a v CI leželo přes dělič (test_v283 L). Teď nenápadná pilulka v mapě,

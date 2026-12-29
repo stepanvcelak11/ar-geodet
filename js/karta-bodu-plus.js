@@ -110,13 +110,15 @@
             '#ag-kb-acts button .icon{width:19px;height:19px;}',
             '#ag-kb-hint{margin:-8px 0 12px;font-size:calc(11.5px * var(--ag-font-scale, 1));line-height:1.45;color:var(--text-muted,#9aa1ac);}',
             '#ag-kb-hint b{color:var(--text-color,#eceef2);font-weight:600;}',
+            '#ag-kb-acts button[data-a="nav"]:not(.on){background:var(--accent-fill,var(--accent-grad,#21815b));border-color:transparent;color:#fff;font-size:calc(14px * var(--ag-font-scale,1));}',
             '#ag-kb-acts button.on{background:var(--accent,#2f9e74);border-color:transparent;color:#fff;}',
             'body.ag-glove #ag-kb-acts button{padding:14px 4px;font-size:calc(12px * var(--ag-font-scale, 1));}',
             // hlavička: číslo velké, druh a kód jako štítky; původní řádky grafika.js jen schované
             '#bottom-sheet #det-title{font:800 calc(26px * var(--ag-font-scale,1))/1.1 var(--font-display,system-ui);letter-spacing:-.01em;margin:0 0 6px !important;}',
-            '#bottom-sheet #det-subtitle{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px !important;font-size:calc(11px * var(--ag-font-scale,1)) !important;}',
+            '#bottom-sheet #det-subtitle{display:flex;flex-wrap:wrap;gap:6px;padding:0;background:none;border:0;margin:0 0 14px !important;font-size:calc(11px * var(--ag-font-scale,1)) !important;}',
             '#bottom-sheet #det-subtitle .ag-kb-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font:600 11px/1 var(--font-ui,system-ui);',
             '  background:var(--surface-2,rgba(255,255,255,.07));border:1px solid var(--glass-border,rgba(255,255,255,.12));color:var(--text-muted,#9aa1ac);}',
+            '#bottom-sheet #det-subtitle .ag-kb-chip svg{width:13px;height:13px;flex:none;margin:0;}',
             '#bottom-sheet #det-subtitle .ag-kb-chip.kod{color:var(--accent,#2f9e74);border-color:var(--accent-line,rgba(47,158,116,.4));background:var(--accent-soft,rgba(47,158,116,.12));}',
             '#bottom-sheet #det-subtitle .ag-kb-chip.ok{color:#3fbc8c;}',
             '#det-body > .geo-data-row,#det-body > div[style*="border-left:4px solid #fbbf24"],#det-body > div[style*="font-style:italic"]{display:none;}',
@@ -124,20 +126,24 @@
             // ===== KARTA JAKO PŘEHLED (12. 9. 2026): mozaika dat + náčrt okolí ===========
             '#ag-kb-nav{display:none;}',
             '#ag-kb-acts{margin:0 0 12px;}',
-            '.ag-kb-bento{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(56px,auto);gap:7px;margin:0 0 12px;}',
-            '.ag-kb-t{position:relative;min-width:0;overflow:hidden;padding:8px 10px;border-radius:13px;background:var(--surface-1,rgba(255,255,255,.05));border:1px solid var(--glass-border,rgba(255,255,255,.09));}',
-            '.ag-kb-t small{display:block;font:600 9.5px/1.2 var(--font-ui,system-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#9aa1ac);}',
-            '.ag-kb-t b{display:block;margin-top:3px;font:700 calc(14px * var(--ag-font-scale,1))/1.2 var(--font-mono,ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums;color:var(--text-color,#e6e8eb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-            '.ag-kb-t b.t{font-family:var(--font-ui,system-ui);font-weight:600;font-size:calc(12.5px * var(--ag-font-scale,1));white-space:normal;}',
-            '.ag-kb-t.c2{grid-column:1/-1;}.ag-kb-t.r2{grid-row:span 2;}',
-            '.ag-kb-t.yx{display:flex;flex-direction:column;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--accent-soft,rgba(47,158,116,.18)),rgba(47,158,116,.04));border-color:var(--accent-line,rgba(47,158,116,.4));}',
-            // Y/X se NIKDY neuřezává: na 320 px (iPhone SE) se „1 044 452,95" v dlaždici nevešlo a končilo trojtečkou (18. 9. 2026).
-            // 12 znaků mono ≈ 7,4 em; dlaždice je ~40 vw minus vnitřní okraje (na 320 px má 131 px).
-            '.ag-kb-t.yx b{font-size:min(calc(17px * var(--ag-font-scale,1)), calc((40vw - 20px) / 7.4));color:var(--accent,#3fbc8c);margin-top:1px;}',
-            '.ag-kb-t.yx .ic{position:absolute;right:8px;top:8px;width:30px;height:30px;color:var(--accent,#3fbc8c);opacity:.55;}',
-            '.ag-kb-t.ok b{color:#3fbc8c;}.ag-kb-t.warn{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.35);}.ag-kb-t.warn b{color:var(--warning,#fbbf24);}',
-            '.ag-kb-t.bad{background:rgba(226,104,95,.08);border-color:rgba(226,104,95,.35);}.ag-kb-t.bad b{color:#e2685f;}',
-            '.ag-kb-t.tap{cursor:pointer;}',
+            // ===== ÚDAJE JAKO JEDEN SEZNAM (v449, uživatel: „hezčeji a přehledněji") =====
+            // Devět dlaždic různé velikosti nešlo přelétnout očima. Teď: vlevo co, vpravo kolik, čísla
+            // pod sebou zarovnaná doprava; vzdálenost je nahoře vedle jména, protože tu hledá každý první.
+            '#ag-kb-od{float:right;margin:2px 0 0 14px;text-align:right;}',
+            '#ag-kb-od b{display:block;font:700 calc(20px * var(--ag-font-scale,1))/1.15 var(--font-display,system-ui);font-variant-numeric:tabular-nums;color:var(--text-color,#e6e8eb);white-space:nowrap;}',
+            '#ag-kb-od small{display:block;font:500 calc(12px * var(--ag-font-scale,1))/1.3 var(--font-ui,system-ui);color:var(--text-muted,#9aa1ac);}',
+            '.ag-kb-bento{margin:0 0 12px;border-radius:14px;overflow:hidden;background:var(--surface-1,rgba(255,255,255,.05));border:1px solid var(--glass-border,rgba(255,255,255,.09));}',
+            '.ag-kb-t{padding:0 14px;}',
+            '.ag-kb-t:not(.yx),.ag-kb-t.yx>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:10px;}',
+            '.ag-kb-t+.ag-kb-t,.ag-kb-t.yx>div+div{border-top:1px solid var(--glass-border,rgba(255,255,255,.08));}',
+            '.ag-kb-t small{flex:none;font:500 calc(13px * var(--ag-font-scale,1))/1.35 var(--font-ui,system-ui);color:var(--text-muted,#9aa1ac);}',
+            '.ag-kb-t b{min-width:0;font:600 calc(14.5px * var(--ag-font-scale,1))/1.35 var(--font-ui,system-ui);font-variant-numeric:tabular-nums;color:var(--text-color,#e6e8eb);text-align:right;overflow-wrap:anywhere;}',
+            '.ag-kb-t b i{font-style:normal;font-weight:500;color:var(--text-muted,#9aa1ac);}',
+            // Y/X se NIKDY neuřezává ani neláme (320 px: popisek ~62 px + 12 znaků po ~10 px se vejde)
+            '.ag-kb-t.yx b{font-size:calc(17px * min(1.2, var(--ag-font-scale,1)));font-weight:700;white-space:nowrap;}',
+            '.ag-kb-t.yx{cursor:pointer;}',
+            '.ag-kb-t.acc b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--text-muted,#9aa1ac);}',
+            '.ag-kb-t.acc.ok b::before{background:#3fbc8c;}.ag-kb-t.acc.warn b::before{background:var(--warning,#fbbf24);}.ag-kb-t.acc.bad b::before{background:#e2685f;}',
             '.ag-kb-sk{position:relative;margin:0 0 8px;border-radius:14px;overflow:hidden;background:#0f151d;border:1px solid var(--glass-border,rgba(255,255,255,.12));}',
             '.ag-kb-sk .lg{position:absolute;left:9px;top:7px;font:600 10px/1.4 var(--font-ui,system-ui);color:var(--text-muted,#9aa1ac);pointer-events:none;}',
             '.ag-kb-sk .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;font-style:normal;}',
@@ -178,7 +184,7 @@
             '#bottom-sheet .sheet-handle::before{content:"";position:absolute;left:-60px;right:-60px;top:-14px;bottom:-14px;}',
             '#bottom-sheet{touch-action:pan-y;}',
             // světlý motiv: žlutá a zelená na bílé nejsou čitelné
-            'body.light-mode .ag-kb-om b,body.light-mode .ag-kb-t.warn b{color:#b45309;}body.light-mode .ag-kb-t.ok b{color:#1f8c66;}'
+            'body.light-mode .ag-kb-om b{color:#b45309;}'
         ].join('\n');
         (document.head || document.documentElement).appendChild(st);
     }
@@ -325,7 +331,8 @@
         if (!sub || sub.getAttribute('data-kb') === String(pt.id)) return;
         var druh = (sub.textContent || '').trim();
         sub.setAttribute('data-druh', druh);
-        var h = '<span class="ag-kb-chip">' + esc(druh) + '</span>';
+        var jm = document.getElementById('det-title'); if (jm) jm.textContent = (jm.textContent || '').replace(/^#/, '');   // křížek před jménem nic neříká
+        var h = '<span class="ag-kb-chip">' + ikona(pt) + esc(druh) + '</span>';
         if (pt.kod) h += '<span class="ag-kb-chip kod">' + esc(pt.kod) + '</span>';
         if (pt.list && (pt.cat === 'TB' || pt.cat === 'ZHB')) h += '<span class="ag-kb-chip kod" title="triangulační list">TL ' + esc(pt.list) + '</span>';
         if (pt.cat === 'TIHA' && pt.nazevBodu) h += '<span class="ag-kb-chip kod">' + esc(pt.nazevBodu) + '</span>';
@@ -385,18 +392,16 @@
         var s = jtsk(pt);
         var sub = document.getElementById('det-subtitle');
         var druh = (sub && sub.getAttribute('data-druh')) || '';
-        // Y a X — to hlavní, velké
-        t.push('<div class="ag-kb-t r2 yx"><div><small>' + agSys() + ' ' + agOsy().osaA + '</small><b>' + (s ? fmtS(s.y) : '—') + '</b></div><div><small>' + agSys() + ' ' + agOsy().osaB + '</small><b>' + (s ? fmtS(s.x) : '—') + '</b></div><span class="ic" title="' + esc(druh) + '">' + ikona(pt) + '</span></div>');
-        // přesnost: barevně
-        if (pt.acc != null && isFinite(pt.acc)) tile('acc ' + (pt.acc <= 0.5 ? 'ok' : (pt.acc <= 2 ? 'warn' : 'bad')), 'Přesnost', '<b>±' + n2(pt.acc) + ' m</b>');
-        else if (pt.type !== 'custom') tile('ok', 'Přesnost', '<b class="t">úřední bod</b>');
-        else tile('', 'Přesnost', '<b class="t">neuvedena</b>');
-        // (dlaždice „Stav: vytyčeno / nevytyčeno" zrušena 16. 9. 2026 na přání — v kartě nemá co dělat)
+        // Y a X — klepnutí obojí zkopíruje
+        t.push('<div class="ag-kb-t yx" role="button" tabindex="0" title="' + esc(T('Zkopírovat souřadnice')) + '"><div><small>' + agSys() + ' ' + agOsy().osaA + '</small><b>' + (s ? fmtS(s.y) : '—') + '</b></div><div><small>' + agSys() + ' ' + agOsy().osaB + '</small><b>' + (s ? fmtS(s.x) : '—') + '</b></div></div>');
         var z = ptElev(pt);
         // odkud výška je (js/vyska-gps.js → prov.z, 6. 10. 2026): z terénního modelu je o řád přesnější než z GPS
         var zZdroj = (z != null && pt.prov && pt.prov.z) ? (pt.prov.z === 'dmr' ? 'z terénu' : (pt.prov.z === 'gps' ? 'z GPS' : '')) : '';
-        tile('', 'Výška Bpv', '<b>' + (z != null ? nD(z) + ' m' : '—') + '</b>' + (zZdroj ? '<small class="t" style="display:block;opacity:.75;">' + zZdroj + '</small>' : ''));
-        tile('', 'Ode mě', '<b id="ag-kb-dist">— m</b>');
+        tile('', 'Výška Bpv', '<b>' + (z != null ? nD(z) + ' m' : '—') + (zZdroj ? ' <i>' + esc(T(zZdroj)) + '</i>' : '') + '</b>');
+        // přesnost: barevná tečka
+        if (pt.acc != null && isFinite(pt.acc)) tile('acc ' + (pt.acc <= 0.5 ? 'ok' : (pt.acc <= 2 ? 'warn' : 'bad')), 'Přesnost', '<b>±' + n2(pt.acc) + ' m</b>');
+        else if (pt.type !== 'custom') tile('acc ok', 'Přesnost', '<b class="t">' + esc(T('úřední bod')) + '</b>');
+        // (neznámá přesnost řádek nemá: „neuvedena" nic neříká; „Stav: vytyčeno" zrušen 16. 9. 2026 na přání)
         var kdy = (pt.prov && pt.prov.ts) || pt.mts || null, kdyS = null;
         if (kdy) { try { kdyS = new Date(kdy).toLocaleString((window.AGJazyk && AGJazyk.locale) ? AGJazyk.locale() : 'cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { self.AG && AG.swallow(e, 'karta-bodu-plus:398'); } }
         var ZDROJ = { 'gps-avg': 'průměr GPS', gps: 'GPS', import: 'import ze souboru', firma: 'z firmy', foto: 'z fotky', map: 'z mapy', resekce: 'resekce', protinani: 'protínání', argeo: 'přenos zakázky', watch: 'hodinky', ruc: 'ručně', katastr: 'přichyceno k lomu parcely (katastr)', vykres: 'přichyceno k bodu výkresu', 'mapa-budova': 'přichyceno k rohu budovy (mapa)' };
@@ -404,7 +409,7 @@
         var odkud = o ? (ZDROJ[o] ? T(ZDROJ[o]) : o) : (pt.type !== 'custom' ? T('bodové pole ČÚZK') : null);
         var kdo = pt.prov && pt.prov.kdo;
         var puvod = [kdo, kdyS, odkud].filter(Boolean).join(' · ');
-        if (puvod) tile('c2', kdyS ? 'Změřeno' : 'Zdroj', '<b class="t">' + esc(puvod) + '</b>');
+        if (puvod) tile('', kdyS ? 'Změřeno' : 'Zdroj', '<b class="t">' + esc(puvod) + '</b>');
         // KOREKCE GPS (15. 9. 2026, sekce Přesné měření): bod z GPS si nese, co se k němu
         // přičetlo — kalibrace chůzí po hraně / posun na známý bod / DGPS živě (refShift,
         // u Přesné GPS v prov.refShift) nebo zpětná oprava z QR základny (prov.dgps).
@@ -416,7 +421,7 @@
             var KDO = { hrana: 'chůze po hraně', ref: 'známý bod', 'dgps-live': 'DGPS živě', mapa: 'klepnutí do mapy' };
             korTxt = n2(korM) + ' m · ' + T(KDO[rs.src] || 'kalibrace GPS') + (rs.interp ? ' · ' + T('před a po') : '');
         } else if (pt.prov && pt.prov.dgps && isFinite(pt.prov.dgps.mag)) korTxt = n2(pt.prov.dgps.mag) + ' m · ' + T('DGPS z QR') + (pt.prov.dgps.base ? ' (' + pt.prov.dgps.base + ')' : '');
-        if (korTxt) tile('c2', 'Korekce GPS', '<b class="t">' + esc(korTxt) + '</b>');
+        if (korTxt) tile('', 'Korekce GPS', '<b class="t">' + esc(korTxt) + '</b>');
         // úřední bod: výšku už máme v mozaice, v zeleném rámečku (stabilizace…) by byla dvakrát
         if (z != null) { var dup = body.querySelectorAll('.geo-highlight .geo-data-row'); for (var d = 0; d < dup.length; d++) { var dl = dup[d].querySelector('.geo-label'); if (dl && /^Nadmořská/.test(dl.textContent || '')) dup[d].remove(); } }
         // když v rámečku (stabilizace, kód…) po tom úklidu nic nezbylo, zůstával prázdný
@@ -425,6 +430,16 @@
         var box = document.createElement('div'); box.id = 'ag-kb-bento'; box.className = 'ag-kb-bento';
         box.innerHTML = t.join('');
         (dev || body.firstChild).insertAdjacentElement('afterend', box);
+        var yx = box.querySelector('.yx');
+        if (yx && s) yx.onclick = function () {
+            var tx = fmtS(s.y).replace(/\s/g, '') + ' ' + fmtS(s.x).replace(/\s/g, '');
+            try { navigator.clipboard.writeText(tx).then(function () { quickToast(T('Souřadnice zkopírované.')); }, function (e) { window.AG && AG.swallow && AG.swallow(e, 'karta-bodu:kopie'); }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'karta-bodu:kopie'); }
+        };
+        // vzdálenost vedle jména
+        var od = document.getElementById('ag-kb-od'), h2 = document.getElementById('det-title');
+        if (!od) { od = document.createElement('div'); od.id = 'ag-kb-od'; }
+        od.innerHTML = '<b id="ag-kb-dist">— m</b><small>' + esc(T('od tebe')) + '</small>';
+        if (h2) h2.parentNode.insertBefore(od, h2);
     }
     // „Ode mě": jen vzdálenost — žádné šipky, karta nenavádí
     function fillDist(pt) {

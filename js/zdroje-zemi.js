@@ -141,6 +141,92 @@
             });
         }
     };
+    // ---- PARCELY V OKRUHU MIMO ČR (v449, uživatel: „aplikace má fungovat minimálně po celé Evropě") ----
+    // Hranice v kameře a Můj pozemek uměly jen RÚIAN. Všechny služby níž jsou bez klíče, vracejí GeoJSON
+    // a pouští prohlížeč (CORS); ověřeno naostro 25. 12. 2026 (PL naposledy 19. 9. 2026, vrací jen parcelu
+    // pod bodem, proto síť bodů). Jinde stát parcely jako data z prohlížeče nedává (AT zrušené WFS, DK chce
+    // účet, IT a ES jen GML bez CORS, SK a SI bez ověření) → umi() vrátí false a appka to řekne.
+    function ctverec(lat, lng, r) { var a = r / 111320, b = r / (111320 * Math.cos(lat * Math.PI / 180)); return { s: lat - a, n: lat + a, w: lng - b, e: lng + b }; }
+    function wfs(adresa, typ, bb, dal) { return adresa + '?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application/json&count=1000&typeNames=' + typ + '&bbox=' + bb + (dal || ''); }
+    function urn(b) { return [b.s, b.w, b.n, b.e].map(function (x) { return x.toFixed(6); }).join(',') + ',urn:ogc:def:crs:EPSG::4326'; }
+    function wsen(b) { return [b.w, b.s, b.e, b.n].map(function (x) { return x.toFixed(6); }).join(','); }
+    function merc(lng, lat) { return [lng * 111319.490793, Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 6378137]; }
+    var OBLAST = {
+        FR: { u: function (b) { return 'https://apicarto.ign.fr/api/cadastre/parcelle?_limit=1000&geom=' + encodeURIComponent(JSON.stringify({ type: 'Polygon', coordinates: [[[b.w, b.s], [b.e, b.s], [b.e, b.n], [b.w, b.n], [b.w, b.s]]] })); },
+            p: function (p) { return { id: p.idu, cislo: (p.section || '') + ' ' + (p.numero || ''), vymera: p.contenance, ku: p.nom_com }; } },
+        NL: { u: function (b) { return wfs('https://service.pdok.nl/kadaster/kadastralekaart/wfs/v5_0', 'kadastralekaart:Perceel', urn(b), '&srsName=EPSG:4326'); },
+            p: function (p) { return { id: p.identificatieLokaalID, cislo: (p.sectie || '') + ' ' + (p.perceelnummer != null ? p.perceelnummer : ''), vymera: p.kadastraleGrootteWaarde, ku: p.kadastraleGemeenteWaarde }; } },
+        NO: { z: 'Kartverket', u: function (b, la, lo, r) { return 'https://ws.geonorge.no/eiendom/v1/punkt/omrader?nord=' + la.toFixed(6) + '&ost=' + lo.toFixed(6) + '&koordsys=4258&radius=' + Math.round(r) + '&maksTreff=500'; },
+            p: function (p) { return { id: p.lokalid, cislo: p.matrikkelnummertekst, ku: p.kommunenummer ? 'kommune ' + p.kommunenummer : '' }; } },
+        // Německo: katastr mají spolkové země zvlášť, bez klíče jen Severní Porýní-Vestfálsko
+        DE: { z: 'Geobasis NRW', kde: function (la, lo) { return la > 50.32 && la < 52.54 && lo > 5.86 && lo < 9.47; },
+            u: function (b) { return 'https://ogc-api.nrw.de/lika/v1/collections/flurstueck/items?f=json&limit=1000&bbox=' + wsen(b); },
+            p: function (p) { return { id: p.flstkennz || p.idflurst, cislo: p.flstnrzae + (p.flstnrnen ? '/' + p.flstnrnen : ''), vymera: p.flaeche, ku: p.gemarkung, obec: p.gemeinde }; } },
+        EE: { z: 'Maa- ja Ruumiamet', u: function (b) { return wfs('https://gsavalik.envir.ee/geoserver/kataster/ows', 'kataster:ky_kehtiv', wsen(b) + ',EPSG:4326', '&srsName=EPSG:4326'); },
+            p: function (p) { return { id: p.tunnus, cislo: p.tunnus, vymera: p.pindala, ku: p.l_aadress, obec: p.ov_nimi }; } },
+        // Belgie: jen Vlámsko
+        BE: { z: 'Vlaanderen (GRB)', kde: function (la) { return la > 50.68; }, u: function (b) { return wfs('https://geo.api.vlaanderen.be/GRB/wfs', 'GRB:ADP', urn(b), '&srsName=EPSG:4326'); },
+            p: function (p) { return { id: p.CAPAKEY, cislo: p.CANU || p.CAPAKEY }; } },
+        // chorvatský server občas spadne na vlastní databázi (HTTP 400) a napodruhé odpoví
+        HR: { z: 'DGU', zkus: 3, u: function (b) { return wfs('https://api.uredjenazemlja.hr/services/inspire/cp/wfs', 'cp:CadastralParcel', urn(b), '&srsName=EPSG:4326'); },
+            p: function (p) { return { id: p.nationalCadastralReference, cislo: p.label, vymera: p.areaValue && p.areaValue.value }; } },
+        // Finsko zaokrouhluje stupně na 3 desetinná místa (~50 m) → v metrech Web Mercatoru
+        FI: { z: 'Maanmittauslaitos', merc: true, u: function (b) { var a = merc(b.w, b.s), c = merc(b.e, b.n); return wfs('https://inspire-wfs.maanmittauslaitos.fi/inspire-wfs/cp/ows', 'cp:CadastralParcel', [a[0], a[1], c[0], c[1]].map(function (x) { return x.toFixed(1); }).join(',') + ',EPSG:3857', '&srsName=EPSG:3857'); },
+            p: function (p) { return { id: p.nationalCadastralReference, cislo: p.label, vymera: p.areaValue && p.areaValue.value }; } }
+    };
+    function plocha(rings) {   // m²: vnější obvody plus, díry minus (podle počtu prstenců kolem)
+        var s = 0; rings.forEach(function (r, i) {
+            var k = Math.cos(r[0].lat * Math.PI / 180), a = 0, uv = 0;
+            for (var j = 0; j + 1 < r.length; j++) a += (r[j].lng - r[0].lng) * (r[j + 1].lat - r[0].lat) - (r[j + 1].lng - r[0].lng) * (r[j].lat - r[0].lat);
+            rings.forEach(function (o, oi) { if (oi !== i && vBodu([o.map(function (v) { return [v.lat, v.lng]; })], r[0].lat, r[0].lng)) uv++; });
+            s += (uv % 2 ? -1 : 1) * Math.abs(a) / 2 * 111320 * 111320 * k;
+        });
+        return Math.round(s);
+    }
+    function doLL(rings) { return rings.map(function (r) { return r.map(function (c) { return { lat: +c[0].toFixed(8), lng: +c[1].toFixed(8) }; }); }).filter(function (r) { return r.length > 3; }); }
+    // → [{id, cislo, vymera, kuNazev, obec, zdroj:1, rings:[[{lat,lng}…]]}]
+    function oblast(lat, lng, r) {
+        var kod = _kod(), o = OBLAST[kod];
+        var cti = function (n) { return fetchJson(o.u(ctverec(lat, lng, r), lat, lng, r), 20000).catch(function (e) { if (n > 1) return cti(n - 1); throw e; }); };
+        if (o) return cti(o.zkus || 1).then(function (t) {
+            return ((JSON.parse(t) || {}).features || []).map(function (f, i) {
+                var g = f.geometry, q = o.p(f.properties || {}), rr = ringsZGeoJson(g);
+                if (o.merc) rr = rr.map(function (x) { return x.map(function (c) { return [Math.atan(Math.exp(c[0] / 6378137)) * 360 / Math.PI - 90, c[1] / 111319.490793]; }); });
+                rr = doLL(rr); if (!rr.length) return null;
+                return { id: String(q.id || f.id || i), cislo: String(q.cislo || '?').trim(), vymera: +q.vymera ? Math.round(+q.vymera) : plocha(rr), kuNazev: q.ku || '', obec: q.obec || '', zdroj: 1, rings: rr };
+            }).filter(Boolean);
+        });
+        if (kod !== 'PL') return Promise.reject(new Error('bez dat'));
+        // Polsko umí jen „parcela pod bodem": síť 5 × 5 bodů do 60 m, stejná parcela jen jednou
+        var body = [], by = {}, krok = Math.min(r, 60) / 2, m = 111320 * Math.cos(lat * Math.PI / 180), ok = 0;
+        for (var i = -2; i <= 2; i++) for (var j = -2; j <= 2; j++) body.push([lat + i * krok / 111320, lng + j * krok / m]);
+        var dalsi = function () {
+            var b = body.shift(); if (!b) return Promise.resolve();
+            var uz = Object.keys(by).some(function (k) { return vBodu([by[k].rings[0].map(function (v) { return [v.lat, v.lng]; })], b[0], b[1]); });
+            return (uz ? Promise.resolve(null) : PARCELY.PL(b[0], b[1]).then(function (p) { ok++; return p; }, function () { return null; })).then(function (p) {
+                if (p && p.rings.length) { var rr = doLL(p.rings); if (rr.length) by[p.id] = { id: String(p.id), cislo: p.cislo, vymera: plocha(rr), kuNazev: p.ku, obec: p.obec, zdroj: 1, rings: rr }; }
+                return dalsi();
+            });
+        };
+        return Promise.all([dalsi(), dalsi(), dalsi(), dalsi()]).then(function () { if (!ok) throw new Error('ULDK'); return Object.keys(by).map(function (k) { return by[k]; }); });
+    }
+    function _kod() { try { return (window.AGSour && AGSour.kod()) || 'CZ'; } catch (e) { return 'CZ'; } }
+    // dá stát hranice jako data? (CZ jde přes RÚIAN jinde; u DE a BE jen část země)
+    function umi(kod, lat, lng) {
+        kod = kod || _kod(); if (kod === 'CZ' || kod === 'PL') return true;
+        var o = OBLAST[kod]; return !!o && (!o.kde || lat == null || o.kde(lat, lng));
+    }
+    // parcela pod bodem tam, kde služba umí jen okruh
+    Object.keys(OBLAST).forEach(function (k) {
+        if (PARCELY[k]) return;
+        PARCELY[k] = function (lat, lng) {
+            if (!umi(k, lat, lng)) return Promise.reject(new Error(T(k === 'DE' ? 'v Německu zatím jen Severní Porýní-Vestfálsko' : 'v Belgii zatím jen Vlámsko')));
+            return oblast(lat, lng, 15).then(function (ps) {
+                var p = ps.filter(function (x) { var c = 0; x.rings.forEach(function (r) { if (vBodu([r.map(function (v) { return [v.lat, v.lng]; })], lat, lng)) c++; }); return c % 2; })[0];
+                return p ? { cislo: p.cislo, id: p.id, obec: p.obec || '', ku: p.kuNazev, kraj: '', vymera: p.vymera, rings: p.rings.map(function (r) { return r.map(function (v) { return [v.lat, v.lng]; }); }), zdroj: OBLAST[k].z, odkaz: PORTALY[k] ? PORTALY[k].u(lat, lng) : '' } : null;
+            });
+        };
+    });
     function parcela(lat, lng) {
         var kod = 'CZ'; try { kod = (window.AGSour && AGSour.kod()) || 'CZ'; } catch (e) { kod = 'CZ'; }
         var fn = PARCELY[kod]; if (!fn) return null;
@@ -307,5 +393,5 @@
     function start() { var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 1200); }; idle(function () { podleZeme(true); }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-    window.AGZdroje = { ZDROJE: ZDROJE, ESRI: ESRI, PORTALY: PORTALY, portal: portal, parcela: parcela, maParcelu: maParcelu, RTK: RTK, rtkPro: rtkPro, prepni: prepni, podleZeme: podleZeme, aktualni: function () { return _aktualni; }, ma: function (kod) { return !!ZDROJE[kod]; }, uvod: uvod, uvodHtml: uvodHtml, naplanujUvod: naplanujUvod, UVOD_KLIC: UVOD_KLIC };
+    window.AGZdroje = { ZDROJE: ZDROJE, ESRI: ESRI, PORTALY: PORTALY, portal: portal, parcela: parcela, maParcelu: maParcelu, oblast: oblast, umi: umi, RTK: RTK, rtkPro: rtkPro, prepni: prepni, podleZeme: podleZeme, aktualni: function () { return _aktualni; }, ma: function (kod) { return !!ZDROJE[kod]; }, uvod: uvod, uvodHtml: uvodHtml, naplanujUvod: naplanujUvod, UVOD_KLIC: UVOD_KLIC };
 })();

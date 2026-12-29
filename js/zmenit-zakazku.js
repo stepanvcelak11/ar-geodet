@@ -1,4 +1,6 @@
-// ===== QTRIG — ZMĚNIT ZAKÁZKU (dlaždice v Nástrojích) =======================
+// ===== QTRIG — ZAKÁZKY (tlačítko v pravém sloupci, dlaždice v Nástrojích) ============
+// v449: v Základu stojí v pravém sloupci místo Nástrojů (index.html #dock-zakazky-btn). U každé
+// zakázky je počet bodů, kdy se naposledy otevřela a jak je daleko (čísla z js/domov.js).
 // Přepnutí aktivní zakázky jedním klepnutím přímo z Nástrojů (skupina „Firma
 // a papíry"). Dřív se zakázka měnila jen na úvodní obrazovce nebo v Nastavení →
 // Data, což je v terénu s rukavicemi několik kroků a člověk se musel proklikat
@@ -24,6 +26,7 @@
     var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
 
     function U() { return window.AGUcty || null; }
+    function T(cs) { try { return window.AGJazyk ? AGJazyk.t(cs) : cs; } catch (e) { return cs; } }
     function esc(s) { return (window.AG && AG.esc) ? AG.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function toast(m) { try { return (window.AG && AG.toast) ? AG.toast(m) : (typeof quickToast === 'function' ? quickToast(m) : agInfo(m)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zmenit-zakazku:toast'); } }
 
@@ -58,7 +61,7 @@
         st.id = STYLE_ID;
         st.textContent = [
             '#' + OV_ID + '{position:fixed;inset:0;z-index:var(--z-tool,100000);display:flex;align-items:flex-end;',
-            '  justify-content:center;background:rgba(0,0,0,0.45);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);}',
+            '  justify-content:center;background:rgba(0,0,0,0.45);}',
             '#' + OV_ID + ' .zz-card{width:100%;max-width:520px;max-height:82vh;display:flex;flex-direction:column;',
             '  background:var(--modal-bg,rgba(14,18,24,0.97));color:var(--text-color,#eceef2);',
             '  border:1px solid var(--glass-border,rgba(255,255,255,0.12));border-bottom:none;',
@@ -78,6 +81,8 @@
             '#' + OV_ID + ' .zz-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
             '#' + OV_ID + ' .zz-t span{display:block;margin-top:2px;font:400 calc(11.5px * var(--ag-font-scale, 1))/1.2 var(--font-ui,system-ui),sans-serif;color:var(--text-muted,#9aa1ac);}',
             '#' + OV_ID + ' .zz-ok{flex:none;width:20px;height:20px;color:var(--accent,#2f9e74);}',
+            '#' + OV_ID + ' .zz-h span{flex:1;}#' + OV_ID + ' #ag-zz-x{flex:none;width:40px;height:40px;margin:-8px -6px -4px 0;border:0;border-radius:50%;background:var(--surface-1,rgba(255,255,255,0.06));color:inherit;font-size:22px;line-height:1;cursor:pointer;}',
+            '#' + OV_ID + ' .zz-h{margin-bottom:12px;}',
             '#' + OV_ID + ' .zz-btns{display:flex;gap:8px;margin-top:4px;}',
             '#' + OV_ID + ' .zz-btns button{min-height:var(--tap-min,44px);flex:1;padding:12px;border-radius:var(--r-md,12px);cursor:pointer;',
             '  font:600 calc(14px * var(--ag-font-scale, 1))/1 var(--font-ui,system-ui),sans-serif;',
@@ -105,37 +110,48 @@
             if (sel) { sel.value = id; window.changeProjectFromSettings(); }
         }
         close();
-        toast('Zakázka: ' + (name || id));
+        try { if (window.AGDomov && AGDomov.oznac) AGDomov.oznac(id); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zmenit-zakazku:oznac'); }
+        toast(T('Zakázka') + ': ' + (name || id));
     }
 
+    // popis z Domů (js/domov.js): kolik bodů, kdy naposledy, jak daleko; bez něj jen „právě otevřená"
+    function radky() {
+        var D = window.AGDomov, zn = {}, cur = activeId();
+        try { if (D && D._seznam) D._seznam().forEach(function (z) { zn[z.id] = z; }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zmenit-zakazku:radky'); }
+        return list().map(function (p) {
+            var z = zn[p.id] || { id: p.id, nazev: p.name || p.id }, n = ptCount(p.id);
+            z.akt = p.id === cur;
+            z.popis = (D && D.popis && zn[p.id]) ? D.popis(z) : (z.akt && n != null ? n + ' b.' : '');
+            return z;
+        }).sort(function (a, b) {   // otevřená nahoře, pak ty do kilometru od tebe, pak naposledy použité
+            if (a.akt !== b.akt) return a.akt ? -1 : 1;
+            var ab = a.d != null && a.d < 1000, bb = b.d != null && b.d < 1000;
+            if (ab !== bb) return ab ? -1 : 1;
+            return (ab ? a.d - b.d : (b.last || 0) - (a.last || 0)) || String(a.nazev).localeCompare(String(b.nazev));
+        });
+    }
+    function vypis(ov) {
+        var ls = radky();
+        ov.querySelector('.zz-list').innerHTML = ls.length ? ls.map(function (z) {
+            return '<button type="button" class="zz-i' + (z.akt ? ' on' : '') + '" data-id="' + esc(z.id) + '"' + (z.akt ? ' aria-current="true"' : '') + '>'
+                + '<span class="zz-t"><b>' + esc(z.nazev) + '</b>' + (z.popis ? '<span>' + esc(z.popis) + '</span>' : '') + '</span>'
+                + (z.akt ? '<span class="zz-ok">' + CHECK + '</span>' : '') + '</button>';
+        }).join('') : '<p class="zz-sub">' + T('Žádná zakázka k dispozici.') + '</p>';
+    }
     function open() {
         injectStyles();
         close();
-        var cur = activeId();
-        var items = list();
+        try { document.getElementById('map-controls').classList.remove('expanded'); } catch (e) { /* bez mapy */ }
         var ov = document.createElement('div');
         ov.id = OV_ID;
-        ov.innerHTML =
-            '<div class="zz-card" role="dialog" aria-label="Změnit zakázku">' +
-            '<div class="zz-h">' + ICON + 'Změnit zakázku</div>' +
-            '<p class="zz-sub">Body, poznámky i nastavení se přepnou na zvolenou zakázku. Rozdělaná práce zůstane uložená v té dosavadní.</p>' +
-            '<div class="zz-list">' +
-            (items.length
-                ? items.map(function (p) {
-                    var n = ptCount(p.id);
-                    return '<button type="button" class="zz-i' + (p.id === cur ? ' on' : '') + '" data-id="' + esc(p.id) + '">' +
-                        '<span class="zz-t"><b>' + esc(p.name || p.id) + '</b>' +
-                        '<span>' + (p.id === cur ? ('právě otevřená' + (n == null ? '' : ' · ' + n + (n === 1 ? ' bod' : (n < 5 ? ' body' : ' bodů')))) : 'klepnutím otevřeš') + '</span></span>' +
-                        (p.id === cur ? '<span class="zz-ok">' + CHECK + '</span>' : '') +
-                        '</button>';
-                }).join('')
-                : '<p class="zz-sub">Žádná zakázka k dispozici.</p>') +
-            '</div>' +
-            '<div class="zz-btns">' +
-            '<button type="button" id="ag-zz-new" class="pri">+ Nová zakázka</button>' +
-            '<button type="button" id="ag-zz-x">Zavřít</button>' +
-            '</div></div>';
+        ov.innerHTML = '<div class="zz-card" role="dialog" aria-label="' + T('Zakázky') + '">'
+            + '<div class="zz-h">' + ICON + '<span>' + T('Zakázky') + '</span><button type="button" id="ag-zz-x" aria-label="' + T('Zavřít') + '">×</button></div>'
+            + '<div class="zz-list"></div>'
+            + '<div class="zz-btns"><button type="button" id="ag-zz-new" class="pri">+ ' + T('Nová zakázka') + '</button></div></div>';
         document.body.appendChild(ov);
+        vypis(ov);
+        // počty bodů a vzdálenosti ostatních zakázek se dočtou z databáze telefonu
+        try { var D = window.AGDomov, ix = D && D._indexuj && D._indexuj(); if (ix && ix.then) ix.then(function () { if (ov.parentNode) vypis(ov); }, function () { /* zůstane bez počtů */ }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zmenit-zakazku:index'); }
 
         ov.addEventListener('click', function (e) {
             if (e.target === ov) { close(); return; }              // klepnutí mimo kartu zavírá

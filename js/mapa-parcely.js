@@ -66,7 +66,7 @@
     }
     function url(bb, offset) {
         var p = { where: '1=1', geometry: bb.join(','), geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: window.agSR ? agSR() : '4326', spatialRel: 'esriSpatialRelIntersects',
-            outFields: 'id,cisloparcely,zdroj,druhpozemkukod', returnGeometry: 'true', geometryPrecision: '7', f: 'json', resultRecordCount: String(STRANKA), resultOffset: String(offset || 0) };
+            outFields: 'id,cisloparcely,zdroj,druhpozemkukod,zpusobyvyuzitipozemku', returnGeometry: 'true', geometryPrecision: '7', f: 'json', resultRecordCount: String(STRANKA), resultOffset: String(offset || 0) };
         return SVC + '?' + Object.keys(p).map(function (k) { return k + '=' + encodeURIComponent(p[k]); }).join('&');
     }
     function pridej(f) {
@@ -74,7 +74,7 @@
         if (!g || !g.rings || !g.rings.length) return;
         var id = a.id != null ? String(a.id) : ('r' + g.rings[0][0]);
         if (_by[id]) return;
-        _by[id] = { type: 'Feature', id: Number(a.id) || undefined, properties: { id: id, cislo: a.cisloparcely || '', zdroj: a.zdroj || 1, druh: a.druhpozemkukod || 0 },
+        _by[id] = { type: 'Feature', id: Number(a.id) || undefined, properties: { id: id, cislo: a.cisloparcely || '', zdroj: a.zdroj || 1, druh: a.druhpozemkukod || 0, vyuziti: +a.zpusobyvyuzitipozemku || 0 },
             geometry: { type: 'Polygon', coordinates: g.rings } };
         _seznam = null;
     }
@@ -140,6 +140,16 @@
             .catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); })
             .then(function () { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } });
     }
+    // Parcely pro TRASU (js/trasa-terenem.js, v449): i když karta Katastr zapnutá není. → true = přibylo něco nového
+    function oblast(b) {
+        if (!cesko() || navigator.onLine === false) return Promise.resolve(false);
+        var ch = chybejici(b); if (!ch || !ch.length) return Promise.resolve(false);
+        if (_busy) return new Promise(function (r) { setTimeout(function () { r(oblast(b)); }, 600); });
+        var i = ch.map(function (c) { return c[0]; }), j = ch.map(function (c) { return c[1]; });
+        _busy = true;
+        return stahniBunky(Math.min.apply(null, i), Math.max.apply(null, i), Math.min.apply(null, j), Math.max.apply(null, j)).then(function () { return true; }, function (e) { _stat.chyby++; swallow(e, 'oblast'); return false; })
+            .then(function (v) { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } return v; });
+    }
     function naplanuj() { clearTimeout(_tik); _tik = setTimeout(nacti, 350); }
 
     // ---- kreslení: zdroj 'parcely' ve stylu MapLibre ------------------------------------
@@ -183,7 +193,7 @@
         var out = [], k;
         for (k in _by) {
             var f = _by[k];
-            out.push({ id: k, cislo: f.properties.cislo, zdroj: f.properties.zdroj, rings: f.geometry.coordinates.map(function (r) { return r.map(function (c) { return { lat: c[1], lng: c[0] }; }); }) });
+            out.push({ id: k, cislo: f.properties.cislo, zdroj: f.properties.zdroj, druh: f.properties.druh, vyuziti: f.properties.vyuziti, rings: f.geometry.coordinates.map(function (r) { return r.map(function (c) { return { lat: c[1], lng: c[0] }; }); }) });
         }
         _seznam = out; return out;
     }
@@ -207,7 +217,7 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-    window.AGMapaParcely = { aktivni: aktivni, parcely: parcely, pocet: function () { return Object.keys(_by).length; }, nacti: naplanuj, prekresli: prekresli,
+    window.AGMapaParcely = { aktivni: aktivni, parcely: parcely, oblast: oblast, pocet: function () { return Object.keys(_by).length; }, nacti: naplanuj, prekresli: prekresli,
         stat: function () { return { dotazy: _stat.dotazy, chyby: _stat.chyby, posledni: _stat.posledni, bunky: Object.keys(_bunky).length, parcel: Object.keys(_by).length, busy: _busy }; },
         _test: { pridej: pridej, chybejici: chybejici, oznacBunky: function (b) { (chybejici(b) || []).forEach(function (c) { _bunky[klic(c[0], c[1])] = 1; }); }, vymaz: function () { _by = {}; _bunky = {}; _seznam = null; }, MIN_Z: MIN_Z } };
 })();

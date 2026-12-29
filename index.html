@@ -142,8 +142,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=448">
-    <link rel="stylesheet" href="css/style.css?v=448">
+    <link rel="stylesheet" href="css/tokens.css?v=449">
+    <link rel="stylesheet" href="css/style.css?v=449">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -277,7 +277,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=448">
+    <link rel="stylesheet" href="css/vylepseni.css?v=449">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -309,8 +309,6 @@
     <!-- TOKENOVÁ VRSTVA ČITELNOSTI — venkovní režim + rukavice přes design tokeny;
          MUSÍ být POSLEDNÍ css (přepisuje tokeny). Náhled: docs/navrhy/nahledy-kontrast.html.
          Odpojitelné: smaž tento řádek + css/tokens-outdoor.css -->
-    <!-- ČITELNOST VENKU (v448): větší písmo a dotykové plochy na hlavních obrazovkách, odpojitelné -->
-    <link rel="stylesheet" href="css/citelnost.css">
     <link rel="stylesheet" href="css/tokens-outdoor.css">
 </head>
 <body>
@@ -532,6 +530,8 @@
              a výjimka pro klepnutí mimo menu v grafika.js. -->
         <button class="dock-btn" id="dock-vice-btn" onclick="toggleMapControls()"><svg class="icon"><use href="#i-layers"/></svg><span>Vrstvy</span></button>
         <button class="dock-btn" onclick="openSettings()"><svg class="icon"><use href="#i-settings"/></svg><span>Nastavení</span></button>
+        <!-- ZAKÁZKY (v449): v Základu stojí na místě Nástrojů, přesune ho tam js/zaklad.js; v plné verzi je schované -->
+        <button class="dock-btn" id="dock-zakazky-btn" onclick="agOpenZmenitZakazku()"><svg class="icon"><use href="#i-folder"/></svg><span>Zakázky</span></button>
     </nav>
     <div id="map-pick-hint"><span><svg class="icon"><use href="#i-map-pin"/></svg> Klepni do mapy pro umístění bodu</span><button onclick="cancelMapPick()">Zrušit</button></div>
     <div id="connect-hint"><span><svg class="icon"><use href="#i-line"/></svg> <span id="connect-hint-txt">Klepni na první bod spojnice</span></span><button onclick="toggleConnectMode()">Hotovo</button></div>

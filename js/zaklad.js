@@ -117,8 +117,14 @@
         (document.head || document.documentElement).appendChild(st);
         // Mapa a vrstvy: záložka Nástroje pryč úplně (ukazatel záložek se počítá z jejich počtu)
         try { if (localStorage.getItem('agMapaPanelTab') === 'nastroje') localStorage.setItem('agMapaPanelTab', 'vrstvy'); } catch (e) { /* nic */ }
-        var uklid = function () { var b = document.querySelector('#ms-tabs [data-ms-tab="nastroje"]'); if (b) b.remove(); rozloz(); };
+        var uklid = function () { var b = document.querySelector('#ms-tabs [data-ms-tab="nastroje"]'); if (b) b.remove(); rozloz();
+            // Zakázky na místo Nástrojů (oblouk sloupce se počítá z pořadí tlačítek, proto přesun, ne jen schování)
+            var zk = document.getElementById('dock-zakazky-btn'), na = document.getElementById('dock-nastroje-btn');
+            if (zk && na) { na.parentNode.insertBefore(zk, na); na.parentNode.appendChild(na); } };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', uklid); else uklid();
+    } else {   // plná verze má dál Nástroje, šesté tlačítko by se na malý displej nevešlo
+        var pryc = function () { var z = document.getElementById('dock-zakazky-btn'); if (z) z.remove(); };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pryc); else pryc();
     }
 
     // PANEL MAPA A VRSTVY půl na půl (v445, uživatel: „v Podkladu je toho víc, ve Vrstvách jen Parcely —

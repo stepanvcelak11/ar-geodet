@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 u"""v388 (23. 9. 2026, 5. hodnocení — n1 + n7):
   H1  okna modulů (Zápisníky, Postupy měření, Náčrt/Tachymetrie, Počasí) zavírá TENTÝŽ kulatý křížek
-      jako ostatní nástroje: .agmc-x, 44 px, vpravo nahoře, aria-label Zavřít, a opravdu zavře
+      jako ostatní nástroje: .agmc-x, 40 px (v449; dotyková plocha 44+), vpravo nahoře, aria-label Zavřít, a opravdu zavře
   H2  Postupy: v podstránce „‹ Zpět“ (text), zpátky na seznamu zase křížek
   B1  karta VLASTNÍHO bodu → řádek „Nástroje k tomuto bodu“ → Moje nahoře „K bodu …“ se třemi nástroji k vytyčení a kontrole
   B2  karta ÚŘEDNÍHO bodu → „K bodu …“ se Srovnat sever podle bodu
@@ -58,8 +58,8 @@ async def beh(url):
                            ('openTachymetrie', '#tachy-x', '#tachy-modal'), ('pocasi', '#ag-wx-card .agmc-x', '#ag-wx-card')):
             await page.evaluate(OTEVRI_NASTROJ, k)
             x = await page.evaluate(KRIZEK, sel)
-            ok('H1 %s: kulatý křížek .agmc-x 44 px vpravo, aria-label Zavřít' % k,
-               x and x['agmc'] and x['w'] == 44 and x['h'] == 44 and x['x'] > 300 and x['br'] == '50%' and x['al'] == 'Zavřít', x)
+            ok('H1 %s: kulatý křížek .agmc-x 40 px vpravo, aria-label Zavřít' % k,
+               x and x['agmc'] and x['w'] == 40 and x['h'] == 40 and x['x'] > 300 and x['br'] == '50%' and x['al'] == 'Zavřít', x)
             if k == 'postupy':
                 await page.evaluate("() => document.querySelector('#ag-pm-ov .ag-pm-item').click()")
                 await page.wait_for_timeout(500)

@@ -806,6 +806,9 @@
         auto: function (v) { if (typeof v === 'boolean') { st.auto = v; uloz(); synchronizujNastaveni(); } return st.auto; },
         rezim: function (v) { if (v === 'vzdy' || v === 'chytre') { st.rezim = v; uloz(); } return st.rezim; },
         _pocasi: function (res) { vykresliPocasi(res); },
+        // pro js/zmenit-zakazku.js: „12 bodů · včera · 300 m od tebe"
+        popis: function (z) { var c = [z.n ? bodu(z.n) : (z.n === 0 ? T('zatím bez bodů') : ''), z.last ? kdyText(z.last) : '', z.d == null ? '' : z.d <= BLIZKO_M ? T('u tebe') : vzdText(z.d)]; return c.filter(Boolean).join(' · '); },
+        oznac: oznacOtevreno,
         _seznam: seznam, _indexuj: indexuj, _tip: function () { _tipHotovo = false; hlidejMisto(); }
     };
 })();

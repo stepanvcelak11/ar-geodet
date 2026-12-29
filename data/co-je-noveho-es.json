@@ -2,6 +2,18 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 449,
+     "datum": "2026-12-26",
+     "nadpis": "Menos en pantalla, rutas por caminos, límites en más países",
+     "body": [
+      "La <b>navegación</b> va por calles y caminos. Rodea patios y jardines, y avisa cuando no hay otra forma.",
+      "Los <b>límites en la cámara</b> tienen un solo interruptor. Apagado desaparecen de la cámara y del mapa.",
+      "Los límites de parcelas funcionan también en Francia, Países Bajos, Noruega, Finlandia, Estonia, Croacia, Polonia, Flandes y Renania del Norte-Westfalia.",
+      "Los <b>trabajos</b> están en la columna derecha, con número de puntos y distancia.",
+      "La <b>ficha del punto</b> es más clara y los controles vuelven a su tamaño original."
+     ]
+    },
+    {
      "v": 448,
      "datum": "2026-12-25",
      "nadpis": "Mi terreno, límites en la cámara y puntos más precisos",

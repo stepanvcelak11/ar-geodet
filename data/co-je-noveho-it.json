@@ -2,6 +2,18 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 449,
+     "datum": "2026-12-26",
+     "nadpis": "Meno sullo schermo, percorsi su strada, confini all'estero",
+     "body": [
+      "La <b>navigazione</b> segue strade e vie. Aggira cortili e giardini e avvisa quando non c'è altra via.",
+      "I <b>confini nella fotocamera</b> hanno un solo interruttore. Spento, spariscono da fotocamera e mappa.",
+      "I confini dei terreni funzionano anche in Francia, Paesi Bassi, Norvegia, Finlandia, Estonia, Croazia, Polonia, Fiandre e Renania Settentrionale-Vestfalia.",
+      "I <b>lavori</b> sono nella colonna destra a un tocco, con numero di punti e distanza.",
+      "La <b>scheda del punto</b> è più chiara e i comandi hanno di nuovo la dimensione originale."
+     ]
+    },
+    {
      "v": 448,
      "datum": "2026-12-25",
      "nadpis": "Il mio terreno, confini nella fotocamera e punti più precisi",
