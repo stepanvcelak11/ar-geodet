@@ -26,10 +26,11 @@
     // kterou hlásí čip, nechává třetina a pod 1 m appka nejde.
     window.agPresnostTed = function () {
         var r = g('gpsAvgResult'); if (!r || r.coarse || !(r.sterr >= 0)) return null;
+        if (window.agFixState && agFixState().state === 'lost' && !(window.AGManualPos && AGManualPos.active)) return null;   // stará poloha není přesnost TEĎ
         return Math.max(1, Math.hypot(r.sterr, 0.35 * (g('currentGpsAccuracy') || 5)));
     };
 
-    var ov = null, k = null, iv = null;
+    var ov = null, k = null, iv = null, od = Date.now();
     function el(id) { return document.getElementById(id); }
     function styl() {
         var s = document.createElement('style'); s.id = 'ag-nb-css';
@@ -69,13 +70,16 @@
         if (mp && mp.active) { h = T('Poloha odečtená z mapy'); d = T('±{m} m podle měřítka mapy.', { m: cz(mp.acc) }); }
         else if (je && m != null) { h = T('Poloha na ±{m} m', { m: cz(m) }); d = window.agSlovyPresnost(m); }
         else if (r && r.coarse) { h = T('Poloha zatím jen na ±{m} m', { m: Math.round(r.acc) }); d = T('Vyjdi pod otevřené nebe a chvíli počkej.'); }
+        // „Hledám…" jen dokud je co hledat: zakázaná poloha a dlouhé ticho mají vlastní radu
+        else if (window.AGFix && AGFix.err === 1) { h = T('Poloha je zakázaná'); d = T('Povol ji v nastavení telefonu, nebo vyber místo v mapě.'); }
+        else if (Date.now() - (window.AGFix && AGFix.ts || od) > 30000) { h = T('GPS se nechytá'); d = T('Vyjdi pod otevřené nebe, nebo vyber místo v mapě.'); }
         else { h = T('Hledám polohu…'); d = T('Stůj chvíli na místě.'); }
         if (b.textContent !== h) b.textContent = h; if (s.textContent !== d) s.textContent = d;
         el('nb-ulozit').disabled = !je; el('nb-presneji').style.display = (mp && mp.active) || !window.AGZmer ? 'none' : '';
     }
     function otevri() {
         if (!k && !postav()) return;
-        el('custom-modal-title').textContent = T('Nový bod');
+        od = Date.now(); el('custom-modal-title').textContent = T('Nový bod');
         var n = el('custom-name'); if (!n.value) { n.value = nazev(); n.dataset.agAutofill = '1'; }
         el('nb-nazev').value = n.value; ov.classList.add('nb-mini'); tik(); if (!iv) iv = setInterval(tik, 500);
     }

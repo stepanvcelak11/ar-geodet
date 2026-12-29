@@ -128,7 +128,7 @@ async def beh(url):
 
         # zpátky na zakázku u lesa (kvůli dalším krokům)
         await page.evaluate("() => { AGDomov.otevri(); }")
-        await page.click('#ag-domov .agd-z[data-zak="proj_les"]')
+        await page.click('#ag-domov [data-zak="proj_les"]')
         ok('N2 klepnutí na řádek zakázky = přepnout a jít měřit', await V.cekej(page, "!AGDomov.otevreno() && activeProjectId === 'proj_les'", 10))
         await page.evaluate("() => AGDomov.otevri()")
         await page.click('#ag-domov .agd-z[data-zak="proj_brno"]')

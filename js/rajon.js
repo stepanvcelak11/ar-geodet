@@ -163,7 +163,7 @@
         list.slice(0, 80).forEach(function (x) {
             var tag = (x.p.cat && x.p.cat !== 'CUSTOM') ? ' [' + x.p.cat + ']' : '';
             var dd = (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '');
-            optsPts += '<option value="' + x.p.id + '">#' + x.p.name + tag + dd + '</option>';
+            optsPts += '<option value="' + x.p.id + '">#' + AG.esc(x.p.name) + tag + dd + '</option>';
         });
         var st = document.getElementById('agrj-st'), or = document.getElementById('agrj-or');
         if (st) {
@@ -240,11 +240,11 @@
         var crossSvg = document.querySelectorAll('#agrj-cross svg line, #agrj-cross svg circle');
         crossSvg.forEach(function (n) { if (n.getAttribute('fill') === '#34d399' || n.getAttribute('fill') === '#fbbf24') n.setAttribute('fill', isTarget ? '#fbbf24' : '#34d399'); if (n.getAttribute('stroke')) n.setAttribute('stroke', isTarget ? '#fbbf24' : '#34d399'); });
         if (isTarget) {
-            if (bar) bar.innerHTML = 'Stoj na <b>#' + (S ? S.name : '?') + '</b> · zaměř <b style="color:var(--warning,#fbbf24)">CÍL</b>'
-                + (_targetName ? ' (' + _targetName + ')' : '') + '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">délka na cíl: ' + (_dist > 0 ? _dist.toFixed(2) + ' m' : '—') + '</span>';
+            if (bar) bar.innerHTML = 'Stoj na <b>#' + AG.esc(S ? S.name : '?') + '</b> · zaměř <b style="color:var(--warning,#fbbf24)">CÍL</b>'
+                + (_targetName ? ' (' + AG.esc(_targetName) + ')' : '') + '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">délka na cíl: ' + (_dist > 0 ? _dist.toFixed(2) + ' m' : '—') + '</span>';
         } else {
             var dTxt = (O && S) ? ' · ' + dist2(S, O).toFixed(0) + ' m' : '';
-            if (bar) bar.innerHTML = 'Stoj na <b>#' + (S ? S.name : '?') + '</b> · zaměř známý <b>#' + (O ? O.name : '?') + '</b>' + dTxt
+            if (bar) bar.innerHTML = 'Stoj na <b>#' + AG.esc(S ? S.name : '?') + '</b> · zaměř známý <b>#' + AG.esc(O ? O.name : '?') + '</b>' + dTxt
                 + '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">orientace — srovná směr</span>';
         }
         if (stepEl) stepEl.innerHTML = 'krok ' + (_capIdx + 1) + ' z 2';

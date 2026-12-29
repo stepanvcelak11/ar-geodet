@@ -103,8 +103,21 @@
     const SECRET_KEYS = [
         'agFirmaTok_v1', 'agFirmaOff_v1', 'agFirmaBio_v1', 'agFirmaTrust_v1',
         'agFirmaSess_v1', 'agFirmaLastUser_v1', 'agFirmaDevUsers_v1',
-        'agLoginFail_v1'
+        'agLoginFail_v1',
+        // v451: klic vlastnika je hlavni klic k cele sprave (ucty, tarify, vzkazy). Do zalohy nesmi.
+        'agFbKey_v1', 'agVlastnik_v1'
     ];
+    // ⚠ v451 ADRESA SERVERU NENI DATO. Zaloha od nekoho ciziho umela prepsat adresu v agFirma_v1,
+    // zatimco prihlaseni z telefonu zustalo: appka pak poslala platny token na cizi server.
+    // Obnovi se jen adresa, kterou uz tenhle telefon pouziva; jinak plati vychozi.
+    function bezCizihoServeru(v, ted) {
+        let moje = null; try { moje = (JSON.parse(ted || 'null') || {}).api || null; } catch (e) { moje = null; }
+        const projdi = o => { if (!o || typeof o !== 'object') return; Object.keys(o).forEach(k => {
+            if (k === 'api') { if (o.api !== moje) delete o.api; return; }
+            if (typeof o[k] === 'string' && o[k].charAt(0) === '{') { try { const z = JSON.parse(o[k]); projdi(z); o[k] = JSON.stringify(z); } catch (e) { /* obycejny text */ } } else projdi(o[k]);
+        }); };
+        try { const o = JSON.parse(v); projdi(o); return JSON.stringify(o); } catch (e) { return null; }
+    }
     function isSecretKey(k) { return SECRET_KEYS.indexOf(k) >= 0; }
 
     // ZANORENA KOPIE TYCHZ UDAJU. Ulozene firmy (agFirmy_v1) drzi u KAZDEHO profilu
@@ -340,6 +353,7 @@
                     if (typeof v !== 'string') return;
                     // starsi zalohy (porizene pred touhle opravou) nesou udaje i uvnitr profilu
                     if (k === PROFILES_KEY) { const c = stripProfiles(v); if (c === null) return; v = c; }
+                    if (k === 'agFirma_v1' || k === PROFILES_KEY) { v = bezCizihoServeru(v, snapshot.agFirma_v1); if (v === null) return; }
                     localStorage.setItem(k, v);
                 });
                 // Prihlaseni patri TOMUHLE telefonu, ne zaloze: stara (nebo cizi)
@@ -350,8 +364,12 @@
                 throw new Error(T('Obnova se nezdařila (úložiště plné?), původní data byla vrácena beze změny: {e}', { e: ((err && err.message) ? err.message : err) }));
             }
             if (payload.idb && typeof idbRestoreAll === 'function') {
-                try { await idbRestoreAll(payload.idb); }
-                catch (e3) { agInfo(T('Nastavení se obnovilo, ale databázi bodů se nepodařilo obnovit celou: {e}', { e: ((e3 && e3.message) ? e3.message : e3) })); }
+                try { if (!(await idbRestoreAll(payload.idb))) throw new Error(T('databáze telefonu zápis odmítla')); }
+                catch (e3) {
+                    // V-04: „Obnoveno“ se smí říct, jen když se body opravdu zapsaly a jdou přečíst zpátky
+                    try { localStorage.clear(); Object.keys(snapshot).forEach(k => localStorage.setItem(k, snapshot[k])); } catch (e2) { window.AG && AG.swallow && AG.swallow(e2, 'zaloha:obnov:zpet'); }
+                    throw new Error(T('Obnova se nezdařila, původní data zůstala beze změny: {e}', { e: ((e3 && e3.message) ? e3.message : e3) }));
+                }
             }
             // zalohy v3: obnova dalsich databazi (zurnal, rastr podkladu, fotky vytyceni);
             // starsi zalohy (v2) polozku extra nemaji -> preskoci se

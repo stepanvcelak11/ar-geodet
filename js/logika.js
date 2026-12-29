@@ -214,28 +214,44 @@ if ('serviceWorker' in navigator) {
         // aby getStoredData/setStoredData zustaly synchronni jako dosud.
         const IDB_KEYS = ['arOfflinePoints12', 'arCustomPoints12'];
         let _idb = null, _idbOk = false, _idbMem = {};
+        // ⚠ v451 (29. 12. 2026) ČTENÍ, KTERÉ SELHALO, NENÍ PRÁZDNÁ ZAKÁZKA. Dřív obojí
+        // vrátilo null: appka ukázala prázdnou zakázku a první uložený bod přepsal všechny
+        // ostatní. Proto se výsledek rozlišuje ({ok, val}), zrušená transakce (plné úložiště,
+        // iOS po uspání) se bere jako chyba a mrtvé spojení se otevře znovu.
         function _openIdb() {
             return new Promise((resolve) => {
                 if (_idb) return resolve(_idb);
                 let req; try { req = indexedDB.open('argeodet', 1); } catch (e) { return resolve(null); }
+                const cas = setTimeout(() => resolve(null), 6000);   // iOS umí open() nechat viset navždy
                 req.onupgradeneeded = () => { try { req.result.createObjectStore('kv'); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:onupgradeneeded'); } };
-                req.onsuccess = () => { _idb = req.result; _idbOk = true; resolve(_idb); };
-                req.onerror = () => resolve(null);
+                req.onsuccess = () => {
+                    clearTimeout(cas);
+                    const d = req.result; _idb = d; _idbOk = true;
+                    d.onclose = () => { if (_idb === d) _idb = null; };
+                    d.onversionchange = () => { try { d.close(); } catch (e) { /* už zavřené */ } if (_idb === d) _idb = null; };
+                    try { localStorage.setItem('agIdbJelo', '1'); } catch (e) { /* plno */ }
+                    resolve(d);
+                };
+                req.onerror = () => { clearTimeout(cas); resolve(null); };
             });
         }
-        function _idbOp(mode, fn) {
-            return new Promise((resolve) => {
-                _openIdb().then((db) => {
-                    if (!db) return resolve(null);
-                    try {
-                        const tx = db.transaction('kv', mode), store = tx.objectStore('kv');
-                        const r = fn(store);
-                        tx.oncomplete = () => resolve(r ? r.result : null);
-                        tx.onerror = () => resolve(null);
-                    } catch (e) { resolve(null); }
+        function _idbOp2(mode, fn, znovu) {
+            return _openIdb().then((db) => {
+                if (!db) return { ok: false, val: null };
+                let tx, r;
+                try { tx = db.transaction('kv', mode); r = fn(tx.objectStore('kv')); }
+                catch (e) {
+                    try { if (tx) tx.abort(); } catch (e2) { /* už skončila */ }
+                    if (_idb === db) _idb = null;                       // zavřené spojení: příště otevřít nové
+                    return znovu ? { ok: false, val: null } : _idbOp2(mode, fn, true);
+                }
+                return new Promise((resolve) => {
+                    tx.oncomplete = () => resolve({ ok: true, val: r ? r.result : null });
+                    tx.onerror = tx.onabort = () => resolve({ ok: false, val: null });
                 });
             });
         }
+        function _idbOp(mode, fn) { return _idbOp2(mode, fn).then(v => v.ok ? v.val : null); }
         function _idbGet(fk) { return _idbOp('readonly', s => s.get(fk)); }
         function _idbSet(fk, v) { return _idbOp('readwrite', s => s.put(v, fk)); }
         function _idbDel(fk) { return _idbOp('readwrite', s => s.delete(fk)); }
@@ -301,35 +317,166 @@ if ('serviceWorker' in navigator) {
                 });
             });
         }
+        // vrací true, jen když se VŠECHNO zapsalo a jde přečíst zpátky (jinak transakce nezmění nic)
         function idbRestoreAll(obj) {
-            return new Promise((resolve) => {
-                if (!obj || typeof obj !== 'object') return resolve();
-                _openIdb().then((db) => {
-                    if (!db) return resolve();
-                    try {
-                        const tx = db.transaction('kv', 'readwrite');
-                        const store = tx.objectStore('kv');
-                        // OPRAVA: napred vycistit cely store, jinak stare klice (z puvodniho stavu)
-                        // prezijou a smichaji se s obnovenymi daty. Clear+put v JEDNE tx = atomicke.
-                        try { store.clear(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:idbRestoreAll'); }
-                        Object.keys(obj).forEach(k => store.put(obj[k], k));
-                        tx.oncomplete = () => resolve();
-                        tx.onerror = () => resolve();
-                    } catch (e) { resolve(); }
-                });
+            if (!obj || typeof obj !== 'object') return Promise.resolve(true);
+            const klice = Object.keys(obj);
+            return _idbOp2('readwrite', store => {
+                // OPRAVA: napred vycistit cely store, jinak stare klice (z puvodniho stavu)
+                // prezijou a smichaji se s obnovenymi daty. Clear+put v JEDNE tx = atomicke.
+                store.clear();
+                klice.forEach(k => store.put(obj[k], k));
+                return null;
+            }).then(r => r.ok ? _idbOp2('readonly', s => s.getAllKeys()).then(q => q.ok && klice.every(k => q.val.indexOf(k) >= 0)) : false);
+        }
+        // ---- BODY ZAKÁZKY: SLOUČIT, NEPŘEPISOVAT (v451) ----------------------------------
+        // Zakázka je v databázi jeden text se všemi body. Kdo ho uložil celý, přepsal i to, co
+        // mezitím uložilo druhé okno appky, nebo co se předtím nepodařilo přečíst. Zápis proto
+        // v TÉŽE transakci nejdřív přečte, co na disku je, a sloučí tři verze: co jsme znali
+        // (základ), co máme teď (moje) a co je na disku. Když se disk od posledka nezměnil
+        // (běžný stav), nic se neporovnává a zapíše se rovnou.
+        const BODY_KEY = 'arCustomPoints12';
+        const _naDisku = {};      // klíč -> text, který jsme na disku viděli naposledy
+        const _nejdePrecist = {}; // klíč -> čtení selhalo, obsah disku neznáme
+        const _cekaZapis = {}, _pise = {};
+        let _bodyZakazka = null;  // které zakázce patří persistentCustomPoints v paměti
+        function _jeBody(fk) { return fk.slice(-BODY_KEY.length - 1) === '_' + BODY_KEY; }
+        function _poleBodu(t) { try { const a = typeof t === 'string' ? JSON.parse(t) : t; return Array.isArray(a) ? a.filter(p => p && typeof p === 'object') : null; } catch (e) { return null; } }
+        function _klicBodu(p) { return p.id != null ? 'i' + p.id : 'n' + p.name + '|' + p.lat + '|' + p.lng; }
+        // vrací { text, pridat: [body od jinud], zmenit: [body změněné jinde], ubrat: [klíče smazané jinde] }
+        function _sloucBody(zakladT, mojeT, diskT) {
+            const moje = _poleBodu(mojeT) || [], disk = _poleBodu(diskT);
+            if (!disk) return { text: mojeT, pridat: [], zmenit: [], ubrat: [] };
+            const Z = {}, D = {}, M = {};
+            (_poleBodu(zakladT) || []).forEach(p => { Z[_klicBodu(p)] = JSON.stringify(p); });
+            disk.forEach(p => { D[_klicBodu(p)] = p; });
+            const out = [], pridat = [], zmenit = [], ubrat = [];
+            moje.forEach(p => {
+                const k = _klicBodu(p), d = D[k], z = Z[k], m = JSON.stringify(p); M[k] = 1;
+                if (!d) { if (z !== undefined && z === m) { ubrat.push(k); return; } out.push(p); return; }   // smazáno jinde a já na něj nesáhl
+                const ds = JSON.stringify(d);
+                if (ds === m) { out.push(p); return; }
+                const jinde = ds !== z, tady = m !== z;
+                if (jinde && (!tady || (+d.mts || 0) > (+p.mts || 0))) { out.push(d); zmenit.push(d); } else out.push(p);
+            });
+            // na disku navíc: znal jsem ho = smazal jsem ho já; neznal = přidalo ho druhé okno
+            disk.forEach(d => { const k = _klicBodu(d); if (!M[k] && !(k in Z)) { out.push(d); pridat.push(d); } });
+            return { text: JSON.stringify(out), pridat, zmenit, ubrat };
+        }
+        // co přišlo odjinud, promítnout do paměti, mapy a seznamu
+        function _prevezmiBody(fk, sl) {
+            _idbMem[fk] = sl.text;
+            if (_bodyZakazka == null || fk !== _bodyZakazka + '_' + BODY_KEY) return;
+            if (!sl.pridat.length && !sl.zmenit.length && !sl.ubrat.length) return;
+            const ven = (k) => { const i = arPoints.findIndex(p => p.cat === 'CUSTOM' && _klicBodu(p) === k); if (i >= 0) { const a = arPoints[i]; if (a.element) a.element.remove(); if (a.distElement) a.distElement.remove(); arPoints.splice(i, 1); } };
+            sl.ubrat.forEach(k => { persistentCustomPoints = persistentCustomPoints.filter(p => _klicBodu(p) !== k); ven(k); });
+            sl.zmenit.concat(sl.pridat).forEach(d => {
+                const k = _klicBodu(d), i = persistentCustomPoints.findIndex(p => _klicBodu(p) === k);
+                if (typeof d.lat !== 'number' || typeof d.lng !== 'number' || !isFinite(d.lat) || !isFinite(d.lng)) return;
+                if (i >= 0) persistentCustomPoints[i] = d; else persistentCustomPoints.push(d);
+                ven(k); arPoints.push({ ...d, hidden: false });
+            });
+            ['drawAllMarkersOnMap', 'initARMarkers', 'renderManageList', 'updateInfoPanel'].forEach(f => { try { if (typeof window[f] === 'function') window[f](); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:_prevezmiBody'); } });
+        }
+        let _kanalBodu = null;
+        try { if (typeof BroadcastChannel === 'function') { _kanalBodu = new BroadcastChannel('ag-body'); _kanalBodu.onmessage = (e) => { if (e && e.data && e.data.fk) _srovnejSDiskem(e.data.fk); }; } } catch (e) { _kanalBodu = null; }
+        // druhé okno zapsalo (nebo se appka vrátila z pozadí): přečíst disk a převzít rozdíl
+        function _srovnejSDiskem(fk) {
+            if (_bodyZakazka == null || fk !== _bodyZakazka + '_' + BODY_KEY || _pise[fk]) return Promise.resolve(false);
+            return _idbOp2('readonly', s => s.get(fk)).then(r => {
+                if (!r.ok || _pise[fk] || fk !== _bodyZakazka + '_' + BODY_KEY) return false;
+                const bylo = !!_nejdePrecist[fk]; delete _nejdePrecist[fk];
+                if (r.val == null || r.val === _naDisku[fk]) return true;
+                const sl = _sloucBody(_naDisku[fk], JSON.stringify(persistentCustomPoints), r.val);
+                _naDisku[fk] = r.val; _prevezmiBody(fk, sl);
+                if (bylo) { try { quickToast(_lgT('Body jsou načtené.')); } catch (e) { /* start */ } }
+                return true;
             });
         }
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && _bodyZakazka != null) _srovnejSDiskem(_bodyZakazka + '_' + BODY_KEY); });
+        // seznam zakázek a spojnice jsou v localStorage: změnu z druhého okna převzít hned
+        window.addEventListener('storage', (e) => {
+            try {
+                if (e.key === 'arProjectsList' && e.newValue) { const l = JSON.parse(e.newValue); if (Array.isArray(l) && l.length) { projects = l; if (typeof renderProjectSelect === 'function') renderProjectSelect(); } }
+                else if (e.key === getStoreKey('arLines12') && _bodyZakazka === activeProjectId) { loadLines(); if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap(); }
+            } catch (err) { window.AG && AG.swallow && AG.swallow(err, 'logika:storage'); }
+        });
+        function _zapisBody(fk, val) {
+            _cekaZapis[fk] = val;
+            if (_pise[fk]) return;          // rozepsaný zápis si vezme nejnovější verzi sám
+            _pise[fk] = true;
+            const krok = (pokus) => {
+                const v = _cekaZapis[fk], zaklad = _naDisku[fk]; delete _cekaZapis[fk];
+                let sl = null;
+                _idbOp2('readwrite', s => {
+                    const g = s.get(fk);
+                    g.onsuccess = () => {
+                        const disk = g.result;
+                        sl = (disk == null || disk === zaklad || disk === v) ? { text: v, pridat: [], zmenit: [], ubrat: [] } : _sloucBody(zaklad, v, disk);
+                        s.put(sl.text, fk);
+                    };
+                    return g;
+                }).then(r => {
+                    if (r.ok && sl) {
+                        _naDisku[fk] = sl.text; delete _nejdePrecist[fk];
+                        try { localStorage.removeItem(fk); localStorage.removeItem(fk + '_znam'); } catch (e) { /* nic */ }
+                        if (_cekaZapis[fk] !== undefined) { if (sl.text !== v) _cekaZapis[fk] = _sloucBody(v, _cekaZapis[fk], sl.text).text; }
+                        if (sl.text !== v) _prevezmiBody(fk, sl);
+                        try { if (_kanalBodu) _kanalBodu.postMessage({ fk }); } catch (e) { /* zavřený kanál */ }
+                        if (_cekaZapis[fk] !== undefined) return krok(0);
+                        _pise[fk] = false;
+                        return;
+                    }
+                    const nejnovejsi = _cekaZapis[fk] !== undefined ? _cekaZapis[fk] : v; _cekaZapis[fk] = nejnovejsi;
+                    if (pokus < 2) { setTimeout(() => krok(pokus + 1), pokus ? 1200 : 300); return; }
+                    delete _cekaZapis[fk]; _pise[fk] = false;
+                    // ZÁCHRANA: k bodům i seznam těch, které jsme znali — při startu se pozná, co jsem smazal já
+                    let saved = false;
+                    try {
+                        localStorage.setItem(fk, nejnovejsi); saved = true;
+                        localStorage.setItem(fk + '_znam', JSON.stringify((_poleBodu(_naDisku[fk]) || []).map(p => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng }))));
+                    } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:_zapisBody'); }
+                    if (!_nejdePrecist[fk] || !saved) _warnStorageWriteFail(saved);
+                });
+            };
+            krok(0);
+        }
+        // Smí se z paměti usuzovat, co v zakázce JE a co NENÍ? (synchronizace, záloha do účtu)
+        window.agBodyNacteny = () => _bodyZakazka === activeProjectId && !_nejdePrecist[activeProjectId + '_' + BODY_KEY];
+
         // nahydruje velka data aktivni zakazky do synchronni cache (+ jednorazova migrace z localStorage)
         async function hydrateActiveProject() {
+            const pid = activeProjectId;
             for (const key of IDB_KEYS) {
-                const fk = `${activeProjectId}_${key}`;
-                let val = await _idbGet(fk);
-                if (val == null) {
-                    const ls = localStorage.getItem(fk);
-                    if (ls != null) { await _idbSet(fk, ls); val = ls; if (_idbOk) { try { localStorage.removeItem(fk); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:hydrateActiveProject'); } } }
+                const fk = `${pid}_${key}`, body = key === BODY_KEY;
+                let r = await _idbOp2('readonly', s => s.get(fk));
+                for (let i = 0; !r.ok && _idb && i < 2; i++) { await new Promise(z => setTimeout(z, 200 + i * 500)); r = await _idbOp2('readonly', s => s.get(fk)); }
+                const ls = localStorage.getItem(fk);
+                if (!r.ok) {
+                    if (ls != null) _idbMem[fk] = ls; else delete _idbMem[fk];
+                    delete _naDisku[fk];
+                    if (body && localStorage.getItem('agIdbJelo')) { _nejdePrecist[fk] = 1; _hlidejNacteni(fk, 0); }
+                    continue;
+                }
+                let val = r.val; delete _nejdePrecist[fk];
+                if (ls != null) {
+                    // v localStorage leží poslední verze, kterou databáze nevzala → sloučit, ne zahodit
+                    if (body && val != null) val = _sloucBody(localStorage.getItem(fk + '_znam'), ls, val).text;
+                    else if (val == null) val = ls;
+                    if (await _idbSet(fk, val) != null) { try { localStorage.removeItem(fk); localStorage.removeItem(fk + '_znam'); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:hydrateActiveProject'); } }
                 }
                 if (val != null) _idbMem[fk] = val; else delete _idbMem[fk];
+                if (body) { if (val != null) _naDisku[fk] = val; else delete _naDisku[fk]; }
             }
+        }
+        // Čtení selhalo i napotřetí: říct to a zkoušet dál. Nic se nepřepíše (zápis disk napřed přečte).
+        function _hlidejNacteni(fk, n) {
+            if (n === 0) { setTimeout(() => { try { if (_nejdePrecist[fk]) agInfo(_lgT('Body téhle zakázky se teď nedají načíst z paměti telefonu. Nic se nesmazalo a appka to zkouší dál.') + '\n\n' + _lgT('Když se do minuty neukážou, appku úplně zavři a znovu otevři.')); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:_hlidejNacteni'); } }, 1500); }
+            setTimeout(() => {
+                if (!_nejdePrecist[fk]) return;
+                const dal = () => { if (_nejdePrecist[fk] && n < 20) _hlidejNacteni(fk, n + 1); };
+                _srovnejSDiskem(fk).then(dal, dal);
+            }, n < 3 ? 2000 : 8000);
         }
         function getStoredData(key) {
             const fk = getStoreKey(key);
@@ -340,20 +487,24 @@ if ('serviceWorker' in navigator) {
         function setStoredData(key, val) {
             const fk = getStoreKey(key);
             if (IDB_KEYS.indexOf(key) >= 0) {
-                _idbMem[fk] = val;
-                // POTVRZENY ZAPIS: drive fire-and-forget (selhani = ticha ztrata bodu po reloadu).
-                // Ted: 1 opakovani po 500 ms, pri trvalem selhani ZACHRANA do localStorage
-                // (hydrateActiveProject ji po startu umi nacist a vratit do IndexedDB).
-                // localStorage kopie se maze AZ po potvrzeni transakce, ne predem.
-                if (_idbOk) {
-                    const tryWrite = (attempt) => _idbSet(fk, val).then(res => {
-                        if (res != null) { try { localStorage.removeItem(fk); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:tryWrite'); } return; }
-                        if (attempt < 1) { setTimeout(() => tryWrite(attempt + 1), 500); return; }
-                        let saved = false; try { localStorage.setItem(fk, val); saved = true; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:tryWrite'); }
-                        _warnStorageWriteFail(saved);
-                    });
-                    tryWrite(0);
-                    return true;
+                if (key === BODY_KEY) {
+                    // ⚠ v451: během přepínání zakázky už je aktivní nová, ale v paměti jsou ještě body
+                    // té staré. Zápis v tu chvíli přepsal cizí zakázku. Body patří té, ze které přišly.
+                    const cil = (_bodyZakazka == null ? activeProjectId : _bodyZakazka) + '_' + BODY_KEY;
+                    _idbMem[cil] = val;
+                    if (_idbOk) { _zapisBody(cil, val); return true; }
+                    if (cil !== fk) { try { localStorage.setItem(cil, val); return true; } catch (e) { return false; } }
+                } else {
+                    // úřední body se dají stáhnout znovu: stačí jedno opakování a záchrana
+                    _idbMem[fk] = val;
+                    if (_idbOk) {
+                        const tryWrite = (attempt) => _idbSet(fk, val).then(res => {
+                            if (res != null) { try { localStorage.removeItem(fk); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:tryWrite'); } return; }
+                            if (attempt < 1) setTimeout(() => { if (_idbMem[fk] === val) tryWrite(attempt + 1); }, 500);
+                        });
+                        tryWrite(0);
+                        return true;
+                    }
                 }
             }
             try { localStorage.setItem(fk, val); return true; }
@@ -602,6 +753,7 @@ if ('serviceWorker' in navigator) {
             arPoints.forEach(p => { if(p.element) p.element.remove(); }); arPoints = []; persistentCustomPoints = [];
             let off = getStoredData('arOfflinePoints12'); if(off) { try { var _off = JSON.parse(off); if (Array.isArray(_off)) _off.forEach(p => { if (!p || typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat) || !isFinite(p.lng)) return; p.element=null; p.distElement=null; p.ringElement=null; p.bestAccuracy=null; p.hidden=false; agCuzkMigrujBod(p); arPoints.push(p); }); }catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:loadProjectSettings'); } }
             let cust = getStoredData('arCustomPoints12'); if(cust) { try { var _cust = JSON.parse(cust); if (Array.isArray(_cust)) persistentCustomPoints = _cust.filter(p => p && typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:loadProjectSettings'); } }
+            _bodyZakazka = activeProjectId;   // od teď paměť patří téhle zakázce
             loadLines();
             // OPRAVA: vlastni body musi po startu i do arPoints (AR + mapa), ne jen do seznamu spravy
             persistentCustomPoints.forEach(pt => arPoints.push({...pt, hidden: false}));
@@ -706,7 +858,7 @@ if ('serviceWorker' in navigator) {
                 const chunk = urls.slice(i, i + 8);
                 await Promise.all(chunk.map(async u => {
                     // WMS dlazdice jsou cross-origin bez CORS -> no-cors (opaque), cachovat lze.
-                    try { const r = await _fetchTile(u, { mode: 'no-cors' }); try { await cache.put(u, r); out.ok++; } catch (e) { out.quota++; } }
+                    try { const r = await _fetchTile(u, { mode: 'no-cors' }); if (r.type !== 'opaque' && !r.ok) { out.http++; return; } try { await cache.put(u, r); out.ok++; } catch (e) { out.quota++; } }
                     catch (e) { out.net++; }
                 }));
             }
@@ -807,30 +959,29 @@ if ('serviceWorker' in navigator) {
             setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:_exportVen'); } }, 1500);
         }
         function exportPoints() { if (persistentCustomPoints.length === 0) return agInfo("Nem\u00e1te \u017e\u00e1dn\u00e9 body."); _exportVen(`moje_body_${activeProjectId}.json`, 'application/json', JSON.stringify(persistentCustomPoints)); }
-        // Export do CSV (seznam souradnic): radky "nazev;Y;X" v S-JTSK. BOM kvuli diakritice v Excelu.
+        // Export do CSV / TXT: radky "nazev;Y;X[;Z[;kod]]". CSV ma BOM kvuli diakritice v Excelu.
+        // Jeden stavitel radku pro oba soubory; radky jdou rovnou zpet naimportovat.
+        function _radkySouradnic() {
+            // = + - @ na zacatku nazvu nebo kodu spusti v Excelu vzorec → apostrof pred nej (cislo „-3“ ne)
+            const cisty = t => { t = String(t).replace(/[;\r\n\t]/g, ' '); return /^[=@+\-]/.test(t) && !/^[+\-]?[\d.,]+$/.test(t) ? "'" + t : t; };
+            const jadro = () => {
+                const o = agOsy(), L = persistentCustomPoints.map(pt => {
+                    const sj = agMistni(pt.lat, pt.lng), kd = pt.kod ? cisty(pt.kod) : '';
+                    return cisty(pt.name == null ? 'Bod' : pt.name) + ';' + agFmtM(sj.y) + ';' + agFmtM(sj.x) + (pt.vyska != null ? ';' + agFmtM(pt.vyska) : (kd ? ';' : '')) + (kd ? ';' + kd : '');
+                });
+                // Mimo Česko prvni radek rika, V CEM cisla jsou. V Česku se soubor nemeni (S-JTSK, Kokeš a Groma ho ctou jako drive).
+                if (!o.krovak || o.zeme !== 'CZ') { const p = persistentCustomPoints[0], c = agMistni(p.lat, p.lng).crs; if (c) L.unshift('# EPSG:' + (c.epsg || '?') + ' ' + c.nazev + ' (' + c.osy.join(', ') + ')'); }
+                return L;
+            };
+            return window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu(persistentCustomPoints, jadro) : jadro();
+        }
         function exportPointsCSV() {
             if (persistentCustomPoints.length === 0) return agInfo("Nemáš žádné body.");
-            let lines = persistentCustomPoints.map(pt => {
-                let sj = agMistni(pt.lat, pt.lng);
-                let y = agFmtM(sj.y), x = agFmtM(sj.x);
-                let nm = String(pt.name == null ? 'Bod' : pt.name).replace(/[;\r\n]/g, ' ');
-                // kod bodu jako 5. sloupec (kdyz je); bez vysky drzime prazdny sloupec Z, at sedi poradi
-                let kd = pt.kod ? String(pt.kod).replace(/[;\r\n]/g, ' ') : '';
-                return nm + ';' + y + ';' + x + (pt.vyska != null ? ';' + agFmtM(pt.vyska) : (kd ? ';' : '')) + (kd ? ';' + kd : '');
-            });
-            const csv = "\uFEFF" + lines.join("\r\n") + "\r\n";
-            _exportVen(`body_${activeProjectId}.csv`, 'text/csv', csv);
+            _exportVen(`body_${activeProjectId}.csv`, 'text/csv', "\uFEFF" + _radkySouradnic().join("\r\n") + "\r\n");
         }
-        // Export do TXT: stejne radky "nazev;Y;X" jako CSV (jdou rovnou zpet naimportovat), jen bez BOM
         function exportPointsTXT() {
             if (persistentCustomPoints.length === 0) return agInfo("Nem\u00e1te \u017e\u00e1dn\u00e9 body.");
-            let lines = persistentCustomPoints.map(pt => {
-                let sj = agMistni(pt.lat, pt.lng);
-                let nm = String(pt.name == null ? 'Bod' : pt.name).replace(/[;\r\n]/g, ' ');
-                let kd = pt.kod ? String(pt.kod).replace(/[;\r\n]/g, ' ') : '';
-                return nm + ';' + agFmtM(sj.y) + ';' + agFmtM(sj.x) + (pt.vyska != null ? ';' + agFmtM(pt.vyska) : (kd ? ';' : '')) + (kd ? ';' + kd : '');
-            });
-            _exportVen(`body_${activeProjectId}.txt`, 'text/plain', lines.join("\r\n") + "\r\n");
+            _exportVen(`body_${activeProjectId}.txt`, 'text/plain', _radkySouradnic().join("\r\n") + "\r\n");
         }
         // S-JTSK Y,X (kladne) -> WGS84. Pořadí os podle ROZSAHŮ pro ČR (Y 400-935k,
         // X 935-1300k) — sdílená logika v GeoCore.fromSJTSK; mimo rozsah padá na min/max.
@@ -889,18 +1040,21 @@ if ('serviceWorker' in navigator) {
                 return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? parseFloat(s) : NaN;
             };
             let out = [];
-            text.split(/\r?\n/).forEach(line => {
+            // systém souřadnic z hlavičky („# EPSG:25832 …“) — viz AGSour.zeSeznamu
+            const _e = /EPSG[:\s]*(\d{4,5})/i.exec(String(text).slice(0, 600)), _epsg = _e ? +_e[1] : null;
+            const _ll = (a, b) => (window.AGSour && AGSour.zeSeznamu) ? AGSour.zeSeznamu(a, b, _epsg) : sjtskToLatLng(a, b);
+            text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
                 line = line.trim(); if (!line || line.startsWith('#') || line.startsWith('//')) return;
                 let delim = line.indexOf(';') >= 0 ? ';' : (line.indexOf('\t') >= 0 ? '\t' : (/\s/.test(line) ? /\s+/ : ','));
                 let parts = line.split(delim).map(t => t.trim()).filter(t => t !== '');
                 if (parts.length < 3) return;
                 let nums = parts.slice(1).map(_num).filter(v => !isNaN(v));
                 if (nums.length < 2) return;
-                let c = sjtskToLatLng(nums[0], nums[1]);
+                let c = _ll(nums[0], nums[1]);
                 // volitelny 4. sloupec = vyska Z (Bpv); posledni NEcislený sloupec = kod bodu (obruba, šachta...)
                 const _last = parts[parts.length - 1];
                 const kod = (parts.length >= 4 && isNaN(_num(_last))) ? _last : null;
-                out.push({ name: parts[0], lat: c.lat, lng: c.lng, vyska: (nums.length >= 3 && isFinite(nums[2]) ? nums[2] : null), kod: kod });
+                out.push({ name: parts[0].replace(/^'(?=[=@+\-])/, ''), lat: c.lat, lng: c.lng, vyska: (nums.length >= 3 && isFinite(nums[2]) ? nums[2] : null), kod: kod });
             });
             return out;
         }
@@ -987,6 +1141,21 @@ if ('serviceWorker' in navigator) {
         // Driv kazde jedno smazani znovu serializovalo cele pole bodu i spojnic a
         // zapisovalo je do IndexedDB, takze 500 vybranych bodu = 500 zapisu po ~100 kB.
         function persistCustomPoints() { setStoredData('arCustomPoints12', JSON.stringify(persistentCustomPoints)); }
+        // v451: vrátit smazané body a spojnice zpátky do OTEVŘENÉ zakázky (Vrátit zpět, koš).
+        // Nic jiného se nedotkne. `mts` = teď, jinak by firemní cloud návrat zahodil (viz undo.js).
+        window.agVlozZpet = function (body, cary) {
+            let n = 0; const ted = Date.now();
+            (body || []).forEach(b => {
+                if (!b || persistentCustomPoints.some(p => p.id === b.id)) return;
+                b.mts = ted; persistentCustomPoints.push(b);
+                arPoints.push({ ...b, hidden: false, element: null, distElement: null }); n++;
+                try { if (window.AGJournal) AGJournal.commit({ op: 'restore', id: b.id, after: b, origin: (b.prov && b.prov.origin) || null }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:agVlozZpet'); }
+            });
+            (cary || []).forEach(l => { if (l && !pointLines.some(x => x.id === l.id)) pointLines.push(l); });
+            persistCustomPoints(); saveLines();
+            ['drawAllMarkersOnMap', 'initARMarkers', 'renderManageList', 'updateInfoPanel'].forEach(f => { try { if (typeof window[f] === 'function') window[f](); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:agVlozZpet'); } });
+            return n;
+        };
         function flushPointsAfterBulk() { persistCustomPoints(); saveLines(); updateInfoPanel(); }
         function deleteCustomPoint(id, skipConfirm, batch) {
             const _pt = persistentCustomPoints.find(p => p.id === id);
@@ -1000,7 +1169,7 @@ if ('serviceWorker' in navigator) {
             // Hromadne mazani chodi vzdy se skipConfirm=true (panel Body ma jedno
             // spolecne potvrzeni), takze se tady u davky nikdy neptame.
             if (!skipConfirm) {
-                agAsk(_lgT('Smazat bod „{n}"?', { n: (_pt && _pt.name) || _lgT('bez názvu') }) + '\n' + _lgT('Vrátit ho půjde 30 dní z koše (Nástroje → Zaznamenat → Obnovit smazaný bod).'), { title: 'Smazat bod', okText: 'Smazat', danger: true })
+                agAsk(_lgT('Smazat bod „{n}"?', { n: (_pt && _pt.name) || _lgT('bez názvu') }) + '\n' + _lgT('Vrátit ho půjde 30 dní: Mé body → Smazané.'), { title: 'Smazat bod', okText: 'Smazat', danger: true })
                     .then(ok => { if (ok) window.deleteCustomPoint(id, true, batch); });
                 return;
             }

@@ -172,7 +172,19 @@
         return _def['AG:' + crs.id];
     }
     // Konkrétní CRS pro dané místo (u pásmových systémů vybere pásmo).
+    // v451 ZAKÁZKA V JEDNOM PÁSMU: při exportu platí pásmo podle středu zakázky pro všechny body.
+    // Bez zámku dostal bod kousek za hranicí pásma souřadnice o 500 km jinde a výkres se roztrhl.
+    var _zamek = null;
+    function vJednomPasmu(pts, fn) {
+        var z = aktivni(); if (_zamek || !z.crs.zona) return fn();
+        var a = (pts || []).filter(function (p) { return p && isFinite(p.lat) && isFinite(p.lng) && p.lat !== null; });
+        if (!a.length) return fn();
+        var s = function (k) { var v = a.map(function (p) { return +p[k]; }).sort(function (x, y) { return x - y; }); return v[v.length >> 1]; };
+        _zamek = z.crs.zona(s('lat'), s('lng'));
+        try { return fn(); } finally { _zamek = null; }
+    }
     function crsPro(zeme, lat, lng) {
+        if (_zamek) return _zamek;
         var c = zeme.crs;
         if (c.zona && lat != null && lng != null && isFinite(lat) && isFinite(lng)) return c.zona(lat, lng);
         if (c.zona) { var b = zeme.bbox; return c.zona(b ? (b[0] + b[2]) / 2 : 50, b ? (b[1] + b[3]) / 2 : 15); }
@@ -332,6 +344,43 @@
         }
         return { lat: w[1], lng: w[0] };
     }
+    // ---- SEZNAM SOUŘADNIC ZE SOUBORU (v451) ------------------------------------------
+    // EPSG z hlavičky souboru → systém (všechny, které appka zná, včetně pásem)
+    function crsZEpsg(n) {
+        n = +n; if (!n) return null;
+        if (n === 5514 || n === 2065 || n === 5513) return KROVAK;
+        if (n > 32600 && n <= 32660) return utmCrs(10, (n - 32600) * 6 - 183);
+        if (n > 32700 && n <= 32760) return utmCrs(-10, (n - 32700) * 6 - 183);
+        if (n >= 25828 && n <= 25838) return etrsUtm(n - 25800);
+        var nal = null;
+        Object.keys(ZEME).forEach(function (k) {
+            var z = ZEME[k]; if (nal) return;
+            [z.crs].concat(z.dalsi || []).forEach(function (c) { if (c.epsg === n) nal = c; });
+            if (z.crs.zona && z.bbox) for (var lo = z.bbox[1]; lo <= z.bbox[3] && !nal; lo += 0.5) for (var la = z.bbox[0]; la <= z.bbox[2] && !nal; la += 1) { var c2 = z.crs.zona(la, lo); if (c2.epsg === n) nal = c2; }
+        });
+        return nal;
+    }
+    function zCrs(c, y, x) {
+        if (c.cad === 'krovak' && c.epsg === 5514 && window.GeoCore && GeoCore.fromSJTSK) return GeoCore.fromSJTSK(y, x);
+        var w = proj4(projId(c), 'EPSG:4326', c.cad === 'krovak' ? [-Math.abs(y), -Math.abs(x)] : (c.vychod === 'x' ? [x, y] : [y, x]));
+        return { lat: w[1], lng: w[0] };
+    }
+    // Dvojice čísel ze seznamu → poloha. Pořadí rozhodování: EPSG z hlavičky → stupně → systém země,
+    // ve které jsem → Křovák, když do něj čísla sedí a v místním systému by bod ležel mimo zemi
+    // (český seznam otevřený v cizině). Dřív se VŠECHNO četlo jako Křovák: seznam, který appka
+    // v Německu sama vyvezla, se po načtení ocitl v Africe.
+    function zeSeznamu(a, b, epsg) {
+        var c = epsg ? crsZEpsg(epsg) : null; if (c) return zCrs(c, a, b);
+        var z = aktivni();
+        if (epsg === 4326 || (Math.abs(a) <= 90 && Math.abs(b) <= 180)) {
+            if (epsg !== 4326 && !vOkoli(z, a, b) && vOkoli(z, b, a)) return { lat: b, lng: a };
+            return { lat: a, lng: b };
+        }
+        if (z.crs.cad === 'krovak' && z.crs.epsg === 5514) return zCrs(KROVAK, a, b);
+        var m = zMistnich(a, b), krov = window.GeoCore && GeoCore.looksLikeSJTSK && GeoCore.looksLikeSJTSK(a, b);
+        return krov && !vOkoli(z, m.lat, m.lng) ? zCrs(KROVAK, a, b) : m;
+    }
+    function vOkoli(z, la, ln) { var b = z.bbox; return !b || (la >= b[0] - 1 && la <= b[2] + 1 && ln >= b[1] - 1 && ln <= b[3] + 1); }
     // Souřadnice pro CAD/DXF: východ + sever v metrech (Křovák: x = −Y, y = −X jako doposud).
     function proCad(lat, lng) {
         var m = doMistnich(lat, lng), c = m.crs;
@@ -382,6 +431,7 @@
         maHranice: function () { return !!_hranice; }, poslPoloha: function () { return _lat == null ? null : { lat: _lat, lng: _lng }; },
         crs: function (lat, lng) { return crsPro(aktivni(), lat != null ? lat : _lat, lng != null ? lng : _lng); },
         doMistnich: doMistnich, zMistnich: zMistnich, proCad: proCad, zCad: zCad, popisky: popisky, text: text,
+        vJednomPasmu: vJednomPasmu, zeSeznamu: zeSeznamu, crsZEpsg: crsZEpsg,
         undulace: undulace, vyska: vyska, utmZona: utmZona
     };
 })();

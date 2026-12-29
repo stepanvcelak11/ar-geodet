@@ -40,7 +40,7 @@
         var sel = document.getElementById('agor-point'); if (!sel) return;
         var list = points();
         sel.innerHTML = list.map(function (x) {
-            return '<option value="' + x.p.id + '">#' + x.p.name + (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '') + (x.p.cat && x.p.cat !== 'CUSTOM' ? ' · ' + x.p.cat : '') + '</option>';
+            return '<option value="' + x.p.id + '">#' + AG.esc(x.p.name) + (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '') + (x.p.cat && x.p.cat !== 'CUSTOM' ? ' · ' + x.p.cat : '') + '</option>';
         }).join('');
         if (list.length) { if (_selId == null || !list.some(function (x) { return x.p.id === _selId; })) _selId = list[0].p.id; sel.value = _selId; }
         else sel.innerHTML = '<option value="">Žádné body — stáhni okolí / přidej bod</option>';

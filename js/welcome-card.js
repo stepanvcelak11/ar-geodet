@@ -53,7 +53,7 @@
             b.removeAttribute('data-ag-held');
             b.style.display = 'flex';
         }
-        if (_quietTimer) { clearInterval(_quietTimer); _quietTimer = null; }
+        if (_quietTimer) { (window.AG && AG.clearUiInterval ? AG.clearUiInterval : clearInterval)(_quietTimer); _quietTimer = null; }
     }
 
     // HLÁŠKA „nenačetlo se to celé" UŽ TADY NENÍ — bydlí v <head> index.html.

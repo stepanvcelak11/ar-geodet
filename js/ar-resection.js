@@ -245,7 +245,7 @@
             var shot = _shots[id];
             html += '<label class="agrx-row' + (on ? ' on' : '') + '">'
                 + '<input type="checkbox" data-id="' + id + '"' + (on ? ' checked' : '') + '>'
-                + '<span class="agrx-name">#' + x.p.name + (x.p.cat && x.p.cat !== 'CUSTOM' ? ' <span class="agrx-cat">' + x.p.cat + '</span>' : '') + '</span>'
+                + '<span class="agrx-name">#' + AG.esc(x.p.name) + (x.p.cat && x.p.cat !== 'CUSTOM' ? ' <span class="agrx-cat">' + x.p.cat + '</span>' : '') + '</span>'
                 + '<span class="agrx-meta">' + (x.d != null ? x.d.toFixed(0) + ' m' : '') + (on ? ' · #' + ord : '') + (shot ? ' · ✓ ' + shot.az.toFixed(1) + '°' : '') + '</span>'
                 + '</label>';
         });
@@ -305,7 +305,7 @@
         var pt = ptById(_selIds[_capIdx]);
         var txt = document.getElementById('agrx-aim-txt');
         var d = (pt && haveUser()) ? getDistance(userLat, userLng, pt.lat, pt.lng) : null;
-        if (txt) txt.innerHTML = 'Namiř střed na <b>#' + (pt ? pt.name : '?') + '</b>' + (d != null ? ' · ' + d.toFixed(0) + ' m' : '')
+        if (txt) txt.innerHTML = 'Namiř střed na <b>#' + AG.esc(pt ? pt.name : '?') + '</b>' + (d != null ? ' · ' + d.toFixed(0) + ' m' : '')
             + '<br><span style="opacity:.7;font-size:calc(12px * var(--ag-font-scale, 1))">cíl ' + (_capIdx + 1) + ' z ' + _selIds.length + ' — drž svisle a klepni Zaměřit</span>';
         var shot = document.getElementById('agrx-shot'); if (shot) { shot.disabled = false; shot.innerText = 'Zaměřit #' + (pt ? pt.name : ''); }
     }
@@ -373,7 +373,7 @@
         var maxRes = 0; r.residuals.forEach(function (x) { if (Math.abs(x.r) > maxRes) maxRes = Math.abs(x.r); });
         var resHtml = r.residuals.map(function (x) {
             var col = Math.abs(x.r) > 2 ? '#f87171' : (Math.abs(x.r) > 0.8 ? '#fbbf24' : '#34d399');
-            return '<div style="display:flex;justify-content:space-between"><span>#' + x.name + '</span><b style="color:' + col + '">' + (x.r >= 0 ? '+' : '') + x.r.toFixed(2) + '°</b></div>';
+            return '<div style="display:flex;justify-content:space-between"><span>#' + AG.esc(x.name) + '</span><b style="color:' + col + '">' + (x.r >= 0 ? '+' : '') + x.r.toFixed(2) + '°</b></div>';
         }).join('');
 
         var head = '';

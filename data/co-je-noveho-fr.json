@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Les points ne se perdent pas et l’appli dit ce qu’elle ignore",
+     "body": [
+      "<b>Les points sont en sécurité :</b> les points supprimés se récupèrent pendant 30 jours (Mes points → Supprimés), même si tu en as effacé plusieurs à la fois. Ils résistent à un téléphone plein, à deux fenêtres ouvertes ou à une panne de mémoire.",
+      "<b>Quand le GPS se perd</b>, l’appli n’affiche plus l’ancienne précision. Elle indique depuis quand il n’y a plus de signal et note la distance sur la fiche « depuis le dernier lieu ».",
+      "<b>Les coordonnées à l’étranger</b> s’enregistrent dans le fichier avec le nom du système et correspondent exactement une fois rechargées, même à la limite des fuseaux.",
+      "<b>Le contrôle de la boussole avec le Soleil et l’étoile Polaire</b> fonctionne à nouveau.",
+      "Les sauvegardes et les fichiers d’autres personnes sont plus sûrs et la carte prend moins de place dans le téléphone."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Navigation en poche, signes du terrain et le monde entier",

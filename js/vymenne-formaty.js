@@ -156,6 +156,8 @@
     };
 
     // ---------- DXF: linie z kódů (volá js/dxf-export.js, když tenhle modul běží) ----------
+    // v451: celý soubor v jednom pásmu (viz AGSour.vJednomPasmu)
+    ['exportPointsGSI', 'exportPointsLandXML'].forEach(function (n) { var f = window[n]; if (typeof f !== 'function' || f.__pasmo) return; window[n] = function () { var a = arguments, t = this, b = (typeof persistentCustomPoints !== 'undefined') ? persistentCustomPoints : []; return window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu(b, function () { return f.apply(t, a); }) : f.apply(t, a); }; window[n].__pasmo = true; });
     function dxfVrstva(kod) {
         return ('KOD_' + String(kod).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9_\-$]+/g, '_')).slice(0, 31);
     }
@@ -219,7 +221,8 @@
         try { if (window.AGProtVyt && AGProtVyt.radky) return AGProtVyt.radky(); } catch (e) { swallow(e, 'vyt'); }
         return [];
     }
-    function protokolHtml() {
+    function protokolHtml() { return window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu(body(), protokolHtml0) : protokolHtml0(); }
+    function protokolHtml0() {
         var pts = body(), L = linie(pts), V = vytyceni(), o = osy(), vyt = V.filter(function (r) { return r.dp != null; });
         var overeno = pts.filter(function (p) { return p.prov && p.prov.recheck && isFinite(p.prov.recheck.d); }).length;
         var h = '<div class="pz-dok">';

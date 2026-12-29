@@ -213,7 +213,7 @@
     function conflict(c) { return c.dsep === ',' && c.sep === 'comma'; }
 
     function buildText(c) {
-        var rows = buildRows(pts(), c);
+        var P = pts(), rows = window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu(P, function () { return buildRows(P, c); }) : buildRows(P, c);
         return renderRows(rows, c).join('\r\n') + '\r\n';
     }
 

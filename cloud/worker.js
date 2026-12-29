@@ -2365,9 +2365,18 @@ export default {
                 // to nesmí shodit — appka bude fungovat jako dosud, jen bez tarifu.
                 let ucet = null;
                 try { ucet = await ucetProUzivatele(env, u); } catch (e) { ucet = null; }
+                // ⚠ v451 SPRÁVCE FIRMY NENÍ MAJITEL ÚČTU. Heslo člena ve firmě umí přepsat
+                // správce (PATCH /users/:id). Kdyby takové přihlášení dostalo i identitu
+                // účtu, dostal by se správce do osobního prostoru a záloh toho člověka.
+                // Identitu účtu dá jen heslo ÚČTU; s firemním se jde jen do firmy.
+                let jenFirma = false;
+                if (ucet && !(ucet.salt === u.salt && ucet.pass_hash === u.pass_hash)) {
+                    const hu = await pbkdf2(String(b.password), ucet.salt, ucet.iters);
+                    if (!timingSafeEq(hu, ucet.pass_hash)) { ucet = null; jenFirma = true; }
+                }
                 const cfg = await configPayload(env, firm.id);
                 return json({
-                    token: await makeToken(env, u, ucet ? ucet.id : null),
+                    token: await makeToken(env, u, ucet ? ucet.id : (jenFirma ? '-' : null)),   // '-' = token bez účtu (auth() ho nedohledává přes acc_id)
                     ucet: ucet ? { id: ucet.id, code: ucet.code, name: ucet.name, tarif: tarifUctu(ucet) } : null,
                     user: { id: u.id, name: u.name, role: u.role },
                     prostory: ucet ? await prostoryUctu(env, ucet.id) : [],

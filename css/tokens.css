@@ -43,7 +43,7 @@
     --glass-border-strong: rgba(255, 255, 255, 0.20);
     --text-color: #eceef2;
     --text-muted: #9aa1ac;
-    --text-faint: #6b727d;
+    --text-faint: #8f96a1;   /* v451: dřív #6b727d = 3,6:1 na tmavé, drobné popisky pod normou 4,5:1 */
     --map-bg: #0f1216;
 
     /* Značková paleta — Smaragd + písková (klidný duotón: jeden akcent + teplá data) */
@@ -186,7 +186,7 @@ body.light-mode {
     --glass-border-strong: rgba(15, 23, 42, 0.18);
     --text-color: #141821;
     --text-muted: #5b626c;
-    --text-faint: #6b7280;   /* dřív #99a0aa = 2,48:1, nečitelné (počty v seznamu úkonů) */
+    --text-faint: #666d7a;   /* dřív #99a0aa = 2,48:1, nečitelné (počty v seznamu úkonů) */
     --map-bg: #e6e8ec;
     /* BARVY MĚŘENÉ, NE ODHADNUTÉ. Tmavé odstíny nahoře jsou stavěné na tmavé ploše;
        na světlé se z nich stane světlý text na světlém podkladu. Hodnoty níž mají

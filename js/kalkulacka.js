@@ -22,7 +22,7 @@ function _kT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); }
 
 let _calcSaveSeq = 0;
 function calcSavePoint(name, Y, X) {
-    const c = sjtskToLatLng(Y, X);
+    const c = (typeof agOsy === 'function' && !agOsy().krovak) ? mistniToLatLng(Y, X) : sjtskToLatLng(Y, X);   // v cizině v místním systému
     const newPoint = { id: 'cp_' + Date.now() + '_' + (_calcSaveSeq++) + '_' + Math.round(Math.random() * 1e4), name: name || 'Bod', lat: c.lat, lng: c.lng, cat: 'CUSTOM', type: 'custom' };
     persistentCustomPoints.push(newPoint);
     arPoints.push({ ...newPoint, hidden: false, currentDist: (userLat != null) ? getDistance(userLat, userLng, c.lat, c.lng) : 0 });
@@ -1305,7 +1305,8 @@ function decoratePointItem(item, pt, preloadedDoc) {
         // znovu pres window.deleteCustomPoint(id, true), takze zahozeny priznak
         // = nekonecna smycka dialogu a bod se nesmaze vubec.
         const ret = _origDel.apply(this, arguments);
-        if (typeof persistentCustomPoints !== 'undefined' && persistentCustomPoints.length < before) { try { deletePointDoc(id); } catch (e) { self.AG && AG.swallow(e, 'kalkulacka:1308'); } }
+        // v451: s košem žijí fotky dál 30 dní spolu se záznamem (js/kos.js smazFotky)
+        if (typeof persistentCustomPoints !== 'undefined' && persistentCustomPoints.length < before && !window.AGKos) { try { deletePointDoc(id); } catch (e) { self.AG && AG.swallow(e, 'kalkulacka:1308'); } }
         return ret;
     };
     // ⚠⚠ #27 PRENOS PRIZNAKU OBALENI. Tenhle obal je v retezu NEJZEVNEJSI (nacita se

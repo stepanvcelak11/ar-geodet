@@ -37,6 +37,7 @@
         'muj-pozemek.js',                                       // v448: Můj pozemek, Hranice v kameře, najít geodeta
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině
+        'kos.js',                                               // v451: smazané body a zakázky jdou 30 dní vrátit
         'navigace-kapsa.js', 'hodinky.js',                      // v450: navigace v kapse, cíl do hodinek Garmin
         'cil-navigace.js', 'nejistota.js', 'body-sk.js', 'body-svet.js',
         // mapa: tvůj styl, panel Mapa a vrstvy, katastr a parcely, ortofoto mimo ČR, popisky, offline
@@ -45,7 +46,8 @@
         'cadastre-vector.js', 'parcela-klik.js', 'zdroje-zemi.js', 'oblasti-offline.js', 'ag-store.js',
         'dmr-terrain.js', 'zeme-svet.js', 'wmm2025-koef.js',
         // AR: srovnání severu
-        'ar-calibrate.js',
+        'gps-trust.js',                                         // v451: ztracená a zakázaná poloha — bez něj appka v Základu mlčela
+        'ar-calibrate.js', 'kompas-check.js',                    // v451: kontrola podle Slunce a Severky (tlačítka v Kompasu vedla do prázdna)
         // nastavení
         'nastaveni-hledani.js', 'nastaveni-poradek.js', 'pristupnost.js', 'android.js',
         // účet, firma, cloud, zakázky
@@ -56,8 +58,8 @@
         'vlastnik.js', 'vlastnik-plus.js', 'sprava-appky.js', 'pro-klice.js', 'prodej-konzole.js', 'hlaseni-provozu.js',
         'moje-aktivita.js'   // konzole vlastníka → Přehled užívání (v445)
     ];
-    // Nástroje z registru, které zůstávají (zatím žádný — tlačítko Nástroje je schované).
-    var NASTROJE = [];
+    // Nástroje z registru, které zůstávají: jen administrace firmy (otevírá se z menu Více, ne z Nástrojů).
+    var NASTROJE = ['ucty-firma'];
     // Tlačítka do schovaných věcí.
     var SKRYT = [
         '#dock-nastroje-btn',                                         // pravý sloupec: Nástroje
@@ -75,7 +77,7 @@
         '#ag-domov [data-agd="pocasi"]', '#ag-domov [data-agd="brifink"]',      //       celé počasí a brífink
         // Nastavení (v445, uživatel: „celé projít, ať je tam jen to, co je potřeba"):
         '.st-row:has(#s-tool-sort)', '.st-row:has(#agp-gps)',                  // řazení nástrojů, GPS v nástrojích
-        '#s-zeme-sim', '#s-mapa-vektor-vice', '.set-h:has(+ #s-mapa-vektor-vice)', // simulace země, adresa dat mapy
+        '#s-zeme-sim', '#s-zeme-rtk', '#s-mapa-vektor-vice', '.set-h:has(+ #s-mapa-vektor-vice)', // simulace země, adresa dat mapy
         '#ag-prehled-menu-btn', '#set-mirror-ag-prehled-menu-btn'               // Co je v Pro (vypisuje schované nástroje)
     ];
 
@@ -148,6 +150,7 @@
         var st2 = document.createElement('style');
         st2.id = 'ag-zaklad-panel-css';
         st2.textContent = 'html.ag-zaklad #map-sheet .ms-pod{grid-template-columns:repeat(2,1fr);}'
+            + 'html.ag-zaklad #ag-domov .agd-akce{grid-template-columns:repeat(3,minmax(0,1fr));}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr{flex-direction:row;align-items:center;gap:12px;width:100%;padding:8px 34px 8px 8px;min-height:var(--tap-min,44px);}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr .ms-swatch{flex:none;width:64px;height:44px;}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr::after{top:50%;right:12px;margin-top:-5px;}'

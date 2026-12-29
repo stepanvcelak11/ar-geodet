@@ -160,13 +160,13 @@
         sel.value = AGSour.rezim();
         sel.addEventListener('change', function () { AGSour.nastav(sel.value); obnov(); });
         var pozn = document.createElement('div'); pozn.className = 'st-note'; pozn.id = 's-zeme-pozn';
-        pozn.style.cssText = 'font-size:calc(12px * var(--ag-font-scale,1));opacity:.7;margin:-4px 2px 8px;';
+        pozn.style.cssText = 'font-size:calc(12px * var(--ag-font-scale,1));opacity:.7;margin:6px 2px 8px;';
         pozn.textContent = 'U hranic přepni zemi ručně — obrysy jsou přesné na ~1 km. Souřadnice ČÚZK, RÚIAN a VFK zůstávají v S-JTSK vždy.';
         // (18. 9. 2026 noc) co appka v té zemi umí — úřední body jen CZ/SK/CH/NL, katastr a ortofoto po zemích;
         // stejná karta, jaká naskočí sama po startu v cizině (js/zdroje-zemi.js uvod)
         var co = document.createElement('div'); co.className = 'st-note'; co.id = 's-zeme-co';
         co.style.cssText = 'font-size:calc(12px * var(--ag-font-scale,1));opacity:.85;margin:-2px 2px 8px;';
-        co.innerHTML = '<span></span> <button type="button" class="btn btn-secondary" style="display:inline-block;width:auto;margin:6px 0 0;padding:7px 12px;font-size:calc(12.5px * var(--ag-font-scale,1));"></button>';   // .ag-btn-mini neexistovala → tlačítko bez stylu (18. 9. 2026 noc)
+        co.innerHTML = '<span></span> <button type="button" class="btn btn-secondary" style="display:block;width:auto;margin:8px 0 0;padding:7px 12px;font-size:calc(12.5px * var(--ag-font-scale,1));"></button>';   // .ag-btn-mini neexistovala → tlačítko bez stylu (18. 9. 2026 noc)
         co.querySelector('span').textContent = 'Úřední body zveřejňují jako data Česko, Slovensko, Švýcarsko, Nizozemsko, Francie, Španělsko a Rakousko (v Německu jen Berlín, Meklenbursko-Přední Pomořansko a Bádensko-Württembersko); jinde jsou v mapě jen tvoje body.';
         // RTK síť země (E8): kde vzít korekce — z js/zdroje-zemi.js (lazy), doplní se, až je načtený
         try {

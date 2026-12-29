@@ -67,7 +67,7 @@
             _lastToast = now; _lastSig = sig;
             // toast až po startu (quickToast je v logika.js, která se teprve načte)
             setTimeout(function () {
-                try { if (typeof quickToast === 'function') quickToast(T('Něco se pokazilo ({m}). Detail: Nástroje → Další → Protokol chyb.', { m: String(msg).slice(0, 60) })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'err-log:record'); }
+                try { if (typeof quickToast === 'function') quickToast(T('Něco se pokazilo ({m}). Když to zlobí dál, napiš autorovi: Nastavení → Napsat autorovi.', { m: String(msg).slice(0, 60) })); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'err-log:record'); }
             }, 800);
         }
     }

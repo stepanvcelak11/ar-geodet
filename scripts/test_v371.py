@@ -71,7 +71,7 @@ def staticke():
     ok(u'N1 index.html: Nastavení u Přesnost z mapy → s-prichyceni / tab-mapa (ne tab-ar)', "AGSettings.reveal('s-prichyceni')" in ih and "switchTab('tab-ar',document.querySelector('.tab-btn[onclick" not in ih)
     fi = cti('js/filtr-info.js')
     ok(u'N1 filtr-info.js: skoky přes AGSettings.reveal, ne klik na tab-data/tab-ar', "AGSettings.reveal('f-tb')" in fi and "AGSettings.reveal('s-max-ar-slider')" in fi and 'tab-btn[onclick*="tab-data"]' not in fi)
-    ok(u'N2 zeme-svet.js: „Co tu appka umí" je .btn (třída ag-btn-mini neexistovala)', 'class="ag-btn-mini"' not in cti('js/zeme-svet.js') and '<button type="button" class="btn btn-secondary" style="display:inline-block;width:auto' in cti('js/zeme-svet.js'))
+    ok(u'N2 zeme-svet.js: „Co tu appka umí" je .btn (třída ag-btn-mini neexistovala)', 'class="ag-btn-mini"' not in cti('js/zeme-svet.js') and '<button type="button" class="btn btn-secondary" style="display:block;width:auto' in cti('js/zeme-svet.js'))
     ok(u'N3 nacrt-na-mapu.js registruje dlaždici', "agRegisterFieldTool({ id: 'nacrt-na-mapu'" in cti('js/nacrt-na-mapu.js'))
     ok(u'N3 parcela.js: data-ag-mini-off + kulatá tlačítka hlavičky', "data-ag-mini-off" in cti('js/parcela.js') and 'border-radius:50%' in cti('js/parcela.js'))
     ok(u'N4 logika.js: Využito s čárkou a GB', "replace('.', ',')" in cti('js/logika.js').split('agRenderStorageUsage')[1][:900] and "' GB'" in cti('js/logika.js'))

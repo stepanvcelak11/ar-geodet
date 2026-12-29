@@ -97,7 +97,7 @@
         if (act === 'mapa') {
             confirmBox({ title: 'Smazat mapu offline', message: 'Smazat všechny stažené dílky mapy (Uložit okolí, Sbalit zakázku i Stáhnout oblast)? Body zůstanou. Bez signálu pak bude mapa prázdná, dokud si ji zase nestáhneš.', okText: 'Smazat', danger: true }).then(function (ok) {
                 if (!ok) return; _busy = true;
-                return caches.delete(TILE_CACHE).then(function () { return (window.AGMapaVektor && AGMapaVektor.smazUlozenou) ? AGMapaVektor.smazUlozenou('*') : null; }).then(function () { return (window.AGOblasti && AGOblasti.mapaSmazana) ? AGOblasti.mapaSmazana() : null; })
+                return caches.delete('argeodet-prohlizene-v1').then(function () { return caches.delete(TILE_CACHE); }).then(function () { return (window.AGMapaVektor && AGMapaVektor.smazUlozenou) ? AGMapaVektor.smazUlozenou('*') : null; }).then(function () { return (window.AGOblasti && AGOblasti.mapaSmazana) ? AGOblasti.mapaSmazana() : null; })
                     .then(function () { toast('Mapa offline smazána.'); }).catch(function (e) { swallow(e, 'uvolnit:mapa'); toast('Smazání se nepovedlo.'); })
                     .then(function () { _busy = false; render(); refreshUsage(); });
             });

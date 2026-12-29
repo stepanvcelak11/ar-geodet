@@ -2,6 +2,18 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Punten raken niet kwijt en de app zegt wat hij niet weet",
+     "body": [
+      "<b>Punten zijn veilig:</b> verwijderde punten kun je 30 dagen terughalen (Mijn punten → Verwijderd), ook als je er meerdere tegelijk hebt gewist. Ze overleven een volle telefoon, twee open vensters of een geheugenfout.",
+      "<b>Zonder gps</b> toont de app de oude nauwkeurigheid niet meer. Hij zegt hoe lang er geen signaal is en noemt de afstand op de kaart ‘vanaf laatste plek’.",
+      "<b>Coördinaten in het buitenland</b> worden met de naam van het stelsel in het bestand opgeslagen en kloppen na het laden precies, ook op de grens van zones.",
+      "<b>De kompascontrole met de zon en de Poolster</b> werkt weer.",
+      "Back-ups en bestanden van anderen zijn veiliger en de kaart neemt minder ruimte in op de telefoon."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Navigatie in je zak, terreintekens en de hele wereld",

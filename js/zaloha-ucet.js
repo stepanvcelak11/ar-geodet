@@ -93,6 +93,11 @@
     function potreba() {
         var s = st(), now = Date.now();
         if (s.vyp || !ucet() || !navigator.onLine) return false;
+        // v451: server drží dvě zálohy a nová přepíše starší. Když se body nenačetly nebo jich
+        // naráz hodně ubylo, automatická záloha počká týden, ať poslední dobrá verze nezmizí
+        // dřív, než si toho člověk všimne. Ručně jde zálohovat vždycky.
+        if (typeof window.agBodyNacteny === 'function' && !window.agBodyNacteny()) return false;
+        if (s.ts && (s.n || 0) - pocet() > Math.max(5, (s.n || 0) * 0.3) && now - s.ts < 7 * DEN) return false;
         if (s.errTs && now - s.errTs < 30 * 60e3) return false;          // po chybě půl hodiny klid
         if (!s.ts || now - s.ts > DEN) return true;
         return pocet() - (s.n || 0) >= 20;

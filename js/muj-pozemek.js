@@ -127,6 +127,13 @@
         mp.fitBounds(b, { paddingTopLeft: [30, 70], paddingBottomRight: [90, Math.round(window.innerHeight * 0.5)], maxZoom: 20, animate: false });
     }
     function uloz() { try { setStoredData(KLIC, _p.length ? JSON.stringify(_p) : ''); } catch (e) { swallow(e, 'uloz'); } }
+    // Karta se smí zavřít jen při skutečném přepnutí zakázky. Dřív to hlídal až dvousekundový takt
+    // a první průchod bral start jako změnu: karta otevřená hned po spuštění se sama zavřela.
+    function srovnejZakazku() {
+        var z = null; try { z = localStorage.getItem('arActiveProjectId') || 'default'; } catch (e) { z = 'default'; }
+        if (z === _zak) return;
+        var poprve = _zak === null; _zak = z; if (!poprve && jeOtevreno()) zavri(); nacti();
+    }
     function nacti() { try { _p = JSON.parse(getStoredData(KLIC) || '[]') || []; } catch (e) { _p = []; } kresli(); }
 
     function doved(r) {
@@ -174,7 +181,7 @@
             + '#ag-mp h3{margin:0 52px 2px 0;font:700 ' + f(19) + '/1.25 var(--font-display,system-ui);}#ag-mp p{margin:6px 0 10px;}#ag-mp .t{color:var(--text-muted,#9aa1ac);font-size:' + f(13.5) + ';}'
             + '#ag-mp .btn{width:100%;min-height:46px;margin:9px 0 0;font-size:' + f(15) + ';}#ag-mp .r{display:flex;gap:10px;}#ag-mp .r .btn{flex:1;min-height:44px;font-size:' + f(14) + ';}'
             + '#ag-mp .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface-2,rgba(127,127,127,.14));color:inherit;font-size:24px;line-height:1;cursor:pointer;}'
-            + '#ag-mp form{display:flex;gap:8px;margin-top:10px;}#ag-mp input{flex:1;min-width:0;min-height:48px;font-size:' + f(16) + ';}#ag-mp form .btn{width:auto;margin:0;min-height:48px;padding:0 18px;}'
+            + '#ag-mp form{display:flex;gap:8px;margin-top:10px;}#ag-mp input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--surface-2,rgba(127,127,127,.12));color:var(--text-color);font-size:' + f(16) + ';}#ag-mp form .btn{width:auto;margin:0;min-height:48px;padding:0 18px;}'
             + '#ag-mp .v{display:block;width:100%;min-height:48px;padding:10px 2px;border:0;border-bottom:1px solid var(--glass-border,rgba(255,255,255,.12));background:none;color:inherit;text-align:left;font:600 ' + f(16) + '/1.3 var(--font-ui,system-ui);cursor:pointer;}#ag-mp .v small{display:block;font-weight:400;font-size:' + f(14) + ';color:var(--text-muted,#9aa1ac);}'
             + '#ag-mp .z{padding:12px 14px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.12));white-space:pre-line;}'
             + '.ag-mp-roh i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:9px;border-radius:50%;background:#fff;border:2px solid ' + BARVA + ';color:#1a1206;font:700 13px/1 var(--font-ui,system-ui);box-shadow:0 1px 4px rgba(0,0,0,.5);}'
@@ -186,6 +193,7 @@
     function jeOtevreno() { return !!(_ov && _ov.parentNode); }
     function otevri(kde) {
         if (!umi()) { toast(T('V téhle zemi stát hranice pozemků jako data nedává.')); return; }
+        srovnejZakazku();
         if (!_ov) {
             styl(); _ov = document.createElement('div'); _ov.id = 'ag-mp'; _ov.setAttribute('role', 'dialog'); _ov.setAttribute('aria-label', T('Můj pozemek'));
             _ov.addEventListener('click', klik);
@@ -308,9 +316,7 @@
     document.addEventListener('ag:hranice', radky);
     setInterval(function () {
         if (typeof appStarted === 'undefined' || !appStarted || !mapa()) return;
-        var z = null; try { z = localStorage.getItem('arActiveProjectId') || 'default'; } catch (e) { z = 'default'; }
-        if (z !== _zak) { _zak = z; if (jeOtevreno()) zavri(); nacti(); }
-        radky(); cip();
+        srovnejZakazku(); radky(); cip();
     }, 2000);
 
     var API = window.AGPozemek = { armed: false, tap: function (lat, lng) { vezmi(lat, lng); }, otevri: otevri, zavri: zavri, vezmi: vezmi, hranice: hranice, rohy: rohy, parcely: function () { return _p; }, cisloParcely: cisloParcely, zadani: zadani };

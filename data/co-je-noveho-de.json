@@ -2,6 +2,18 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Punkte gehen nicht verloren und die App sagt, was sie nicht weiß",
+     "body": [
+      "<b>Punkte sind sicher:</b> Gelöschte lassen sich 30 Tage lang wiederherstellen (Meine Punkte → Gelöscht), auch wenn du mehrere auf einmal gelöscht hast. Sie überstehen ein volles Handy, zwei offene Fenster und einen Speicherausfall.",
+      "<b>Ohne GPS</b> zeigt die App keine alte Genauigkeit mehr. Sie sagt, wie lange das Signal fehlt, und kennzeichnet die Entfernung auf der Karte des Punkts als „vom letzten Ort“.",
+      "<b>Koordinaten im Ausland</b> werden mit dem Namen des Systems in die Datei gespeichert und passen nach dem Laden genau, auch an der Zonengrenze.",
+      "<b>Die Kompassprüfung nach Sonne und Polarstern</b> funktioniert wieder.",
+      "Sicherungen und Dateien von anderen sind sicherer und die Karte braucht weniger Platz im Handy."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Navigation in der Tasche, Geländezeichen und die ganze Welt",
