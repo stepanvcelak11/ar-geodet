@@ -3329,7 +3329,8 @@ export default {
             zapisVerzi(env, ctx, req, me);
 
             // Token hodinek smi JEN cesty hodinek — viz poznamka v auth().
-            if (me.watchJob && !(path === '/watch/points' || path === '/watch/tile' || (path === '/watch/target' && req.method === 'GET')))
+            const cteni = req.method === 'GET';   // cíl navigace smí hodinky jen číst, nastavuje ho mobil
+            if (me.watchJob && !(path === '/watch/points' || path === '/watch/tile' || (cteni && path === '/watch/target')))
                 return err(403, 'Token hodinek smí jen /watch/*.');
 
             // ZMRAZENÍ FIRMY (přepíná vlastník appky v konzoli). 2 = zamčeno úplpě,
