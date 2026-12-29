@@ -140,16 +140,6 @@
             .catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); })
             .then(function () { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } });
     }
-    // Parcely pro TRASU (js/trasa-terenem.js, v449): i když karta Katastr zapnutá není. → true = přibylo něco nového
-    function oblast(b) {
-        if (!cesko() || navigator.onLine === false) return Promise.resolve(false);
-        var ch = chybejici(b); if (!ch || !ch.length) return Promise.resolve(false);
-        if (_busy) return new Promise(function (r) { setTimeout(function () { r(oblast(b)); }, 600); });
-        var i = ch.map(function (c) { return c[0]; }), j = ch.map(function (c) { return c[1]; });
-        _busy = true;
-        return stahniBunky(Math.min.apply(null, i), Math.max.apply(null, i), Math.min.apply(null, j), Math.max.apply(null, j)).then(function () { return true; }, function (e) { _stat.chyby++; swallow(e, 'oblast'); return false; })
-            .then(function (v) { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } return v; });
-    }
     function naplanuj() { clearTimeout(_tik); _tik = setTimeout(nacti, 350); }
 
     // ---- kreslení: zdroj 'parcely' ve stylu MapLibre ------------------------------------
@@ -217,7 +207,7 @@
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
-    window.AGMapaParcely = { aktivni: aktivni, parcely: parcely, oblast: oblast, pocet: function () { return Object.keys(_by).length; }, nacti: naplanuj, prekresli: prekresli,
+    window.AGMapaParcely = { aktivni: aktivni, parcely: parcely, pocet: function () { return Object.keys(_by).length; }, nacti: naplanuj, prekresli: prekresli,
         stat: function () { return { dotazy: _stat.dotazy, chyby: _stat.chyby, posledni: _stat.posledni, bunky: Object.keys(_bunky).length, parcel: Object.keys(_by).length, busy: _busy }; },
         _test: { pridej: pridej, chybejici: chybejici, oznacBunky: function (b) { (chybejici(b) || []).forEach(function (c) { _bunky[klic(c[0], c[1])] = 1; }); }, vymaz: function () { _by = {}; _bunky = {}; _seznam = null; }, MIN_Z: MIN_Z } };
 })();

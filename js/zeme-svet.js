@@ -180,7 +180,7 @@
         var coBtn = co.querySelector('button'); coBtn.textContent = 'Co tu appka umí';
         coBtn.addEventListener('click', function () {
             var k = sel.value === 'auto' ? AGSour.kod() : sel.value;
-            if (k === 'CZ' || k === 'XX') { try { (window.quickToast || window.agInfo)(k === 'CZ' ? 'V Česku je všechno: body ČÚZK, katastr RÚIAN, ortofoto ČÚZK.' : 'Mimo evidované země: souřadnice UTM, ortofoto Esri, bez katastru a bez úředních bodů.'); } catch (e) { self.AG && AG.swallow(e, 'zeme-svet:179'); } return; }
+            if (k === 'CZ') { try { (window.quickToast || window.agInfo)('V Česku je všechno: body ČÚZK, katastr RÚIAN, ortofoto ČÚZK.'); } catch (e) { self.AG && AG.swallow(e, 'zeme-svet:179'); } return; }
             var go = function () { try { AGZdroje.uvod(k, true); } catch (e) { self.AG && AG.swallow(e, 'zeme-svet:180'); } };
             if (window.AGZdroje) go(); else if (window.AGLazy && AGLazy.need) AGLazy.need('js/zdroje-zemi.js', go);
         });

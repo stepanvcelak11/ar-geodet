@@ -2,11 +2,22 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Navigation en poche, signes du terrain et le monde entier",
+     "body": [
+      "<b>Navigation en poche :</b> mettez le téléphone en poche et marchez. Il vibre une fois si vous vous éloignez, deux fois en biais, trois fois droit vers le point. Il peut aussi biper et parler, tout se règle.",
+      "<b>La montre Garmin</b> s’associe dans Réglages → Commandes. Le point du téléphone y apparaît et elle vous guide par vibrations (à l’essai, dans Pro).",
+      "<b>La carte montre le terrain :</b> pentes raides, à-pics, rochers, carrières, mines et grottes ont leur propre signe.",
+      "L’itinéraire par les chemins disparaît, il se trompait souvent. Une ligne droite avec la distance mène de nouveau au point.",
+      "<b>L’application fonctionne dans le monde entier :</b> carte, image aérienne, caméra et enregistrement des points."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Moins à l'écran, trajets par les chemins, limites à l'étranger",
+     "nadpis": "Moins à l'écran et limites à l'étranger",
      "body": [
-      "La <b>navigation</b> suit les rues et les chemins. Elle contourne cours et jardins, et prévient quand il n'y a pas d'autre passage.",
       "Les <b>limites dans la caméra</b> ont un seul interrupteur. Éteint, elles disparaissent de la caméra et de la carte.",
       "Les limites de parcelles marchent aussi en France, aux Pays-Bas, en Norvège, Finlande, Estonie, Croatie, Pologne, Flandre et Rhénanie-du-Nord-Westphalie.",
       "Les <b>chantiers</b> sont dans la colonne de droite, avec le nombre de points et la distance.",

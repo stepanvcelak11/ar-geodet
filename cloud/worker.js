@@ -1234,7 +1234,7 @@ async function founderId(env, req) {
 // smazání firmy i všeho, co k ní patří (tabulky, které ještě nevznikly, se přeskočí)
 async function dropFirm(env, id) {
     const tabs = ['users', 'usage', 'chat', 'sync_points', 'jobs', 'firm_requests',
-        'stats_firm', 'pos', 'watch_codes', 'watch_seq', 'watch_pending', 'watch_tiles', 'watch_sel',
+        'stats_firm', 'pos', 'watch_codes', 'watch_seq', 'watch_pending', 'watch_tiles', 'watch_sel', 'watch_target',
         'errors', 'vzkazy'];   // hlášení chyb a vzkazy firmy (13. 9. 2026, smazání účtu)
     for (const t of tabs) {
         try { await env.DB.prepare('DELETE FROM ' + t + ' WHERE firm_id=?').bind(id).run(); } catch (e) {}
@@ -1305,6 +1305,12 @@ async function ensureWatchTables(env) {
     await env.DB.prepare('CREATE TABLE IF NOT EXISTS watch_pending (' +
         'code TEXT PRIMARY KEY, secret TEXT NOT NULL, exp INTEGER NOT NULL, ' +
         'firm_id TEXT, user_id TEXT, job_key TEXT)').run();
+    // CÍL Z MOBILU (v450): bod, ke kterému se právě jde. Jeden na člověka, ne na zakázku —
+    //   vodit k bodu se dá jen jedním směrem. Drží se nejdéle CIL_PLATI a „konec" ho smaže,
+    //   takže na serveru nezůstává, kam kdo chodil. `seen` = kdy si ho hodinky naposled vyzvedly.
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS watch_target (' +
+        'firm_id TEXT NOT NULL, user_id TEXT NOT NULL, data TEXT, ts INTEGER NOT NULL, ' +
+        'seen INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (firm_id, user_id))').run();
     _watchReady = true;
 }
 
@@ -1348,6 +1354,7 @@ function watchKod() {
     return k;
 }
 
+const CIL_PLATI = 12 * 3600e3;  // cíl z mobilu: po půl dni se už nenabízí (zapomenutá navigace)
 const WATCH_DAYS = 180;
 const WATCH_BLOK = 50;          // kolik čísel dostanou hodinky na jedno spárování
 
@@ -1734,7 +1741,8 @@ export default {
             // v:33 = POST /alive (hlášení provozu bez přihlášení) + /owner/zarizeni + grafy.zarizeni.
             // v:34 = /alive přijímá počty otevřených nástrojů (alive_tools) + grafy.zarizeniNastroje.
             // v:35 = /body/stav (našel / nenašel / zničený u úředních bodů, sdílené mezi uživateli).
-            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 35, alive: true, aliveTools: true, bodStav: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
+            // v:36 = /watch/target (cíl navigace z mobilu do hodinek) + mapa světa mimo Evropu.
+            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 36, watchTarget: true, mapaSvet: true, alive: true, aliveTools: true, bodStav: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
 
             // ---------------- HLÁŠENÍ PROVOZU (v:33) — bez přihlášení ----------------
             if (req.method === 'POST' && path === '/alive') {
@@ -1850,8 +1858,14 @@ export default {
                 // soubor: cz.pmtiles = celé Česko 1,7 GB). GitHub Range umí, ale neposílá CORS —
                 // proto se čte PŘES worker, který hlavičku Range předá a odpověď vrátí s CORS.
                 // Až bude R2 (celá Evropa), má přednost; GitHub zůstane záloha.
-                if (!env.MAPA) {
-                    const gh = 'https://github.com/stepanvcelak11/ar-geodet/releases/download/mapa-data/' + encodeURIComponent(kl);
+                // CELÝ SVĚT (v450, „ať to funguje po celém světě"): svet.pmtiles = sestavení celé planety od
+                // Protomaps (134 GB, stejné schéma v4) ve veřejném úložišti Source Cooperative. Mapa evropských
+                // zemí jede dál z našich výřezů, tohle je jen pro místa mimo ně. Vlastní kopii je možné dát
+                // do R2 pod stejným jménem — pak má přednost (viz níž).
+                const SVET = 'https://s3.us-west-2.amazonaws.com/us-west-2.opendata.source.coop/protomaps/openstreetmap/v4.pmtiles';
+                if (kl === 'svet.pmtiles' && !rng && req.method === 'GET') return json({ error: 'svet.pmtiles se čte jen po kouskách (hlavička Range)' }, 416);
+                if (!env.MAPA || (kl === 'svet.pmtiles' && !(await env.MAPA.head(kl)))) {
+                    const gh = kl === 'svet.pmtiles' ? SVET : 'https://github.com/stepanvcelak11/ar-geodet/releases/download/mapa-data/' + encodeURIComponent(kl);
                     const hh = new Headers(); if (rng) hh.set('Range', rng);
                     let r;
                     try { r = await fetch(gh, { method: req.method, headers: hh, redirect: 'follow' }); } catch (e) { return json({ error: 'GitHub nedostupný: ' + (e && e.message) }, 502); }
@@ -1860,7 +1874,7 @@ export default {
                     const h2 = new Headers(CORS);
                     ['Content-Range', 'Content-Length', 'ETag', 'Last-Modified'].forEach(function (k) { const v = r.headers.get(k); if (v) h2.set(k, v); });
                     h2.set('Accept-Ranges', 'bytes'); h2.set('Content-Type', 'application/octet-stream'); h2.set('Cache-Control', 'public, max-age=86400');
-                    h2.set('Access-Control-Expose-Headers', 'Content-Range,Content-Length,ETag,Accept-Ranges'); h2.set('X-Mapa-Zdroj', 'github');
+                    h2.set('Access-Control-Expose-Headers', 'Content-Range,Content-Length,ETag,Accept-Ranges'); h2.set('X-Mapa-Zdroj', kl === 'svet.pmtiles' ? 'source.coop' : 'github');
                     return new Response(req.method === 'HEAD' ? null : r.body, { status: r.status, headers: h2 });
                 }
                 let opt = {};
@@ -3315,7 +3329,7 @@ export default {
             zapisVerzi(env, ctx, req, me);
 
             // Token hodinek smi JEN cesty hodinek — viz poznamka v auth().
-            if (me.watchJob && !(path === '/watch/points' || path === '/watch/tile'))
+            if (me.watchJob && !(path === '/watch/points' || path === '/watch/tile' || (path === '/watch/target' && req.method === 'GET')))
                 return err(403, 'Token hodinek smí jen /watch/*.');
 
             // ZMRAZENÍ FIRMY (přepíná vlastník appky v konzoli). 2 = zamčeno úplpě,
@@ -4303,6 +4317,50 @@ export default {
                     'ON CONFLICT(firm_id,job_key) DO UPDATE SET ids=excluded.ids, ts=excluded.ts')
                     .bind(me.firm_id, job, JSON.stringify(body), Date.now()).run();
                 return json({ ok: true, vybrano: body.length });
+            }
+
+            // CÍL NAVIGACE Z MOBILU (v450): POST {c, la, lo, k, v:{p,s,r,i}} — mobil pošle bod,
+            //   ke kterému jde; POST {stop:true} ho smaže. GET — hodinky si ho vyzvednou
+            //   (a mobil se jím zeptá, kdy si pro něj hodinky naposled přišly).
+            //   v = kolikrát zavibrovat pryč / šikmo / přímo a po kolika vteřinách.
+            if (path === '/watch/target' && (req.method === 'GET' || req.method === 'POST')) {
+                await ensureWatchTables(env);
+                if (req.method === 'POST') {
+                    const b = await req.json().catch(() => null);
+                    if (!b) return err(400, 'Chybí cíl.');
+                    if (b.stop) {
+                        // řádek zůstává prázdný, ať hodinky poznají „konec" od „nikdy nic"
+                        await env.DB.prepare('UPDATE watch_target SET data=NULL, ts=? WHERE firm_id=? AND user_id=?')
+                            .bind(Date.now(), me.firm_id, me.id).run();
+                        return json({ ok: true });
+                    }
+                    const la = +b.la, lo = +b.lo;
+                    if (b.la == null || b.lo == null || !isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180)
+                        return err(400, 'Chybí poloha cíle.');
+                    const v = b.v || {};
+                    const mez = (x, def, od, po) => { const n = Math.round(+x); return (x != null && isFinite(n)) ? Math.min(po, Math.max(od, n)) : def; };
+                    const cil = {
+                        c: String(b.c == null ? 'Bod' : b.c).slice(0, 16), la: +la.toFixed(7), lo: +lo.toFixed(7),
+                        k: b.k ? String(b.k).slice(0, 16) : '',
+                        v: { p: mez(v.p, 1, 0, 5), s: mez(v.s, 2, 0, 5), r: mez(v.r, 3, 0, 5), i: mez(v.i, 5, 2, 60), b: mez(v.b, 10, 3, 50) }
+                    };
+                    const ts = Date.now();
+                    await env.DB.prepare('INSERT INTO watch_target(firm_id,user_id,data,ts,seen) VALUES(?,?,?,?,0) ' +
+                        'ON CONFLICT(firm_id,user_id) DO UPDATE SET data=excluded.data, ts=excluded.ts, seen=0')
+                        .bind(me.firm_id, me.id, JSON.stringify(cil), ts).run();
+                    return json({ ok: true, ts: ts });
+                }
+                const row = await env.DB.prepare('SELECT data, ts, seen FROM watch_target WHERE firm_id=? AND user_id=?')
+                    .bind(me.firm_id, me.id).first();
+                const plati = !!(row && row.data && Date.now() - row.ts < CIL_PLATI);
+                if (me.watchJob && plati && !row.seen) {
+                    await env.DB.prepare('UPDATE watch_target SET seen=? WHERE firm_id=? AND user_id=?')
+                        .bind(Date.now(), me.firm_id, me.id).run();
+                }
+                let cil = null;
+                if (plati) { try { cil = JSON.parse(row.data); } catch (e) { cil = null; } }
+                // čas jde jako TEXT: Date.now() se do 32bitového čísla hodinek nevejde
+                return json({ t: cil, ts: row ? String(row.ts) : '0', seen: row ? row.seen : 0 });
             }
 
             if (req.method === 'GET' && path === '/watch/tile') {

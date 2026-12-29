@@ -35,6 +35,7 @@ class Cloud {
     const K_JOB   = "cl_job";
     const K_KOD   = "cl_kod";          // kód, na který už se párovalo
     const K_STAV  = "cl_stav";
+    const K_CIL   = "cl_cil";          // razítko posledního cíle z mobilu
     const K_MAPA  = "cl_mapa";         // proč naposledy nedorazila mapa
 
     var stav = "";                     // co ukázat uživateli
@@ -63,6 +64,74 @@ class Cloud {
         if (s == null || !s.maFix()) { return; }      // bez polohy nemá co stahovat
         uzSamo = true;
         synchronizuj();
+    }
+
+    // ---- cíl navigace z mobilu ---------------------------------------
+    //
+    // Mobil při „Doveď mě" nebo „V kapse" položí cíl na server a hodinky se
+    // na něj ptají. Poslat ho rovnou nejde (viz hlavička souboru), proto
+    // dotaz jednou za čtvrt minuty — tak dlouho nejvýš trvá, než cíl naskočí.
+
+    hidden var _cilKdy = 0;            // kdy se ptalo naposled [ms]
+    hidden var _cilBezi = false;
+    hidden var _cilRozestup = 15000;   // [ms]; při chybě se prodlouží
+
+    function zkusCil() {
+        if (_cilBezi || bezi || !sparovano()) { return; }
+        var ted = System.getTimer();
+        if (_cilKdy != 0 && (ted - _cilKdy) < _cilRozestup) { return; }
+        if (server().length() < 8) { return; }
+        _cilKdy = ted;
+        _cilBezi = true;
+        Communications.makeWebRequest(
+            server() + "/watch/target",
+            {},
+            {
+                :method => Communications.HTTP_REQUEST_METHOD_GET,
+                :headers => _hlavicky(),
+                :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
+            },
+            method(:_naCil));
+    }
+
+    function _naCil(kod as Lang.Number, data as Lang.Dictionary or Lang.String or PersistedContent.Iterator or Null) as Void {
+        _cilBezi = false;
+        var d = (data instanceof Lang.Dictionary) ? data as Lang.Dictionary : null;
+        if (kod != 200 || d == null || d["ts"] == null) {
+            // telefon mimo dosah, starší server, tarif bez hodinek — ptát se
+            // dál po čtvrt minutě by jen vybíjelo baterku
+            _cilRozestup = 60000;
+            return;
+        }
+        _cilRozestup = 15000;
+
+        // Podle razítka se pozná, že jde o NOVÝ pokyn. Bez toho by se cíl,
+        // který člověk na hodinkách zrušil tlačítkem BACK, hned zase vrátil.
+        var ts = d["ts"].toString();
+        var znam = Storage.getValue(K_CIL);
+        if (znam != null && znam.equals(ts)) { return; }
+        Storage.setValue(K_CIL, ts);
+
+        var m = $.mapaView;
+        if (m == null) { return; }
+        var c = d["t"];
+        if (c instanceof Lang.Dictionary && c["la"] != null && c["lo"] != null) {
+            m.cil = {
+                "c" => (c["c"] == null) ? "bod" : c["c"].toString(),
+                "la" => c["la"], "lo" => c["lo"],
+                "k" => (c["k"] == null) ? "" : c["k"].toString(),
+                "h" => null, "s" => null, "n" => null, "src" => 1,
+                "v" => c["v"],
+                "mobil" => true
+            };
+            m.autoZoom = true;
+            _zavibruj();
+        } else if (m.cil != null && m.cil["mobil"] == true) {
+            // V mobilu se navádění ukončilo. Cíl vybraný přímo na hodinkách
+            // se nechává být, ten s mobilem nesouvisí.
+            m.cil = null;
+        }
+        WatchUi.requestUpdate();
     }
 
     //! Kolik vteřin synchronizace běží. Není to ukazatel postupu — ten

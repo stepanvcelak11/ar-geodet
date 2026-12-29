@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-u"""Regrese k v449 (26. 12. 2026): hranice jedním vypínačem, trasa mimo cizí zahrady, hranice v Evropě,
+u"""Regrese k v449 (26. 12. 2026): hranice jedním vypínačem, hranice v Evropě,
 Zakázky v pravém sloupci, uklizená bublina, přehledná karta bodu.
 
   Z1 pravý sloupec Základu: Body, Zakázky, Nový bod, Vrstvy, Nastavení
@@ -11,8 +11,6 @@ Zakázky v pravém sloupci, uklizená bublina, přehledná karta bodu.
   H2 zapnutí → kamera a čáry; v mapě žádná tyrkysová plocha
   H3 vypnutí JDE I Z POHLEDU MAPA, z kamery zmizí všechno (i můj pozemek) a drží po novém spuštění
   E  hranice mimo Česko: FR přes síť (podvržená odpověď), AT řekne, že data nejsou
-  T1 cena: zahrada drahá, ostatní komunikace levná, parcela s cílem a můj pozemek nezdražené
-  T2 zahrada mezi mnou a cílem → trasa ji obejde; když to jinak nejde, řekne to
   Z  bez chyb stránky
 """
 import json
@@ -60,7 +58,7 @@ async def cesta(route, request):
         return await route.fulfill(status=200, headers=cors, content_type='application/json', body=json.dumps({'type': 'FeatureCollection', 'features': f}))
     return await route.abort()
 
-CEKEJ = "document.body.classList.contains('app-started') && window.AGPozemek && window.AGParcely && window.AGZdroje && AGZdroje.oblast && window.AGTrasa && window.AGMapaParcely && document.getElementById('ms-hranice') && typeof userLat === 'number' && userLat"
+CEKEJ = "document.body.classList.contains('app-started') && window.AGPozemek && window.AGParcely && window.AGZdroje && AGZdroje.oblast && window.AGMapaParcely && document.getElementById('ms-hranice') && typeof userLat === 'number' && userLat"
 CARY = "document.querySelectorAll('#ar-overlay svg line').length"
 TYRKYS = "(() => { let n = 0; map.eachLayer(l => { if (l instanceof L.Polygon && l.options.color === '#22d3ee') n++; }); return n; })()"
 
@@ -144,26 +142,6 @@ async def beh(url):
         await p.wait_for_function(CEKEJ, timeout=60000)
         h4 = [await p.evaluate("AGParcely.arZap()"), await p.evaluate(TYRKYS)]
         ok('H3 vypnuto z pohledu Mapa = pryč všude a napořád', h3[:3] == [False, 0, 'false'] and h4 == [False, 0], [h3, h4])
-
-        # ---------------- T: trasa ----------------
-        await p.wait_for_function("window.AGMapaVektor && AGMapaVektor.stav() === 'zapnuto' && AGMapaVektor.mapa().isStyleLoaded()", timeout=60000)
-        t = await p.evaluate("""async ([la, lo]) => {
-            const m = AGHrany.mPerDeg(la), me = { lat: la, lng: lo }, c = { id: 'cil-449', name: 'C', lat: la + 60 / m.lat, lng: lo };
-            // prázdná krajina: ať cenu určují jen parcely
-            const hned = AGMapaData.oblastHned; AGMapaData.oblastHned = () => ({ landcover: [], landuse: [], water: [], buildings: [], roads: [], pois: [] });
-            const ob = (id, e0, n0, e1, n1, druh, vyuziti) => AGMapaParcely._test.pridej({ attributes: { id: id, cisloparcely: String(id), druhpozemkukod: druh, zpusobyvyuzitipozemku: vyuziti || null, zdroj: 1 }, geometry: { rings: [[[lo + e0 / m.lng, la + n0 / m.lat], [lo + e1 / m.lng, la + n0 / m.lat], [lo + e1 / m.lng, la + n1 / m.lat], [lo + e0 / m.lng, la + n1 / m.lat], [lo + e0 / m.lng, la + n0 / m.lat]]] } });
-            AGMapaParcely._test.vymaz(); const bez = AGTrasa.spocitej(me, c);
-            ob(1, -14, 20, 14, 45, 5); ob(2, 30, 20, 50, 45, 14, 17); ob(3, -6, 52, 6, 70, 5); ob(4, -50, 20, -30, 45, 5);
-            const puv = AGPozemek.parcely; AGPozemek.parcely = () => [{ id: '4' }];
-            const r = AGTrasa.rastr(me, c), cena = (e, n) => { const q = r.px({ lat: la + n / m.lat, lng: lo + e / m.lng }); return +r.cost[q.y * r.W + q.x].toFixed(1); };
-            const ceny = { zahrada: cena(5, 32), cesta: cena(40, 32), cil: cena(3, 56), moje: cena(-40, 32) };
-            const s = AGTrasa.spocitej(me, c); AGPozemek.parcely = puv;
-            AGMapaParcely._test.vymaz(); ob(5, -400, 20, 400, 45, 5); const zed = AGTrasa.spocitej(me, c); AGMapaParcely._test.vymaz(); AGMapaData.oblastHned = hned;
-            return { ceny, bez: bez && bez.delka, s: s && [s.delka, s.cizi], zed: zed && zed.cizi };
-        }""", [LAT, LNG])
-        c = t['ceny']
-        ok('T1 ceny parcel', c['zahrada'] >= 15 and c['cesta'] <= 2 and c['cil'] < 8 and c['moje'] < 8, c)
-        ok('T2 zahradu obejde; když to nejde, přizná to', t['s'] and t['s'][0] > 68 and t['s'][1] < 4 and t['zed'] and t['zed'] > 4, t)
 
         # ---------------- E: Evropa ----------------
         e = await p.evaluate("""async () => { AGSour.nastav('FR'); const o = await AGZdroje.oblast(48.8566, 2.3522, 100), q = o[0];

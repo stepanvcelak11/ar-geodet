@@ -221,6 +221,8 @@
         try { if (typeof window.isStaked === 'function') staked = !!window.isStaked(pt.id); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'karta-bodu:actsHtml'); }
         var h = '<button type="button" data-a="nav" class="' + (nav ? 'on' : '') + '">'
             + '<svg class="icon"><use href="#i-navigation"/></svg><span>' + esc(_T(nav ? 'Navádí' : 'Doveď mě')) + '</span></button>'
+            // V KAPSE (v450): k bodu bez koukání na mobil — vibrace, pípání, hlas (js/navigace-kapsa.js)
+            + '<button type="button" data-a="kapsa"><svg class="icon"><use href="#i-vibrate"/></svg><span>' + esc(_T('V kapse')) + '</span></button>'
             + '<button type="button" data-a="check"><svg class="icon"><use href="#i-crosshair"/></svg><span>' + _dva('Kontrolní bod') + '</span></button>';
         // OPRAVIT GPS PODLE BODU (15. 9. 2026 večer): čtvereček rovnou v kartě, ať se nástroj
         // „Posun GPS na známý bod" nemusí hledat v Nástrojích. Upozornění „musíš stát na
@@ -246,6 +248,9 @@
         try {
             if (a === 'nav') {
                 if (typeof window.toggleHighlight === 'function') window.toggleHighlight();   // zavře kartu (původní chování)
+            } else if (a === 'kapsa') {
+                var pk = _pt, jdi = function () { if (window.AGKapsa) AGKapsa.proBod(pk); };
+                if (window.AGKapsa) jdi(); else if (window.AGLazy && AGLazy.need) AGLazy.need('js/navigace-kapsa.js', jdi);
             } else if (a === 'staked') {
                 if (typeof window.toggleStaked === 'function') window.toggleStaked(_pt);
                 render(_pt);

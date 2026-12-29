@@ -324,7 +324,15 @@
     function uvodVideno() { try { return JSON.parse(localStorage.getItem(UVOD_KLIC) || '{}') || {}; } catch (e) { return {}; } }
     function uvodZapis(kod) { try { var v = uvodVideno(); v[kod] = Date.now(); localStorage.setItem(UVOD_KLIC, JSON.stringify(v)); } catch (e) { self.AG && AG.swallow(e, 'zdroje-zemi:239'); } }
     function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    // Mimo Evropu (v450): co tu funguje a co ne — bez kódu země, který by nikomu nic neřekl
+    function uvodSvet() {
+        var s = ''; try { s = AGSour.popisky().system; } catch (e) { s = 'UTM (WGS84)'; }
+        return { title: T('Appka funguje i tady'), html: '<div style="text-align:left;"><p style="margin:0 0 8px;">' + esc(T('Mapa, letecký snímek, kamera, navigace i ukládání bodů fungují po celém světě.')) + '</p>'
+            + '<p style="margin:0 0 8px;">' + esc(T('Souřadnice jsou v systému {s}, výšky nad mořem.').replace('{s}', s)) + '</p>'
+            + '<p style="margin:0;opacity:.8;">' + esc(T('Úřední body a hranice pozemků tu appka nemá, v mapě uvidíš jen svoje body.')) + '</p></div>' };
+    }
     function uvodHtml(kod) {
+        if (kod === 'XX') return uvodSvet();
         var z = (window.AGSour && AGSour.ZEME[kod]) || null, jm = z ? z.nazev : kod;
         // souřadnice TÉ země (z registru), ne právě aktivní — karta se ukazuje i pro zemi, kam se teprve jede
         var c = (z && z.crs) || null; if (!c) { try { c = window.AGSour && AGSour.crs ? AGSour.crs() : null; } catch (e) { c = null; } }

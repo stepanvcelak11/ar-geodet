@@ -170,7 +170,6 @@ async def beh(url, foto):
         ok('V1 fotka kolíku se zapíše k záznamu vytyčení', await V.cekej(page, "Object.keys(stakeoutData).some(k => stakeoutData[k] && stakeoutData[k].foto)", 5), vid)
         ok('V2 vytyčený dnes má v mapě sytě zelený puntík', await V.cekej(page, "[...document.querySelectorAll('.custom-map-marker')].some(m => /#10b981/i.test(m.innerHTML))", 4))
         ok('V3 na stránce vytyčení je Protokol vytyčení', await page.evaluate("() => !!document.getElementById('ag-jr-vyt-protokol')"))
-        ok('T1 trasa terénem umí hranice parcel (AGTrasa.hranic)', await page.evaluate("() => !window.AGTrasa || typeof AGTrasa.hranic === 'function'"))
         ok('Z bez chyb stránky', not chyby, chyby[:5])
         await ctx.close()
         await br.close()

@@ -93,8 +93,8 @@
     }
     // Území, která registr zemí nepozná (nemají tam vlastní souřadnicový systém → „jinde na
     // světě", UTM), ale jejich mapa JE v souboru mateřské země: Azory a Madeira v pt.pmtiles,
-    // Svalbard a Jan Mayen v norských dílech. svet.pmtiles ve vydání není — bez tohohle tam
-    // zůstala mapa prázdná (1. 12. 2026).
+    // Svalbard a Jan Mayen v norských dílech (1. 12. 2026). Kamkoli jinam na svět míří od v450
+    // svet.pmtiles: worker ho čte z veřejného sestavení celé planety (Protomaps, stejné schéma dat).
     var OSTROVY = [
         { f: 'pt', bbox: [-31.6, 32.3, -24.6, 40.0] },     // Azory
         { f: 'pt', bbox: [-17.6, 29.9, -15.7, 33.3] },     // Madeira + Selvagens
@@ -397,7 +397,11 @@
         var v = varianta(), u = url(); if (v === _varianta && u === _url) return;
         _varianta = v; _url = u; _rotPosl = null;
         try { pm(u); } catch (e0) { swallow(e0, 'pm'); }
-        try { var m = vrstva.getMaplibreMap(); if (m) m.setStyle(AGMapaStyl.vytvor(v, u)); } catch (e) { swallow(e, 'setStyle'); }
+        var styl = AGMapaStyl.vytvor(v, u);
+        // Po odebrání a vrácení vrstvy (Ortofoto → Mapa) si plugin staví mapu znovu z options.style:
+        // bez tohohle se vrátil první styl po startu, i když si člověk mezitím vybral jiný.
+        vrstva.options.style = styl;
+        try { var m = vrstva.getMaplibreMap(); if (m) m.setStyle(styl); } catch (e) { swallow(e, 'setStyle'); }
     }
     // přejezd do jiného DÍLU téže země: každých 20 s porovnat url(); změna → nastavStyl() přepne zdroj
     setInterval(function () { try { if (st.zap && vrstva && !st.url && DILY && url() !== _url) nastavStyl(); } catch (e) { swallow(e, 'dilTik'); } }, 20000);

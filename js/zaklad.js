@@ -37,9 +37,10 @@
         'muj-pozemek.js',                                       // v448: Můj pozemek, Hranice v kameře, najít geodeta
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině
+        'navigace-kapsa.js', 'hodinky.js',                      // v450: navigace v kapse, cíl do hodinek Garmin
         'cil-navigace.js', 'nejistota.js', 'body-sk.js', 'body-svet.js',
-        'trasa-terenem.js', 'hrany.js',   // v446: Doveď mě v mapě vede po trase terénem (cesty, obejde domy a vodu), ne přímkou
         // mapa: tvůj styl, panel Mapa a vrstvy, katastr a parcely, ortofoto mimo ČR, popisky, offline
+        'mapa-teren.js',                                        // v450: značky prudkých svahů, srázů, skal, lomů, dolů a jeskyní
         'mapa-styl.js', 'mapa-vektor.js', 'mapa-data.js', 'mapa-parcely.js', 'mapa-panel.js', 'mapa-popisky.js',
         'cadastre-vector.js', 'parcela-klik.js', 'zdroje-zemi.js', 'oblasti-offline.js', 'ag-store.js',
         'dmr-terrain.js', 'zeme-svet.js', 'wmm2025-koef.js',
@@ -67,7 +68,7 @@
         '#custom-modal-overlay button[onclick*="foto-body.js"]',       // Nový bod: Z fotky (OCR)
         '#custom-modal-overlay button[onclick*="agOpenBrutalGps"]',    //           Přesná GPS
         '#ms-parcely',                                                 // nahradily Můj pozemek a Hranice v kameře
-        '#ms-trasa', '#ms-hlidac', '#ms-overlay', '#ms-presnost',      // Mapa a vrstvy: trasa, hlídač, vlastní podklad, korekce GPS
+        '#ms-hlidac', '#ms-overlay', '#ms-presnost',      // Mapa a vrstvy: hlídač, vlastní podklad, korekce GPS
         '#ag-domov [data-agd="poslat"]', '#ag-domov [data-agd="nacist"]',      // Domů: přenos zakázky,
         '#ag-domov [data-agd="qr"]', '#ag-domov [data-agd="skenovat"]',        //       body přes QR,
         '#ag-domov [data-agd="jednoduchy"]',                                    //       Jednoduchý režim,
@@ -203,7 +204,7 @@
         'z:pozemek': 'Můj pozemek — vybrán', 'z:pozemek-roh': 'Můj pozemek — doveď na roh', 'z:pozemek-kamera': 'Můj pozemek — v kameře', 'z:hranice-ar': 'Hranice v kameře', 'z:geodet': 'Chci to přesně (geodet)',
         'z:novy-bod': 'Nový bod — otevřít', 'z:bod-gps': 'Nový bod z GPS', 'z:bod-mapa': 'Nový bod z mapy', 'z:bod-ulozen': 'Bod uložen', 'z:bod-presneji': 'Změřit přesněji',
         'z:me-body': 'Mé body — seznam', 'z:export': 'Export bodů', 'z:import': 'Import bodů',
-        'z:karta-uredni': 'Karta úředního bodu', 'z:karta-vlastni': 'Karta vlastního bodu', 'z:dovedme': 'Doveď mě',
+        'z:karta-uredni': 'Karta úředního bodu', 'z:karta-vlastni': 'Karta vlastního bodu', 'z:dovedme': 'Doveď mě', 'z:kapsa': 'Navigace v kapse',
         'z:gu': 'Geodetické údaje ČÚZK', 'z:pohled-ar': 'Zobrazení AR', 'z:pohled-mapa': 'Zobrazení Mapa', 'z:pohled-split': 'Zobrazení Split',
         'z:vrstvy': 'Mapa a vrstvy — otevřít', 'z:katastr': 'Katastr zap/vyp', 'z:ortofoto': 'Podklad Ortofoto', 'z:mapa': 'Podklad Mapa',
         'z:parcely': 'Parcely (vektor)', 'z:nastaveni': 'Nastavení', 'z:domu': 'Domů — zakázky', 'z:napsat': 'Napsat autorovi'
@@ -213,7 +214,7 @@
         ['.dock-btn[onclick^="openNewPointModal"]', 'z:novy-bod'], ['.dock-btn[onclick^="openManageModal"]', 'z:me-body'],
         ['#dock-vice-btn', 'z:vrstvy'], ['.dock-btn[onclick^="openSettings"]', 'z:nastaveni'],
         ['#custom-modal-overlay button[onclick*="fillAveragedGPS"]', 'z:bod-gps'], ['#custom-modal-overlay button[onclick*="startMapPick"], #nb-mapa', 'z:bod-mapa'], ['#nb-presneji', 'z:bod-presneji'],
-        ['#ag-kb-acts [data-a="nav"]', 'z:dovedme'], ['#btn-katastr', 'z:katastr'], ['#btn-baselayer', 'z:ortofoto'], ['#ms-base-vektor', 'z:mapa'],
+        ['#ag-kb-acts [data-a="nav"]', 'z:dovedme'], ['#ag-kb-acts [data-a="kapsa"]', 'z:kapsa'], ['#btn-katastr', 'z:katastr'], ['#btn-baselayer', 'z:ortofoto'], ['#ms-base-vektor', 'z:mapa'],
         ['#ms-parcely', 'z:parcely'], ['#exp-actions button, #exp-actions [data-fmt]', 'z:export'], ['#agd-menu-btn', 'z:domu'], ['#ag-fb-menu-btn', 'z:napsat']
     ];
     document.addEventListener('click', function (e) {

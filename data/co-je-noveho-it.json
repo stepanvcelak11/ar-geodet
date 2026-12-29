@@ -2,11 +2,22 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Navigazione in tasca, simboli del terreno e tutto il mondo",
+     "body": [
+      "<b>Navigazione in tasca:</b> metti il telefono in tasca e cammina. Vibra una volta se ti allontani, due se vai in diagonale, tre se vai dritto al punto. Può anche fare bip e parlare, tutto si imposta.",
+      "<b>L’orologio Garmin</b> si abbina in Impostazioni → Controlli. Il punto del telefono vi appare e ti guida con vibrazioni (sperimentale, in Pro).",
+      "<b>La mappa mostra il terreno:</b> pendii ripidi, dirupi, rocce, cave, miniere e grotte hanno un proprio simbolo.",
+      "Il percorso lungo le strade non c’è più perché spesso sbagliava. Al punto porta di nuovo una linea retta con la distanza.",
+      "<b>L’app funziona in tutto il mondo:</b> mappa, foto aerea, fotocamera e salvataggio dei punti."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Meno sullo schermo, percorsi su strada, confini all'estero",
+     "nadpis": "Meno sullo schermo e confini all'estero",
      "body": [
-      "La <b>navigazione</b> segue strade e vie. Aggira cortili e giardini e avvisa quando non c'è altra via.",
       "I <b>confini nella fotocamera</b> hanno un solo interruttore. Spento, spariscono da fotocamera e mappa.",
       "I confini dei terreni funzionano anche in Francia, Paesi Bassi, Norvegia, Finlandia, Estonia, Croazia, Polonia, Fiandre e Renania Settentrionale-Vestfalia.",
       "I <b>lavori</b> sono nella colonna destra a un tocco, con numero di punti e distanza.",

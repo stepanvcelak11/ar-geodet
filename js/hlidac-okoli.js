@@ -14,8 +14,8 @@
 //
 // CO DĚLÁ: pilulka pod stavovým řádkem (#ag-okoli-pill) se stavem; hláška při ZMĚNĚ situace
 // (jednou za 60 s na druh), a k novému bodu zapíše prov.okoli („2,1 m od budovy"), takže
-// karta bodu ví, za jakých podmínek bod vznikl. Překážky používá i trasa
-// terénem (B1, obchází je) a mapa kvality GPS (P3, stíní jako 3 m).
+// karta bodu ví, za jakých podmínek bod vznikl. Překážky používá i mapa
+// kvality GPS (P3, stíní jako 3 m).
 // Nastavení → AR & přesnost → „Hlídač okolí". Odstranění: smaž js/hlidac-okoli.js + <script>
 // v index.html + řádek v grafika.js map.on('click') (AGOkoli.armed); gen_sw_assets --bump.
 // ==========================================================================================
@@ -174,7 +174,7 @@
             prekazky.push({ body: body.map(function (q) { return { lat: +q.lat.toFixed(7), lng: +q.lng.toFixed(7) }; }), nazev: _sber ? _sber.nazev : d.n, druh: _sber ? _sber.druh : null, ts: Date.now() });
             _sber = null; AGOkoli.armed = false; ukoncitKresleni();
             ulozPrekazky(); kresliPrekazky();
-            try { (window.quickToast || window.agInfo)(T('Překážka uložena — trasa ji obejde, hlídač varuje. Klepnutím na ni ji přejmenuješ nebo smažeš.')); } catch (x) { self.AG && AG.swallow(x, 'hlidac-okoli:177'); }
+            try { (window.quickToast || window.agInfo)(T('Překážka uložena, hlídač před ní varuje. Klepnutím na ni ji přejmenuješ nebo smažeš.')); } catch (x) { self.AG && AG.swallow(x, 'hlidac-okoli:177'); }
             try { document.dispatchEvent(new CustomEvent('ag:prekazky')); } catch (x) { self.AG && AG.swallow(x, 'hlidac-okoli:178'); }
         }
         _kres.h = { s: start, m: move, e: end };
@@ -218,7 +218,7 @@
         prekazky.push({ a: _sber.body[0], b: _sber.body[1], nazev: _sber.nazev, druh: _sber.druh, ts: Date.now() });
         _sber = null; AGOkoli.armed = false; ukoncitKresleni();
         ulozPrekazky(); kresliPrekazky();
-        try { (window.quickToast || window.agInfo)(T('Překážka uložena. Trasa terénem ji obejde, hlídač před ní varuje.')); } catch (e) { self.AG && AG.swallow(e, 'hlidac-okoli:221'); }
+        try { (window.quickToast || window.agInfo)(T('Překážka uložena, hlídač před ní varuje.')); } catch (e) { self.AG && AG.swallow(e, 'hlidac-okoli:221'); }
         try { document.dispatchEvent(new CustomEvent('ag:prekazky')); } catch (e) { self.AG && AG.swallow(e, 'hlidac-okoli:222'); }
     }
     function prejmenuj(i) {

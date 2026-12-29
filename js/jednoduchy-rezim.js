@@ -754,9 +754,7 @@
     function pole() { return window.AGPole || null; }
     function zajistiPole(cb) { if (window.AGPole) { cb(); return; } try { if (window.AGLazy && AGLazy.need) AGLazy.need('js/vlastni-pole.js', cb); } catch (e) { swallow(e, 'pole'); } }
 
-    // ---- CÍL APPKY = trasa terénem kolem plotů (bod 9) ---------------------------------------
-    // Nastaví cíl navigace plné appky (highlightedPointId), takže js/trasa-terenem.js spočítá trasu
-    // po cestách a kolem hranic pozemků. Šipka jednoduchého režimu pak míří na další lom trasy.
+    // ---- CÍL APPKY: cíl navigace plné appky (highlightedPointId) = stejný bod ------------------
     var _cilAppky = null;
     function cilAppky(p) {
         try {
@@ -764,15 +762,13 @@
             if (_cilAppky == null) _cilAppky = { pred: highlightedPointId };
             highlightedPointId = p.id;
             if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap();
-            if (window.AGTrasa && AGTrasa.prepocitej) setTimeout(function () { try { AGTrasa.prepocitej('jednoduchy'); } catch (e) { swallow(e, 'trasa'); } }, 50);
         } catch (e) { swallow(e, 'cilAppky'); }
     }
     function cilAppkyPryc() {
         if (_cilAppky == null) return;
-        try { highlightedPointId = _cilAppky.pred || null; if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap(); if (window.AGTrasa && AGTrasa.prepocitej) AGTrasa.prepocitej('jednoduchy'); } catch (e) { swallow(e, 'cilAppkyPryc'); }
+        try { highlightedPointId = _cilAppky.pred || null; if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap(); } catch (e) { swallow(e, 'cilAppkyPryc'); }
         _cilAppky = null;
     }
-    function trasaJede() { try { return !!(cil && window.AGTrasa && AGTrasa.aktivni && AGTrasa.aktivni(cil.id)); } catch (e) { return false; } }
 
     // ---- HLEDACÍ REŽIM: posledních 10 m (bod 3) ------------------------------------------------
     var _hledej = null, _nejistota = null;
@@ -1467,7 +1463,6 @@
     }
     function cara() {
         var m = leafletMapa(); if (!m || !cil || !maFix() || typeof L === 'undefined') return;
-        if (trasaJede()) { if (_cara) caraPryc(); return; }   // trasu terénem kreslí js/trasa-terenem.js sám
         var ll = [[userLat, userLng], [cil.lat, cil.lng]];
         try {
             if (!_cara) {
@@ -1911,13 +1906,6 @@
             var d = vzdal(userLat, userLng, cil.lat, cil.lng);
             var az = azimut(userLat, userLng, cil.lat, cil.lng);
             var h = smer();
-            // TRASA TERÉNEM (kolem budov, vody a plotů): šipka míří na další lom, vzdálenost je po trase
-            // Velké číslo zůstává VZDUŠNOU ČAROU (to geodet čeká a s tím počítá kruh nejistoty);
-            // délka po trase jde do poznámky pod ním.
-            var poTrase = false, trasaM = null;
-            if (trasaJede() && d > 12) {
-                try { var ts = AGTrasa.smer(), tz = AGTrasa.zbyva(); if (ts != null) { az = ts; poTrase = true; } if (tz != null && isFinite(tz)) trasaM = tz; } catch (e) { swallow(e, 'trasaNav'); }
-            }
 
             // Desetiny mají smysl jen zblízka. „734,9 m" je jednak nesmysl (GPS má
             // metry), jednak poslední číslice při chůzi bliká a oko na ní visí.
@@ -1933,7 +1921,7 @@
                 var rel = ((az - h) % 360 + 360) % 360;
                 var delta = ((rel - _uhel) % 360 + 540) % 360 - 180;   // nejkratší cesta
                 _uhel += delta;
-                poznTxt = (d <= DOMA_M) ? 'Jsi na bodě.' : (poTrase ? (trasaM != null ? T('Po trase {d} — šipka vede po cestě kolem plotů a budov.', { d: popisD(trasaM) }) : T('Jdi za šipkou — vede po cestě kolem plotů a budov.')) : 'Drž telefon před sebou a jdi za šipkou.');
+                poznTxt = (d <= DOMA_M) ? 'Jsi na bodě.' : 'Drž telefon před sebou a jdi za šipkou.';
             }
             sipka.style.transform = 'rotate(' + _uhel.toFixed(1) + 'deg)';
 

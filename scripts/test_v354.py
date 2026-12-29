@@ -1,8 +1,7 @@
 # -*- coding: utf-8 -*-
 u"""Regrese k hodnocení appky 18. 9. 2026 (v354) — vybrané návrhy N1, N2, N4, N5 (N3 hlídá test_v332, N8 check_slovnik_nastroje.py):
 
-  N1  Trasa terénem bez dat NEotevírá modální dialog (agInfo = okno Rozumím leželo přes dělič, CI červené),
-      říká to pilulka #ag-trasa-pill dole v mapě, která sama zmizí.
+  (N1 hláška trasy terénem: trasa je od v450 pryč.)
   N2  Vektorová mapa má jedno místo: v Nastavení → Vzhled už NENÍ přepínač „Nová mapa (vektor, beta)",
       v Data je jen adresa PMTiles; žádný zdroják neposílá uživatele na „Nastavení → Vzhled → Nová mapa".
   N4  Nastavení má záložku Ovládání (levá ruka, jednoduchý režim, slabší telefon) a Vzhled je bez sekce Ovládání.
@@ -41,8 +40,6 @@ def src(rel):
 
 
 def staticke():
-    t = src('js/trasa-terenem.js')
-    ok('N1s trasa-terenem: důvod bez trasy jde pilulkou, ne agInfo', ("pilulka('Trasa terénem: '" in t or "pilulka(TT('Trasa terénem: {d}.'" in t) and "agInfo('Trasa terénem" not in t)
     d = src('js/ar-dosah.js')
     ok('N1s ar-dosah: dobíhající stahování po zrušení výběru nic nevybírá (generace)', 'if (gen !== _gen) return;' in d)
     zle = []
@@ -96,14 +93,6 @@ async def beh(url):
         ok('0 appka nastartovala', await V.cekej(page, "document.body.classList.contains('app-started')", 60))
         await page.evaluate('() => window.AGLazy && AGLazy.flush()')
         await page.wait_for_timeout(2500)
-        # N1: cíl bez dat mapy → pilulka, žádný dialog
-        await page.evaluate("() => { AGTrasa.nastav({ zap: true }); highlightedPointId = 'p_ppbp'; AGTrasa.prepocitej('test'); }")
-        await page.wait_for_timeout(1500)
-        p = await page.evaluate("() => { const p = document.getElementById('ag-trasa-pill'); const mc = document.getElementById('map-container'); return { text: p ? p.textContent : null, vMape: !!(p && mc && mc.contains(p)), dialog: !!document.querySelector('.ag-dlg-overlay'), videt: p ? p.getBoundingClientRect().height > 10 : false }; }")
-        ok('N1 bez dat trasy: pilulka „Trasa terénem: …" v mapě, žádný dialog', p['text'] and p['text'].startswith('Trasa terénem:') and p['vMape'] and p['videt'] and not p['dialog'], p)
-        await page.evaluate("() => { const p = document.getElementById('ag-trasa-pill'); if (p) p.click(); }")
-        await page.wait_for_timeout(300)
-        ok('N1 klepnutí pilulku zavře', await page.evaluate("() => !document.getElementById('ag-trasa-pill')"))
         # N2: nastavení
         await page.evaluate("() => openSettings()")
         await page.wait_for_timeout(900)

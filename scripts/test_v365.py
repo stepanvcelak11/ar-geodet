@@ -157,7 +157,7 @@ async def beh(url):
             function secOf(title) { var h = Array.from(document.querySelectorAll('#settings-modal .settings-tab > .set-h')).find(h => (h.getAttribute('data-ag-cs') || h.textContent).trim() === title); return h ? h.parentNode.id : null; }
             function hidden(id) { var e = document.getElementById(id); if (!e) return 'neni'; var r = e.closest('.settings-tab') ? e : e; return getComputedStyle(e).display === 'none' || !!e.closest('.ag-set-drop') ? 'skryto' : 'VIDET'; }
             return { presnost: secOf('Přesnost z mapy'), zeme: secOf('Země a souřadnice'), pmtiles: secOf('Data mapy (vektor)'), cloud: secOf('Firemní cloud'),
-                     mapfab: inTab('s-mapfab', 'tab-mapa'), prichyt: inTab('s-prichyceni', 'tab-mapa'), okoli: inTab('s-okoli', 'tab-mapa'), trasa: inTab('s-trasa', 'tab-mapa'), szeme: inTab('s-zeme', 'tab-mapa'), url: inTab('s-mapa-url', 'tab-mapa'),
+                     mapfab: inTab('s-mapfab', 'tab-mapa'), prichyt: inTab('s-prichyceni', 'tab-mapa'), okoli: inTab('s-okoli', 'tab-mapa'), szeme: inTab('s-zeme', 'tab-mapa'), url: inTab('s-mapa-url', 'tab-mapa'),
                      lite: inTab('agl-card', 'tab-vykon'), power: inTab('agp-card', 'tab-vykon'),
                      glove: inTab('ag-glove-row', 'tab-ovladani'), jr: inTab('ag-jr-setrow', 'tab-ovladani'), gz: inTab('ag-gz-setrow', 'tab-ovladani'),
                      fusion: inTab('ag-arfusion-row', 'tab-ar'), vt: inTab('agvt-settings-row', 'tab-ar'),
@@ -169,7 +169,7 @@ async def beh(url):
                      dalsi: !!secOf('Další volby'), prazdne: Array.from(document.querySelectorAll('#settings-modal .settings-tab > .set-h')).filter(h => { var n = h.nextElementSibling; while (n && (n.classList.contains('ag-set-drop') || getComputedStyle(n).display === 'none')) n = n.nextElementSibling; return !n || n.classList.contains('set-h'); }).map(h => h.textContent.trim()),
                      profily: !!(document.getElementById('ag-prof-bar') || document.getElementById('ag-rp-sel') || document.getElementById('ag-ss-setrow') || document.getElementById('tab-profily') || window.AGRezimPrace) };
         }""")
-        ok('C1 Mapa a body: Přesnost z mapy, Země, Data mapy (sekce i s řádky) + tlačítko vrstev', c['presnost'] == 'tab-mapa' and c['zeme'] == 'tab-mapa' and c['pmtiles'] == 'tab-mapa' and c['mapfab'] and c['prichyt'] and c['okoli'] and c['trasa'] and c['szeme'] and c['url'], c)
+        ok('C1 Mapa a body: Přesnost z mapy, Země, Data mapy (sekce i s řádky) + tlačítko vrstev', c['presnost'] == 'tab-mapa' and c['zeme'] == 'tab-mapa' and c['pmtiles'] == 'tab-mapa' and c['mapfab'] and c['prichyt'] and c['okoli'] and c['szeme'] and c['url'], c)
         ok('C2 Výkon a baterie: Slabší telefon + Úspora baterie', c['lite'] and c['power'], c)
         ok('C3 Ovládání: rukavice, jednoduchý režim, gesta; AR kamera: fúze + stabilizace', c['glove'] and c['jr'] and c['gz'] and c['fusion'] and c['vt'], c)
         ok('C4 Záloha a údržba: profil zařízení, Uvolnit místo, Skryté body; Zakázka a data: kopie zakázky, cloud, úložiště', c['dev'] and c['uvolnit'] and c['skryte'] and c['quota'] and c['dup'] and c['cloud'] in (None, 'tab-data'), c)   # Firemní cloud jen s cloudovou firmou

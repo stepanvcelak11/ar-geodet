@@ -4,7 +4,8 @@ Zjednodušený pomocník k mobilní aplikaci. Umí čtyři věci a schválně ni
 
 - **mapku okolních bodů** — vlastní plátno, já uprostřed, body kolem
 - **seznam okolí** seřazený od nejbližšího bodu
-- **navigaci k bodu** — velká šipka, zbývající vzdálenost, vibrace při dojití
+- **navigaci k bodu** — čárkovaná spojnice v mapě, zbývající vzdálenost a **navádění
+  vibracemi** (1× jdeš pryč, 2× šikmo, 3× přímo k bodu, dlouze = blízko)
 - **založení bodu** průměrováním polohy, s automatickým číslováním 1, 2, 3, …
 
 Bez signálu funguje celá — body vznikají a žijí v hodinkách. Když signál je,
@@ -42,6 +43,25 @@ Forerunner 255 nemá dotykový displej, všechno jde přes pět tlačítek.
 V nabídce (dlouze nahoru) je *Nový bod*, přepínač *Otočení mapy*
 (podle směru / sever nahoře), počet bodů v paměti, *Ukázkové body* pro
 zkoušení v simulátoru a mazání.
+
+## Navádění vibracemi a cíl z mobilu
+
+Když je vybraný cíl, hodinky vibrují podle toho, kam člověk **jde**: 1× pryč od
+bodu, 2× šikmo k němu, 3× přímo k němu, dlouze a silně do 10 m. Směr je z chůze
+(kurz z GNSS), ne z kompasu, takže vestoje mlčí. Meze úhlů jsou stejné jako
+v mobilu (`js/navigace-kapsa.js`): 25° a 80°. Vypíná se v nabídce *Navádění vibrací*.
+
+**Cíl jde vybrat i v mobilu.** Spárované hodinky se každých 15 s zeptají serveru
+(`GET /watch/target`), jestli v mobilu někdo nedal *Doveď mě* nebo *V kapse*. Bod
+pak naskočí na mapě hodinek a začnou navádět; s ním přijdou i počty vibrací, interval
+a vzdálenost „blízko" z nastavení v mobilu. Když se navádění v mobilu ukončí, zmizí
+i tady. BACK na hodinkách zruší cíl jen v hodinkách.
+
+Funguje jen s otevřenou mapou v aplikaci a s telefonem v dosahu. Vyžaduje účet Pro
+(tarif Základ dostane od `/watch/*` odpověď 402).
+
+⚠ Tahle část (`Navadeni.mc`, `Cloud.zkusCil`) nebyla nikdy přeložená ani zkoušená
+na skutečných hodinkách.
 
 ## Zakládání bodu — nečeká se
 
@@ -182,7 +202,7 @@ nastavení se nedá napsat nic.
 
 1. Na hodinkách dlouze podržet ↑ → **Synchronizovat s mobilem**. Ukáže se
    šestiznakový kód.
-2. Kód opsat v mobilu: **Nástroje → Hodinky Garmin**.
+2. Kód opsat v mobilu: **Nastavení → Hodinky Garmin**.
 3. Hodinky se samy doptají a spárují — nahrají naměřené a stáhnou
    20 nejbližších bodů.
 
@@ -195,8 +215,8 @@ server — celá zakázka by se do paměti hodinek nevešla. Čísla bodů si ho
 rezervují po blocích padesáti, aby offline nevznikly dva body se stejným
 číslem.
 
-**⚠ Vyžaduje nasazený Worker** s endpointy `/watch/code`, `/watch/pair`
-a `/watch/points` (`cloud/worker.js`). Bez toho mobil u generování kódu
+**⚠ Vyžaduje nasazený Worker** s endpointy `/watch/hello`, `/watch/claim`,
+`/watch/points` a `/watch/target` (`cloud/worker.js`). Bez toho mobil u generování kódu
 napíše, že to server ještě neumí.
 
 ## Podklad — barvy, ne tloušťky
@@ -270,6 +290,7 @@ nehotové — **obojí je hotové** (viz úvod). Zbývá:
 | `source/MapaView.mc` | mapka + ovládání tlačítky |
 | `source/Seznam.mc` | seznam okolí (Menu2) |
 | `source/NavigaceView.mc` | šipka a vzdálenost k bodu |
+| `source/Navadeni.mc` | navádění k cíli vibracemi |
 | `source/NovyBodView.mc` | měření nového bodu |
 | `source/Nabidka.mc` | nabídka pod dlouhým stiskem nahoru |
 | `source/Podklad.mc` | plochy, čáry cest a překážky |

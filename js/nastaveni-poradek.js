@@ -50,7 +50,7 @@
             }
         },
         // MAPA A BODY (nová stránka): řádky z modulů, které pracují s mapou. Sekce
-        // „Přesnost z mapy" (prichyceni, hrana-auto, hlidac-okoli, trasa-terenem vkládají
+        // „Přesnost z mapy" (prichyceni, hrana-auto, hlidac-okoli vkládají
         // do tab-ar), „Země a souřadnice" (zeme-svet) a „Data mapy (vektor)" (mapa-vektor)
         // sem přijdou CELÉ i s nadpisem přes MOVE_SEC.
         'tab-mapa': {
@@ -68,7 +68,7 @@
             }
         },
         'tab-ovladani': {
-            order: ['Telefon v ruce', 'Zkratky', 'Zjednodušení'],
+            order: ['Navigace k bodu', 'Telefon v ruce', 'Zkratky', 'Zjednodušení'],
             put: {
                 'ag-glove-row': { s: 'Telefon v ruce', after: 's-lefthand' },   // rukavice hned k levé ruce
                 'ag-gz-setrow': { s: 'Zkratky', i: 1 },                         // gesta = zkratky na nástroje
