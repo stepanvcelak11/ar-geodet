@@ -2214,8 +2214,16 @@ body.ag-glove #settings-modal .set-cat { min-height: 64px; }
         font-size: calc(9px * min(1.2, var(--ag-font-scale, 1)));
     }
     .dock-btn .icon { width: 19px; height: 19px; }
-    .dock-fab { width: 42px; height: 42px; margin-top: -20px; }
+    .dock-fab { width: 42px; height: 42px; margin-top: 0; }
     .dock-fab .icon { width: 21px; height: 21px; }
+}
+/* TELEFON NA ŠÍŘKU (v451): svislý sloupec se pěti tlačítky se na 390 px výšky nevejde a kolečko
+   „Nový bod" zakrývalo popisek Zakázky. Dvě řady po pravé straně, okna přes celou výšku. */
+@media (orientation: landscape) and (max-height: 480px) {
+    #dock { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; justify-items: end; align-items: center; }
+    #dock .dock-btn:nth-child(n) { transform: none; }
+    .modal-content { max-height: calc(100% - 8px); }
+    #manage-modal .mng-sum { display: none; }
 }
 /* „Nový bod" zůstává čistý akcentní kruh (bez skleněného chipu kolem) */
 .dock-primary {
@@ -3366,3 +3374,6 @@ html.ag-lite .dock-btn:not(.dock-primary) {
 
 /* Zakázky v pravém sloupci jsou jen v Základu (místo Nástrojů) */
 html:not(.ag-zaklad) #dock-zakazky-btn { display: none; }
+
+/* v451: tlačítka a pole si jinak berou systémové písmo (Arial 13 px), ne písmo appky */
+button, input, select, textarea { font-family: inherit; }

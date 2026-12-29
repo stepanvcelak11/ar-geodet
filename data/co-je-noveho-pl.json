@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Punkty nie giną, a aplikacja mówi, czego nie wie",
+     "body": [
+      "<b>Punkty są bezpieczne:</b> usunięte można przywrócić przez 30 dni (Moje punkty → Usunięte), nawet jeśli usunięto kilka naraz. Nie znikną przy pełnym telefonie, dwóch otwartych oknach ani awarii pamięci.",
+      "<b>Po utracie GPS</b> aplikacja przestaje pokazywać starą dokładność. Mówi, jak długo nie ma sygnału, a odległość na karcie oznacza jako „od ostatniego miejsca”.",
+      "<b>Współrzędne za granicą</b> zapisują się w pliku z nazwą układu i po wczytaniu pasują dokładnie, także na granicy stref.",
+      "<b>Kontrola kompasu według Słońca i Gwiazdy Polarnej</b> znowu działa.",
+      "Kopie zapasowe i pliki od innych osób są bezpieczniejsze, a mapa zajmuje w telefonie mniej miejsca."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Nawigacja w kieszeni, znaki terenu i cały świat",

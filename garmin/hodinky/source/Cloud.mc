@@ -369,9 +369,13 @@ class Cloud {
 
     // ---- nahrání naměřeného -----------------------------------------
 
+    // číslo a čas bodů v odeslané dávce; po potvrzení serverem se označí jen ony
+    hidden var _davka as Lang.Array = [];
+
     function _odesli() {
         var vse = Body.nacti();
         var poslat = [];
+        _davka = [];
         for (var i = 0; i < vse.size(); i++) {
             var b = vse[i];
             // src 0 = naměřeno tady, "up" 1 = už odesláno
@@ -381,6 +385,7 @@ class Cloud {
                     "h" => b["h"], "s" => b["s"], "n" => b["n"],
                     "k" => b["k"], "t" => b["t"]
                 });
+                _davka.add([b["c"], b["t"]]);
             }
             if (poslat.size() >= 60) { break; }
         }
@@ -413,10 +418,20 @@ class Cloud {
         // Označí se až po potvrzení serverem. Kdyby se to označilo dopředu
         // a spojení spadlo, body by zmizely a nikdo by si toho nevšiml.
         var vse = Body.nacti();
+        // Označit JEN odeslanou dávku: odesílá se po 60 a mezitím mohl přibýt další bod.
+        // Dřív se označily všechny vlastní body a 61. a další se nikdy neodeslaly.
+        var zbyva = false;
         for (var i = 0; i < vse.size(); i++) {
-            if (vse[i]["src"] == 0) { vse[i]["up"] = 1; }
+            if (vse[i]["src"] != 0 || vse[i]["up"] == 1) { continue; }
+            var byl = false;
+            for (var j = 0; j < _davka.size(); j++) {
+                var d = _davka[j] as Lang.Array;
+                if (vse[i]["c"].equals(d[0]) && vse[i]["t"] == d[1]) { byl = true; break; }
+            }
+            if (byl) { vse[i]["up"] = 1; } else { zbyva = true; }
         }
         Body.uloz(vse);
+        if (zbyva && _davka.size() > 0) { _odesli(); return; }   // další dávka
         _stahni();
     }
 

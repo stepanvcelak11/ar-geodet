@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Points don’t get lost and the app admits what it doesn’t know",
+     "body": [
+      "<b>Points are safe:</b> deleted ones can be restored for 30 days (My points → Deleted), even if you deleted several at once. They survive a full phone, two open windows or a storage failure.",
+      "<b>After losing GPS</b> the app stops showing the old accuracy. It says how long there has been no signal and marks the distance on the card as “from last known place”.",
+      "<b>Coordinates abroad</b> are saved to the file with the name of the system and match exactly when loaded back, even at a zone boundary.",
+      "<b>Checking the compass by the Sun and the North Star</b> works again.",
+      "Backups and files from other people are safer and the map takes up less space on the phone."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Pocket navigation, terrain marks and the whole world",

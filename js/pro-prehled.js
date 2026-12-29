@@ -242,9 +242,9 @@
     };
     function vizual(d) {
         var h = '<div class="agpp-vz">';
-        h += '<div class="agpp-v zk"><b>Základ</b><i>zdarma · ' + d.zaklad + ' nástrojů</i>' +
+        h += '<div class="agpp-v zk"><b>Základ</b><i>' + esc(T('zdarma')) + '</i>' +
             '<p>Všechno, co potřebuješ v terénu každý den: změřit vzdálenost a plochu, přesná GPS, vytyčit podle seznamu, zápisník, bodové pole a katastr tam, kde stojíš, počasí, kompas, přenosy.</p></div>';
-        h += '<div class="agpp-v pro"><b>Pro</b><i>navíc ' + d.pro + ' nástrojů v pěti oblastech</i><div class="agpp-sk">';
+        h += '<div class="agpp-v pro"><b>Pro</b><i>' + esc(T('zdarma na požádání')) + '</i><div class="agpp-sk">';
         for (var i = 0; i < SK.length; i++) {
             h += '<div class="agpp-s"><span class="ic">' + IK[SK[i].i] + '</span><span><b>' + esc(SK[i].t) + '</b><small>' + esc(SK[i].p) + '</small></span></div>';
         }

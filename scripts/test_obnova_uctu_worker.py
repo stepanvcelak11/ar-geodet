@@ -126,6 +126,26 @@ def main():
     c4 = call('POST', '/account/recovery', {'password': 'cokoli'})
     ok('C4 bez tokenu 401', c4['status'] == 401, c4)
 
+    # ---- D) v451: heslo člena přepsané správcem firmy nesmí otevřít jeho účet ------------
+    import base64
+
+    def stare(acc, user):
+        base(acc)
+        u = dict(USER); u.update(user)
+        rule('/SELECT id, frozen FROM firms WHERE code=\\?/', 'function(){ return { first: { id: "f1", frozen: 0 } }; }')
+        rule('/SELECT \\* FROM users WHERE firm_id=\\? AND name=\\?/', 'function(){ return { first: %s }; }' % json.dumps(u))
+        o = call('POST', '/login', {'code': 'FIRMA1', 'name': 'Tester', 'password': 'hesloodspravce'})
+        t = ((o.get('data') or {}).get('token') or '').split('.')[0]
+        try:
+            return o, json.loads(base64.urlsafe_b64decode(t + '=' * (-len(t) % 4)).decode('utf-8'))
+        except Exception:
+            return o, None
+    d1, p1 = stare({}, {})
+    ok('D1 stejné heslo firmy i účtu: přihlášení nese účet jako dřív', d1['status'] == 200 and p1 and p1.get('a') == 'acc1' and d1['data'].get('ucet'), (d1, p1))
+    d2, p2 = stare({'pass_hash': 'ff' * 32}, {'salt': 'cc'})
+    ok('D2 heslo přepsal správce: do firmy ano, ale token ani odpověď nenese účet člena',
+       d2['status'] == 200 and p2 and p2.get('a') == '-' and d2['data'].get('ucet') is None and d2['data'].get('prostory') == [], (d2, p2))
+
     n = len(vys); bad = n - sum(vys)
     print('\n%d/%d OK' % (n - bad, n))
     return 1 if bad else 0

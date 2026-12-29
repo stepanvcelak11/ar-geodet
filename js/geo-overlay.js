@@ -272,7 +272,7 @@
         var ed = document.getElementById('aggo-worlded'); if (!ed) return;
         ed.style.display = 'block';
         var ptOpts = '';
-        try { if (typeof arPoints !== 'undefined') ptOpts = arPoints.filter(function (p) { return !p.hidden; }).map(function (p) { return '<option value="' + p.id + '">#' + p.name + '</option>'; }).join(''); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'geo-overlay:showWorldEditor'); }
+        try { if (typeof arPoints !== 'undefined') ptOpts = arPoints.filter(function (p) { return !p.hidden; }).map(function (p) { return '<option value="' + p.id + '">#' + AG.esc(p.name) + '</option>'; }).join(''); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'geo-overlay:showWorldEditor'); }
         ed.innerHTML =
             '<div style="margin:6px 0;padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);">'
             + '<div style="font-size:calc(12.5px * var(--ag-font-scale, 1));opacity:.8;margin-bottom:6px;">Skutečné souřadnice tohoto bodu:</div>'

@@ -267,7 +267,7 @@
         var d = el(); if (d) d.remove();
         var r = document.getElementById('ag-pm-ring'); if (r) r.remove();
         if (_st) { if (dokonceno) _st.hotovo = true; _st.zavreno = Date.now(); lsSet(_st); }
-        if (_timer) { clearInterval(_timer); _timer = null; }
+        if (_timer) { (window.AG && AG.clearUiInterval ? AG.clearUiInterval : clearInterval)(_timer); _timer = null; }
     }
     // Průvodce se na prvním spuštění otevře sám (viz js/tutorial-pro.js), ale jen jednou:
     // kdo ho zavřel křížkem, dostane ho příště v rozcestníku „Interaktivní návod".

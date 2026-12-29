@@ -180,6 +180,9 @@
         return true;
     }
     function consistent() {
+        // v451: body se nepodařilo přečíst (nebo se zrovna přepíná zakázka) → z toho, co v paměti
+        // CHYBÍ, se nesmí dělat smazané body. Přesně tak jeden telefon smazal zakázku celé firmě.
+        try { if (typeof window.agBodyNacteny === 'function' && !window.agBodyNacteny()) return false; } catch (e) { return false; }
         var raw = null;
         try { raw = (typeof getStoredData === 'function') ? getStoredData('arCustomPoints12') : null; } catch (e) { return false; }
         var stored = [];
@@ -240,6 +243,11 @@
     function removeLocal(id) {
         var P = points(); if (!P) return;
         var i;
+        // v451: bod smazaný kolegou jde do koše jako každý jiný — dřív ho nešlo vrátit vůbec
+        try {
+            var bod = findPt(id);
+            if (bod && window.AGKos) AGKos.pridejBod(JSON.parse(JSON.stringify(bod)), (typeof pointLines !== 'undefined' ? pointLines : []).filter(function (l) { return l && (l.aId === id || l.bId === id); }), pid());
+        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cloud-sync:kos'); }
         for (i = P.length - 1; i >= 0; i--) { if (P[i] && String(P[i].id) === id) P.splice(i, 1); }
         try {
             if (typeof arPoints !== 'undefined' && Array.isArray(arPoints)) {
@@ -430,6 +438,27 @@
         return out;
     }
 
+    // v451 DRUHÁ POJISTKA: naráz zmizelo hodně bodů. Může to být úmysl, ale i poškozená zakázka.
+    // Než se smažou i kolegům, zeptáme se. Když člověk řekne ne, body se stáhnou zpátky ze serveru.
+    var _potvrzeno = {}, _ptam = false;
+    function podezreleMazani(st, chg) {
+        var maz = chg.filter(function (c) { return c.deleted; }).length, znam = 0;
+        for (var id in st.known) { if (Object.prototype.hasOwnProperty.call(st.known, id) && !st.known[id].del) znam++; }
+        return maz > 20 && maz > znam * 0.3;
+    }
+    function zeptejSe(p, st, chg) {
+        if (_ptam) return; _ptam = true;
+        var maz = chg.filter(function (c) { return c.deleted; });
+        var q = window.agConfirm ? agConfirm({ title: 'Smazat body i kolegům?', danger: true, okText: 'Smazat všem', cancelText: 'Vrátit body',
+            message: T('Z téhle zakázky v telefonu ubylo {n} bodů. Mají zmizet i ostatním ve firmě?', { n: maz.length }) }) : Promise.resolve(false);
+        q.then(function (ano) {
+            _ptam = false;
+            if (ano) _potvrzeno[p] = Date.now();
+            else { var s = loadSt(p); maz.forEach(function (c) { delete s.known[c.id]; }); s.since = 0; saveSt(p, s); }
+            syncNow(true);
+        });
+    }
+
     // ------------------------------------------------------------------
     // synchronizační cyklus: napřed PULL (kvůli počátečnímu slévání a převzetí
     // id duplicit), pak PUSH lokálních změn
@@ -483,6 +512,7 @@
         if (pid() !== p || !ready() || !consistent()) return Promise.resolve(false);
         var chg = localChanges(st);
         if (!chg.length) return Promise.resolve(true);
+        if (podezreleMazani(st, chg) && !(Date.now() - (_potvrzeno[p] || 0) < 600000)) { zeptejSe(p, st, chg); return Promise.resolve(false); }
         var batch = chg.slice(0, PUSH_BATCH);
         var body = {
             job: job,
@@ -656,6 +686,7 @@
     window.AGCloudSync = {
         syncNow: function () { syncNow(true); },
         enabled: function () { return enabled(pid()); },
-        jobKey: function () { return jobKey(pid()); }
+        jobKey: function () { return jobKey(pid()); },
+        _test: { localChanges: localChanges, consistent: consistent, podezreleMazani: podezreleMazani }
     };
 })();

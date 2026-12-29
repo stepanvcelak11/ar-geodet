@@ -727,11 +727,12 @@
             var caste = document.getElementById('set-caste');
             if (caste) {
                 var r = document.createElement('div');
-                r.className = 'st-row'; r.id = 'agd-set-row'; r.setAttribute('data-ns-keep', '');
-                r.innerHTML = '<span class="st-lab">' + esc(T('Úvodní obrazovka Domů')) + '<small>' + esc(T('výběr zakázky, počasí a sdílení po spuštění appky')) + '<br><span id="agd-set-diag"></span></small>'
-                    + '<select id="agd-set-rezim" aria-label="' + esc(T('Kdy ukázat Domů')) + '" style="margin-top:6px;min-height:36px;"><option value="vzdy">' + esc(T('při každém spuštění')) + '</option><option value="chytre">' + esc(T('jen ráno a po pauze')) + '</option></select></span>'
-                    + '<span style="display:flex;align-items:center;gap:10px;"><button type="button" class="st-seg-b" id="agd-set-open">' + esc(T('Otevřít')) + '</button>'
-                    + '<label class="st-sw"><input type="checkbox" id="agd-set-auto"><span class="st-sw-face"></span></label></span>';
+                r.className = 'st-row'; r.id = 'agd-set-row'; r.style.flexWrap = 'wrap'; r.setAttribute('data-ns-keep', '');
+                r.innerHTML = '<span class="st-lab" style="flex:1 1 0;min-width:0;">' + esc(T('Úvodní obrazovka Domů')) + '<small>' + esc(T('výběr zakázky, počasí a sdílení po spuštění appky')) + '<br><span id="agd-set-diag"></span></small></span>'
+                    + '<span style="display:flex;align-items:center;gap:10px;"><button type="button" class="btn btn-secondary" style="width:auto;margin:0;min-height:44px;padding:0 16px;" id="agd-set-open">' + esc(T('Otevřít')) + '</button>'
+                    + '<label class="st-sw"><input type="checkbox" id="agd-set-auto"><span class="st-sw-face"></span></label></span>'
+                    // na vlastním řádku: vedle tlačítka Otevřít se text volby uřízl
+                    + '<select id="agd-set-rezim" aria-label="' + esc(T('Kdy ukázat Domů')) + '" style="flex:1 0 100%;margin-top:6px;min-height:44px;"><option value="vzdy">' + esc(T('při každém spuštění')) + '</option><option value="chytre">' + esc(T('jen ráno a po pauze')) + '</option></select>';
                 caste.insertBefore(r, caste.firstChild);
                 r.querySelector('#agd-set-open').addEventListener('click', function () {
                     try { document.getElementById('settings-modal').style.display = 'none'; } catch (e) { swallow(e, 'setClose'); }
@@ -755,13 +756,13 @@
     }
     function synchronizujNastaveni() {
         var cb = document.getElementById('agd-set-auto'); if (cb) cb.checked = st.auto;
-        var sel = document.getElementById('agd-set-rezim'); if (sel) { sel.value = st.rezim; sel.disabled = !st.auto; }
+        var sel = document.getElementById('agd-set-rezim'); if (sel) { sel.value = st.rezim; sel.disabled = !st.auto; sel.style.display = st.auto ? '' : 'none'; }
         // diagnostika: kdy se Domů naposledy ukázal / proč ne (agDomovDuvod_v1)
         var dg = document.getElementById('agd-set-diag');
         if (dg) {
             var d = null; try { d = JSON.parse(localStorage.getItem('agDomovDuvod_v1') || 'null'); } catch (e) { d = null; }
             var kdy = d && d.ts ? new Date(d.ts).toLocaleString(loc(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-            dg.textContent = !d ? '' : (d.ukazano ? T('naposledy ukázáno {k}', { k: kdy }) : T('naposledy neukázáno {k}: {d}', { k: kdy, d: T(d.duvod || '?') }));
+            dg.textContent = !d || !st.auto ? '' : (d.ukazano ? T('naposledy ukázáno {k}', { k: kdy }) : T('naposledy neukázáno {k}: {d}', { k: kdy, d: T(d.duvod || '?') }));
         }
     }
 

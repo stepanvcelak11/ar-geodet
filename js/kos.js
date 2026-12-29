@@ -28,7 +28,10 @@
 
     function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
     function save(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
-    function purge() { var now = Date.now(); var list = load().filter(function (r) { return now - r.t < TTL; }); save(list); return list; }
+    // v451: fotka a poznámka u bodu leží v databázi pod `<zakázka>_doc_<id>`. Mazala se hned se
+    // smazáním bodu, takže ji nevrátil koš ani „Vrátit zpět". Teď žije tak dlouho jako záznam v koši.
+    function smazFotky(r) { try { if (r && r.type === 'point' && r.point && typeof _idbDel === 'function') _idbDel(r.projectId + '_doc_' + r.point.id); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'kos:smazFotky'); } }
+    function purge() { var now = Date.now(); var list = load().filter(function (r) { if (now - r.t < TTL) return true; smazFotky(r); return false; }); save(list); return list; }
     function push(rec) {
         // ⚠⚠ VLASTNI IDENTITA ZAZNAMU. Driv se zaznam v kosi poznaval podle dvojice
         // (cas, typ), jenze `t` je Date.now() s rozlisenim 1 ms a hromadne mazani
@@ -39,13 +42,14 @@
         // „Vratit zpet" schvalne neukazuje (js/grafika.js).
         if (!rec.id) rec.id = 'tr' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
         var list = purge(); list.push(rec);
-        if (list.length > MAX) list = list.slice(list.length - MAX);
+        while (list.length > MAX) smazFotky(list.shift());
         // velikostni strop: zahazuj nejstarsi, dokud se kos vejde do MAX_BYTES
         try {
-            while (list.length > 1 && JSON.stringify(list).length > MAX_BYTES) list.shift();
+            while (list.length > 1 && JSON.stringify(list).length > MAX_BYTES) smazFotky(list.shift());
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'kos:push'); }
         // plna kvota: zahazuj nejstarsi, dokud se zaznam nevejde (kos nesmi blokovat mazani)
-        while (!save(list) && list.length > 1) list.shift();
+        while (!save(list) && list.length > 1) smazFotky(list.shift());
+        obnovTlacitko();
     }
 
     function esc(s) { return (window.AG && AG.esc) ? AG.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -170,20 +174,9 @@
         var projExists = typeof projects !== 'undefined' && projects.some(function (p) { return p.id === targetProj; });
         if (!projExists) targetProj = (typeof activeProjectId !== 'undefined' ? activeProjectId : 'default');
         if (typeof activeProjectId !== 'undefined' && targetProj === activeProjectId) {
-            // aktivni zakazka: rovnou do zivych struktur + prekresleni
+            // aktivni zakazka: rovnou do zivych struktur + prekresleni + zurnal (js/logika.js)
             try {
-                if (!persistentCustomPoints.some(function (p) { return p.id === rec.point.id; })) {
-                    persistentCustomPoints.push(rec.point);
-                    setStoredData('arCustomPoints12', JSON.stringify(persistentCustomPoints));
-                    arPoints.push(Object.assign({}, rec.point, { hidden: false, element: null, distElement: null }));
-                    (rec.lines || []).forEach(function (l) { if (!pointLines.some(function (x) { return x.id === l.id; })) pointLines.push(l); });
-                    if (typeof saveLines === 'function') saveLines();
-                    if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap();
-                    if (typeof renderManageList === 'function') renderManageList();
-                    if (typeof updateInfoPanel === 'function') updateInfoPanel();
-                    // #18: zapiš obnovu do žurnálu, ať auditní stopa sedí se stavem
-                    try { if (window.AGJournal) window.AGJournal.commit({ op: 'restore', id: rec.point.id, after: rec.point, origin: (rec.point.prov && rec.point.prov.origin) || null }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'kos:restorePoint'); }
-                }
+                agVlozZpet([rec.point], rec.lines || []);
                 toast(T(projExists ? 'Bod #{n} obnoven.' : 'Bod #{n} obnoven (do aktuální zakázky — původní už neexistuje).', { n: rec.point.name }));
             } catch (e) { toast('Obnova bodu se nezdařila.'); }
             done();
@@ -235,8 +228,8 @@
         if (!el) {
             el = document.createElement('div');
             el.className = 'modal-overlay'; el.id = 'trash-modal'; el.style.zIndex = '100005';
-            el.innerHTML = '<div class="modal-content"><h3 style="color:var(--accent); margin-top:0;"><svg class="icon"><use href="#i-trash"/></svg> Koš</h3>'
-                + '<p style="font-size:calc(12px * var(--ag-font-scale, 1)); opacity:0.7; margin:4px 0 10px;">Smazané zakázky a body tu zůstávají 30 dní: body, spojnice, zápisníky a nastavení zakázky. <b>Fotky a hlasovky u bodů koš nedrží</b> — ty se smazáním ztratí nadobro. Stažené úřední body se do koše neukládají (dají se stáhnout znovu).</p>'
+            el.innerHTML = '<div class="modal-content"><h3 style="color:var(--accent); margin-top:0;"><svg class="icon"><use href="#i-trash"/></svg> <span>Smazané</span></h3>'
+                + '<p style="font-size:calc(12px * var(--ag-font-scale, 1)); opacity:0.7; margin:4px 0 10px;">Smazané zakázky a body tu zůstávají 30 dní: body, spojnice, zápisníky a nastavení zakázky. U smazaného bodu se vrátí i fotky a poznámka. <b>U celé zakázky se fotky nevrátí.</b> Stažené úřední body si appka stáhne znovu.</p>'
                 + '<div class="modal-body" id="trash-list"></div>'
                 + '<button class="btn btn-secondary" style="margin-top:12px; width:100%;" onclick="document.getElementById(\'trash-modal\').style.display=\'none\'">Zavřít</button></div>';
             document.body.appendChild(el);
@@ -257,7 +250,7 @@
             row.className = 'cp-item';
             row.innerHTML = '<div style="flex:1; min-width:0;"><div class="cp-title">' + title + '</div>'
                 + '<div class="cp-coords">' + T('smazáno {w}', { w: when }) + (rec.type === 'point' && rec.lines && rec.lines.length ? ' · ' + T('+{n} spojnic', { n: rec.lines.length }) : '') + '</div></div>'
-                + '<div class="cp-actions"><button class="cp-btn cp-btn-edit" title="Obnovit" aria-label="Obnovit bod z koše"><svg class="icon"><use href="#i-download"/></svg></button>'
+                + '<div class="cp-actions"><button class="cp-btn cp-btn-edit" style="width:auto;padding:0 14px;font-weight:700;">' + T('Vrátit zpět') + '</button>'
                 + '<button class="cp-btn cp-btn-delete" title="Smazat trvale" aria-label="Smazat bod natrvalo"><svg class="icon"><use href="#i-trash"/></svg></button></div>';
             row.querySelector('.cp-btn-edit').addEventListener('click', function () {
                 var fin = function () { removeRec(rec); render(); };
@@ -266,7 +259,7 @@
             row.querySelector('.cp-btn-delete').addEventListener('click', function () {
                 agAsk('Smazat trvale? Tohle už vrátit nepůjde.', { title: 'Smazat z koše', okText: 'Smazat trvale', danger: true }).then(function (ok) {
                     if (!ok) return;
-                    removeRec(rec); render();
+                    smazFotky(rec); removeRec(rec); render();
                 });
             });
             box.appendChild(row);
@@ -283,7 +276,38 @@
             if (r.type === 'point') return !(r.point && rec.point && r.point.id === rec.point.id);
             return r.projectId !== rec.projectId;
         }));
+        obnovTlacitko();
     }
+
+    // „Smazané (N)" v Mých bodech: jediná cesta do koše v Základu (Nástroje tam nejsou).
+    function obnovTlacitko() {
+        var b = document.getElementById('mng-smazane'); if (!b) return;
+        var n = load().length;
+        b.style.display = n ? '' : 'none';
+        b.lastChild.textContent = T('Smazané ({n})', { n: n });
+    }
+    function vlozTlacitko() {
+        var list = document.getElementById('manage-list');
+        if (!list || !list.parentNode || document.getElementById('mng-smazane')) return;
+        var b = document.createElement('button');
+        b.type = 'button'; b.id = 'mng-smazane'; b.className = 'btn btn-secondary';
+        b.style.cssText = 'width:100%; margin-top:10px; flex:none;';
+        b.innerHTML = '<svg class="icon"><use href="#i-trash"/></svg> <span></span>';
+        b.addEventListener('click', show);
+        list.parentNode.insertBefore(b, list.nextSibling);
+        obnovTlacitko();
+    }
+
+    // zakázku nebo bod vrátil někdo jiný („Vrátit zpět"): záznam z koše pryč, fotky nechat
+    window.AGKos = {
+        otevri: show,
+        zapomen: function (typ, id) {
+            save(load().filter(function (r) { return !(r.type === typ && (typ === 'point' ? (r.point && r.point.id === id) : r.projectId === id)); }));
+            obnovTlacitko();
+        },
+        // bod smazaný jinde (kolega ve firmě): do koše taky, ať jde vrátit
+        pridejBod: function (bod, cary, projectId) { push({ type: 'point', t: Date.now(), projectId: projectId, point: bod, lines: cary || [], odJinud: 1 }); }
+    };
 
     // Koš BÝVAL položkou menu „Více". Přesunut do Nástrojů: „Více" má být o aplikaci
     // (návod, o aplikaci, sdílení, offline), zatímco obnova smazaného bodu je práce
@@ -300,7 +324,7 @@
     }
 
     function init() {
-        wrapDeletePoint(); wrapDeleteProject(); injectMenuBtn(); purge();
+        wrapDeletePoint(); wrapDeleteProject(); injectMenuBtn(); purge(); vlozTlacitko();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();

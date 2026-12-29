@@ -193,7 +193,7 @@ async def test_kos(ctx):
     print('   dialog:', st.get('dialog'))
     ok('A1 smazalo se vsech 25 vybranych bodu', st.get('pred') == 25 and st.get('po') == 0,
        {'pred': st.get('pred'), 'po': st.get('po'), 'tlacitko': st.get('tlacitko')})
-    ok('A1b dialog slibuje obnovu z kose', 'koše' in (st.get('dialog') or ''), st.get('dialog'))
+    ok('A1b dialog slibuje obnovu z kose', 'Smazané' in (st.get('dialog') or ''), st.get('dialog'))
     ok('A2 v kosi jsou VSECHNY smazane body (drive jen poslednich 15)',
        st.get('vKosi') == 25, {'vKosi': st.get('vKosi')})
     ok('A3 v kosi je i PRVNI smazany bod (ten drive vypadl)',

@@ -235,6 +235,19 @@
                 var p = arr[arr.length - 1];
                 if (!p || p._agRefShifted) return ret;             // idempotence
                 if (typeof p.lat !== 'number' || typeof p.lng !== 'number') return ret;
+                // ⚠ v451: oprava patří jen bodu změřenému TOUHLE GPS. Dřív se přičetla i k souřadnicím
+                // opsaným z papíru (přesný bod se uložil o metry vedle) a běžela i společně s lokalizací.
+                var puvod = String((p.prov && p.prov.origin) || '');
+                if (puvod.indexOf('gps') !== 0) return ret;
+                if (window.AGLocalize && window.AGLocalize.active) return ret;
+                if (!s.live) {
+                    var lm = limity(s), stari = s.t ? Date.now() - s.t : 0;
+                    var daleko = (s.lat != null && s.lng != null && isFinite(s.lat) && isFinite(s.lng)) ? planarDist(s.lat, s.lng, p.lat, p.lng) : 0;
+                    if (stari > lm.maxAge || daleko > lm.maxDist) {
+                        toastSafe(tr('Oprava GPS už neplatí ({d}). Bod je uložený bez ní.', { d: stari > lm.maxAge ? Math.round(stari / 60000) + ' min' : Math.round(daleko) + ' m' }));
+                        return ret;
+                    }
+                }
 
                 // ŽIVÝ POSUN (src 'mapa' s live): fixy už posunula logika.js, průměr je posunutý →
                 // podruhé NEPŘIČÍTAT, jen zapsat původ (karta důvěry bodu)
@@ -253,20 +266,6 @@
                         p.refShift.dh = s.dh;
                     }
                 } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ref-calibration:wrapped:dh'); }
-
-                // EXPIRACE: konstantní posun platí jen krátce a blízko ref. bodu. Mimo meze
-                // varuj (posun neblokujeme — uživatel může vědět, co dělá).
-                try {
-                    var ageMin = s.t ? (Date.now() - s.t) / 60000 : null;
-                    var farM = (isFinite(s.lat) && isFinite(s.lng)) ? planarDist(s.lat, s.lng, p.lat, p.lng) : null;
-                    var lim = limity(s);
-                    if ((ageMin != null && ageMin > lim.maxAge / 60000) || (farM != null && farM > lim.maxDist)) {
-                        var det = [];
-                        if (ageMin != null) det.push(Math.round(ageMin) + ' min');
-                        if (farM != null) det.push(tr('{m} m od ref. bodu', { m: Math.round(farM) }));
-                        toastSafe(tr('⚠ Ref-kalibrace zastaralá/daleko ({det}) — přesnost posunu klesá, změř referenční bod znovu.', { det: det.join(', ') }));
-                    }
-                } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ref-calibration:wrapped'); }
 
                 // zrcadlo v arPoints (twin se stejným id), pokud existuje
                 try {

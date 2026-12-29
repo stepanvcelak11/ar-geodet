@@ -70,7 +70,7 @@ async def beh(url):
         n = await page.evaluate("({n: AGMrizka.N(50.08, 14.42), g: GeoCore.geoidUndulation(50.08, 14.42)})")
         ok('S2 vyska podle CR-2005: Praha 44,91 m', abs(n['n'] - 44.91) < 0.02 and abs(n['g'] - n['n']) < 0.001, n)
 
-        await page.evaluate("document.querySelector('#agg-look, #start-btn') && (document.querySelector('#agg-look') || document.querySelector('#start-btn')).click()")
+        await page.get_by_role('button', name='Začít bez účtu').click()
         await page.wait_for_function("typeof appStarted !== 'undefined' && appStarted && window.AGFixRaw", timeout=30000)
         f = await page.evaluate("""([la, lo]) => ({ e: (AGFixRaw.lng - lo) * 111320 * Math.cos(la * Math.PI / 180), n: (AGFixRaw.lat - la) * 111320,
             rtk: AGMrizka.deska(la, lo, 0.03), usa: AGMrizka.deska(40, -100, 4) })""", [LAT, LNG])

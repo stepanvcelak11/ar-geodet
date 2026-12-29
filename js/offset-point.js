@@ -103,7 +103,7 @@
             .map(function (p) { return { p: p, d: (typeof userLat !== 'undefined' && userLat != null) ? getDistance(userLat, userLng, p.lat, p.lng) : null }; })
             .sort(function (a, b) { return (a.d == null || b.d == null) ? 0 : a.d - b.d; });
         sel.innerHTML = list.map(function (x) {
-            return '<option value="' + x.p.id + '">#' + x.p.name + (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '') + '</option>';
+            return '<option value="' + x.p.id + '">#' + AG.esc(x.p.name) + (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '') + '</option>';
         }).join('');
         if (list.length && _basePointId == null) _basePointId = list[0].p.id;
         if (_basePointId != null) sel.value = _basePointId;

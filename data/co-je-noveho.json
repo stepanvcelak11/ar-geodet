@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 451,
+   "datum": "2026-12-29",
+   "nadpis": "Body se neztratí a appka neskrývá, co neví",
+   "body": [
+    "<b>Body jsou v bezpečí:</b> smazané jdou 30 dní vrátit (Mé body → Smazané), i když jsi jich smazal víc najednou. Neztratí se ani při plném telefonu, dvou otevřených oknech nebo výpadku paměti.",
+    "<b>Po ztrátě GPS</b> appka přestane ukazovat starou přesnost. Řekne, jak dlouho je bez signálu, a vzdálenost v kartě označí jako „od posledního místa“.",
+    "<b>Souřadnice v cizině</b> se uloží do souboru i s názvem systému a po načtení sednou přesně, i na hranici pásem.",
+    "<b>Kontrola kompasu podle Slunce a Severky</b> zase funguje.",
+    "Zálohy a soubory od jiných lidí jsou bezpečnější a mapa zabere v telefonu méně místa."
+   ]
+  },
+  {
    "v": 450,
    "datum": "2026-12-29",
    "nadpis": "Navigace v kapse, značky terénu a celý svět",

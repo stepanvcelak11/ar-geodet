@@ -151,7 +151,7 @@ async def beh(url):
         await page.evaluate("() => { const b = [...document.querySelectorAll('#manage-modal button')].find(b => b.textContent.trim() === 'Vybrat'); b && b.click(); }")
         await page.wait_for_timeout(700)
         vis = await page.evaluate(VIS_TEXTS)
-        ok('T2 Body: koš = Nástroje → Zaznamenat → Obnovit smazaný bod', any('Nástroje → Zaznamenat → Obnovit smazaný bod' in t for t in vis) and not any('Více → Koš' in t for t in vis), [t for t in vis if 'koš' in t][:2])
+        ok('T2 Body: smazané body jsou v Mé body → Smazané', any('tlačítkem Smazané pod seznamem' in t for t in vis) and not any('Více → Koš' in t for t in vis), [t for t in vis if 'koš' in t][:2])
         await page.evaluate("() => { document.getElementById('manage-modal').style.display = 'none'; }")
         # T2 — Nástroje: záložka Další nástroje
         await page.evaluate("() => document.getElementById('dock-nastroje-btn').click()")

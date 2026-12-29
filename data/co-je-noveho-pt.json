@@ -2,6 +2,18 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 451,
+     "datum": "2026-12-29",
+     "nadpis": "Os pontos não se perdem e a app admite o que não sabe",
+     "body": [
+      "<b>Os pontos estão seguros:</b> os eliminados podem ser recuperados durante 30 dias (Os meus pontos → Eliminados), mesmo que tenhas eliminado vários de uma vez. Resistem a um telemóvel cheio, a duas janelas abertas ou a uma falha de memória.",
+      "<b>Ao perder o GPS</b> a app deixa de mostrar a precisão antiga. Diz há quanto tempo está sem sinal e marca a distância na ficha como «do último local».",
+      "<b>As coordenadas no estrangeiro</b> são guardadas no ficheiro com o nome do sistema e, ao carregar, coincidem com exatidão, também no limite de fusos.",
+      "<b>A verificação da bússola pelo Sol e pela Estrela Polar</b> voltou a funcionar.",
+      "As cópias de segurança e os ficheiros de outras pessoas são mais seguros e o mapa ocupa menos espaço no telemóvel."
+     ]
+    },
+    {
      "v": 450,
      "datum": "2026-12-29",
      "nadpis": "Navegação no bolso, sinais do terreno e o mundo inteiro",

@@ -452,6 +452,9 @@
         var dist = distTo(pt);
         d.textContent = (dist == null) ? '— m' : (dist < 10 ? n2(dist) : (dist < 1000 ? n1(dist) + ' m' : (dist / 1000).toFixed(1).replace('.', ',') + ' km'));
         if (dist != null && dist < 10) d.textContent += ' m';
+        // bez čerstvé GPS se vzdálenost počítá od posledního známého místa — říct to
+        var fs = window.agFixState ? agFixState() : null, sm = d.nextElementSibling, od = _T(fs && fs.state === 'lost' && !(window.AGManualPos && AGManualPos.active) ? 'od posledního místa' : 'od tebe');
+        if (sm && sm.textContent !== od) sm.textContent = od;
     }
 
     // sousedé: max 5 do 150 m, jinak 3 nejbližší do 500 m; parcely z klíče agCadastreParcels
@@ -775,7 +778,7 @@
             try { fillDev(_pt); fillDist(_pt); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'karta-bodu:start'); }
         }, 500);
     }
-    function stop() { if (TIMER) { clearInterval(TIMER); TIMER = null; } }
+    function stop() { if (TIMER) { (window.AG && AG.clearUiInterval ? AG.clearUiInterval : clearInterval)(TIMER); TIMER = null; } }
 
     // ---- napojení na appku ---------------------------------------------------------------
     // „Zvýraznit" v původní liště karty přejmenujeme — dělá navigaci, ne zvýraznění

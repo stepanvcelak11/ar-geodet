@@ -279,7 +279,7 @@
 
         if (_busy && !p) { b.innerHTML = '<h2>Verze Pro</h2><p class="agk-pod">Načítám ceník…</p>'; return; }
         if (!p) {
-            h.push('<p class="agk-pod">' + (muzeServer() ? T('Ceník se načte, až bude signál.') : T('Ceník se načte, až bude signál a budeš přihlášený.')) + '</p>');
+            h.push('<p class="agk-pod">' + T('Pro je zdarma na požádání: Nastavení → Napsat autorovi.') + '</p>');
             h.push('<p class="agk-pozn">Máš klíč Pro od autora? Opiš ho v kartě Verze Pro — funguje i bez signálu.</p>');
             h.push('<div class="agk-rada"><button type="button" id="agk-znovu">Zkusit znovu</button><button type="button" id="agk-zavri">Zavřít</button></div>');
             b.innerHTML = h.join(''); wire(b); return;
@@ -331,7 +331,7 @@
         if (!maPro() && z.dni && !z.pouzita)
             h.push('<button type="button" class="agk-zk" id="agk-zkouska"' + (_busy ? ' disabled' : '') + '>' + T('Vyzkoušet Pro na {n} dny zdarma', { n: z.dni }) + '</button>');
         if (!p.zapnuto) {
-            h.push('<p class="agk-pozn">Platba QR kódem se teprve připravuje. Zatím napiš autorovi (Nástroje → Napsat autorovi) a Pro dostaneš klíčem.</p>');
+            h.push('<p class="agk-pozn">Platba QR kódem se teprve připravuje. Zatím napiš autorovi (Nastavení → Napsat autorovi) a Pro dostaneš klíčem.</p>');
         } else {
             h.push('<label class="agk-souhlas"><input type="checkbox" id="agk-souhlas"><span>Souhlasím s <a href="' + PODMINKY + '" target="_blank" rel="noopener">obchodními podmínkami</a> a s tím, že se Pro zapne hned po připsání platby — tím zaniká právo odstoupit od smlouvy do 14 dnů.</span></label>');
         }

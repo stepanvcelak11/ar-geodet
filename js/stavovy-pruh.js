@@ -131,8 +131,8 @@
         var age = _lastFixTs ? (Date.now() - _lastFixTs) : null;
         if (age != null && age > 30000) return { c: 'red', t: 'GPS ztracena', d: T('Poslední fix před {n} s.', { n: Math.round(age / 1000) }), a: 'Signál se ztratil — vyjdi zpod střechy/stromů a počkej na nový fix.' };
         if (acc <= 5 && (age == null || age <= 12000)) return { c: 'green', t: 'GPS ' + accTxt(acc), d: T('Přesnost {a}, fix čerstvý.', { a: accTxt(acc) }), a: 'Dobré podmínky. Pro bod nech doběhnout průměrování.' };
-        if (acc <= 15) return { c: 'yellow', t: 'GPS ' + accTxt(acc), d: T('Přesnost {a}.', { a: accTxt(acc) }), a: 'Počkej 30–60 s v klidu, nebo poodejdi 5 m od zdí a aut. Pomůže i „Predikce signálu" v Nástrojích.' };
-        return { c: 'red', t: 'GPS ' + accTxt(acc), d: T('Přesnost {a} — na ukládání bodů to nestačí.', { a: accTxt(acc) }), a: 'Přesuň se na volné prostranství. Pro co nejlepší bod z telefonu použij „Brutální GPS".' };
+        if (acc <= 15) return { c: 'yellow', t: 'GPS ' + accTxt(acc), d: T('Přesnost {a}.', { a: accTxt(acc) }), a: 'Počkej 30–60 s v klidu, nebo poodejdi 5 m od zdí a aut. Budovy a stromy signál odrážejí.' };
+        return { c: 'red', t: 'GPS ' + accTxt(acc), d: T('Přesnost {a} — na ukládání bodů to nestačí.', { a: accTxt(acc) }), a: 'Přesuň se na volné prostranství. Nejlepší bod z telefonu dá Nový bod → Změřit přesněji.' };
     }
     // průměrování GPS (dřívější panel #gps-avg): {txt, detail} nebo null
     function avgInfo() {
@@ -225,9 +225,17 @@
     // průměru se značkou ⌀. Dřív živé číslo průměr PŘEPSAL: ve sbalené pilulce svítilo
     // „±0,35 m", v rozbaleném detailu „±4,2 m", a nikde nebylo vidět, že jsou to dvě
     // různé věci (okamžitá přesnost fixu × přesnost průměru z N měření).
+    // v451 STÁŘÍ JE SOUČÁST PŘESNOSTI. Po ztrátě signálu tu dál svítilo „±4,0 m", i když poloha byla
+    // minutu stará. Od 10 s číslo zšedne a řekne své stáří, od 30 s číslo zmizí úplně.
+    function stariFixu() {
+        if (window.AGManualPos && AGManualPos.active) return 0;
+        return _lastFixTs ? Date.now() - _lastFixTs : 0;
+    }
     function accHtml() {
+        var st = stariFixu(); if (st > 30000) return '<span class="ag-sp-old">' + esc(T('Bez GPS {t}', { t: pred(st) })) + '</span>';
         var acc = (typeof currentGpsAccuracy !== 'undefined' && currentGpsAccuracy) ? currentGpsAccuracy : null;
         var live = acc ? accTxt(acc) : '—';
+        if (acc && st > 10000) return '<span class="ag-sp-old">' + live + ' · ' + esc(T('před {n} s', { n: Math.round(st / 1000) })) + '</span>';
         var a = avgInfo();
         // bez živé přesnosti jen rozptyl — pomlčka před ním nic neříká a bere místo hlášce
         if (a && a.txt) return (acc ? live + '<span class="ag-sp-sep"> · </span>' : '') + '<span class="ag-sp-avg">' + a.txt + '</span>';
@@ -236,6 +244,7 @@
     // co je nejhorší a jak to pojmenovat jednou větou
     function alertFor(g, ar, d, b) {
         if (g.t === 'Poloha zakázaná') return { c: 'red', k: 'gps-zak', t: 'Poloha zakázaná' };
+        if (g.t === 'GPS ztracena') return { c: 'red', k: 'gps-ztr', t: 'GPS ztracena' };
         if (g.c === 'red') return { c: 'red', k: 'gps-r', t: 'GPS nestačí' };
         if (ar.c === 'red') return { c: 'red', k: 'ar-r', t: 'Kompas nepovolen' };
         if (d.c === 'red') return { c: 'red', k: 'data-r', t: 'Offline bez mapy' };
@@ -313,6 +322,8 @@
             '.ag-sp-dot.red{background:#fb7185;box-shadow:0 0 5px rgba(251,113,133,0.9);animation:agSpBlink 1.2s ease-in-out infinite;}',
             '@keyframes agSpBlink{0%,100%{opacity:1}50%{opacity:0.35}}',
             '.ag-sp-num{font-family:var(--font-mono,ui-monospace,Menlo,monospace);font-weight:700;color:var(--data,#e6bd76);}',
+            '.ag-sp-old{color:var(--text-muted);font-weight:600;}',
+            'body.ag-fix-lost #ag-kb-dist,body.ag-fix-lost #sheet-dist,body.ag-fix-lost #ag-kapsa-d{opacity:.45;}',
             '.ag-sp-num sup{font-size:calc(9px * var(--ag-font-scale, 1));margin-left:1px;opacity:0.7;}',
             '.ag-sp-avg{opacity:0.82;}',
             '.ag-sp-sep{opacity:0.32;}',
@@ -507,7 +518,7 @@
         // sestaveno z čísel, ne z textu uživatele. Prázdná pomlčka se ukáže, JEN když
         // vedle ní nestojí věta, která už říká totéž slovy („GPS bez fixu…").
         var accv = accHtml();
-        if (accv && !(accv === '—' && parts.length) && !(keep && _trim.acc)) parts.push('<span class="ag-sp-num ag-sp-acc">' + accv + '</span>');
+        if (accv && !((accv === '—' || stariFixu() > 30000) && parts.length) && !(keep && _trim.acc)) parts.push('<span class="ag-sp-num ag-sp-acc">' + accv + '</span>');
         var az = azHtml();
         if (az && !(keep && _trim.az)) parts.push('<span class="ag-sp-num ag-sp-az">' + az + '</span>');
         h += parts.join('<span class="ag-sp-sep">·</span>');

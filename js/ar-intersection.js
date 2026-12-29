@@ -217,7 +217,7 @@
         list.slice(0, 80).forEach(function (x) {
             var tag = (x.p.cat && x.p.cat !== 'CUSTOM') ? ' [' + x.p.cat + ']' : '';
             var dd = (x.d != null ? ' · ' + x.d.toFixed(0) + ' m' : '');
-            h += '<option value="' + x.p.id + '"' + (selId === x.p.id ? ' selected' : '') + '>#' + x.p.name + tag + dd + '</option>';
+            h += '<option value="' + x.p.id + '"' + (selId === x.p.id ? ' selected' : '') + '>#' + AG.esc(x.p.name) + tag + dd + '</option>';
         });
         return h;
     }
@@ -328,7 +328,7 @@
 
         // brána přesunu na stanovisko (před prvním krokem stanoviska, kam jsme ještě nepřišli)
         if (step.role === 'orient' && !_arrived[step.sIdx]) {
-            if (bar) bar.innerHTML = 'Přejdi a postav se přesně na <b>#' + (stPt ? stPt.name : '?') + '</b> (stanovisko ' + (step.sIdx + 1) + ').';
+            if (bar) bar.innerHTML = 'Přejdi a postav se přesně na <b>#' + AG.esc(stPt ? stPt.name : '?') + '</b> (stanovisko ' + (step.sIdx + 1) + ').';
             if (stepEl) stepEl.innerHTML = 'přesun na stanovisko ' + (step.sIdx + 1);
             if (gate) { gate.style.display = 'block'; gate.innerText = 'Jsem na #' + (stPt ? stPt.name : '') + ' → pokračovat'; }
             if (shot) shot.style.display = 'none';
@@ -345,11 +345,11 @@
         crossSvg.forEach(function (n) { if (n.getAttribute('fill') === '#34d399' || n.getAttribute('fill') === '#fbbf24') n.setAttribute('fill', isTarget ? '#fbbf24' : '#34d399'); if (n.getAttribute('stroke')) n.setAttribute('stroke', isTarget ? '#fbbf24' : '#34d399'); });
 
         if (isTarget) {
-            if (bar) bar.innerHTML = 'Stoj na <b>#' + (stPt ? stPt.name : '?') + '</b> · zaměř <b style="color:var(--warning,#fbbf24)">NEZNÁMÝ CÍL</b>'
-                + (_targetName ? ' (' + _targetName + ')' : '') + (step.sIdx > 0 ? '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">stejný bod jako z ostatních stanovisek!</span>' : '');
+            if (bar) bar.innerHTML = 'Stoj na <b>#' + AG.esc(stPt ? stPt.name : '?') + '</b> · zaměř <b style="color:var(--warning,#fbbf24)">NEZNÁMÝ CÍL</b>'
+                + (_targetName ? ' (' + AG.esc(_targetName) + ')' : '') + (step.sIdx > 0 ? '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">stejný bod jako z ostatních stanovisek!</span>' : '');
         } else {
             var dTxt = (orPt && stPt) ? ' · ' + dist2(stPt, orPt).toFixed(0) + ' m' : '';
-            if (bar) bar.innerHTML = 'Stoj na <b>#' + (stPt ? stPt.name : '?') + '</b> · zaměř známý <b>#' + (orPt ? orPt.name : '?') + '</b>' + dTxt
+            if (bar) bar.innerHTML = 'Stoj na <b>#' + AG.esc(stPt ? stPt.name : '?') + '</b> · zaměř známý <b>#' + AG.esc(orPt ? orPt.name : '?') + '</b>' + dTxt
                 + '<br><span style="opacity:.75;font-size:calc(12px * var(--ag-font-scale, 1))">orientace — srovná stanovisko</span>';
         }
         if (stepEl) stepEl.innerHTML = 'krok ' + (_capIdx + 1) + ' z ' + _steps.length + ' · stanovisko ' + (step.sIdx + 1);

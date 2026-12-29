@@ -373,7 +373,8 @@
         return s || 'BODY';
     }
 
-    window.exportPointsDXF = function () {
+    window.exportPointsDXF = function () { return window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu((typeof persistentCustomPoints !== 'undefined') ? persistentCustomPoints : [], exportDXF) : exportDXF(); };
+    function exportDXF() {
         if (typeof proj4 !== 'function') { agAlert({ title: 'Chybí proj4', message: 'Knihovna pro převod souřadnic se nenačetla.' }); return; }
         const pts = (typeof persistentCustomPoints !== 'undefined') ? persistentCustomPoints : [];
         const lines = (typeof pointLines !== 'undefined') ? pointLines : [];
@@ -419,7 +420,7 @@
             if (!nSkip || jak === 'abort' || jak === 'fail') return;
             agAlert({ title: 'Hotovo (s výhradou)', message: T('Export DXF vytvořen. <b>{n}</b> {co} (chybějící/neplatné souřadnice).', { n: nSkip, co: T(nSkip === 1 ? 'prvek byl přeskočen' : 'prvků bylo přeskočeno') }) });
         });
-    };
+    }
 
     function injectDxfButton() {
         // přidá tlačítko do existujícího exportního menu (manage-modal) vedle ostatních exportů

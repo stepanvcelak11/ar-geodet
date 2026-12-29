@@ -158,11 +158,11 @@
             } else {
                 // sdílené třídy .geo-data-row/.geo-label/.geo-value (style.css) — jednotný vzhled s kartou bodu
                 rows = recs.map(function (r) {
-                    var acc = (r.after && r.after.acc != null) ? (' · ±' + r.after.acc + ' m') : '';
+                    var acc = (r.after && r.after.acc != null) ? (' · ±' + AG.esc(r.after.acc) + ' m') : '';
                     var org = (r.origin && ORIG_CZ[r.origin]) || r.origin || '';
                     return '<div class="geo-data-row" style="align-items:flex-start;">'
-                        + '<span class="geo-label" style="color:var(--text-color);"><b>' + (OP_CZ[r.op] || r.op) + '</b>' + (org ? ' · ' + org : '') + acc
-                        + (r.author ? '<br><span style="color:var(--text-muted);font-size:calc(12px * var(--ag-font-scale, 1));font-weight:400;">' + r.author + '</span>' : '') + '</span>'
+                        + '<span class="geo-label" style="color:var(--text-color);"><b>' + AG.esc(OP_CZ[r.op] || r.op) + '</b>' + (org ? ' · ' + AG.esc(org) : '') + acc
+                        + (r.author ? '<br><span style="color:var(--text-muted);font-size:calc(12px * var(--ag-font-scale, 1));font-weight:400;">' + AG.esc(r.author) + '</span>' : '') + '</span>'
                         + '<span class="geo-value" style="font-weight:400;font-size:calc(12px * var(--ag-font-scale, 1));color:var(--text-muted);white-space:nowrap;">' + _fmt(r.ts) + '</span></div>';
                 }).join('');
             }

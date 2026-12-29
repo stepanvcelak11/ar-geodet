@@ -230,7 +230,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 + '</div>'
                 + '<div class="agk-body"><iframe id="agk-frame" title="Katastr (iKatastr.cz)" referrerpolicy="no-referrer-when-downgrade" allow="geolocation"></iframe>'
                 + '<div class="agk-off" id="agk-off"><div>Katastr potřebuje připojení k internetu — teď jsi bez signálu.</div>'
-                + '<div style="opacity:.7;font-size:.9em;">Hranice parcel do mapy i bez signálu: Nástroje → Podklady a katastr → Sbalit zakázku (před výjezdem).</div></div></div>';
+                + '<div style="opacity:.7;font-size:.9em;">Hranice parcel do mapy i bez signálu: před výjezdem ulož okolí v Nastavení → Zakázka a data → Uložit pro offline.</div></div></div>';
             document.body.appendChild(m);
             m.querySelector('#agk-zpet').onclick = closeKatastr;
             m.querySelector('#agk-ven').onclick = function () { if (m._agUrl) window.open(m._agUrl, '_blank'); };
@@ -1439,9 +1439,11 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const accAvg = accN ? (accSum / accN) : null;
             const _nP = persistentCustomPoints.length;
             const _slovoBod = (_nP === 1) ? 'bod' : ((_nP >= 2 && _nP <= 4) ? 'body' : 'bodů');
+            // V Základu se kód bodu nikde nezadává, tak na jeho chybění nemá smysl upozorňovat.
+            const _zakl = document.documentElement.classList.contains('ag-zaklad');
             sumBox.innerHTML = '<div class="mng-kpi"><b>' + _nP + '</b><span>' + _slovoBod + '</span></div>'
-                + '<div class="mng-kpi"><b>' + (accAvg == null ? '—' : '±' + accAvg.toFixed(2).replace('.', ',')) + '</b><span>průměr m</span></div>'
-                + '<div class="mng-kpi' + (noKod ? ' mng-kpi-warn' : '') + '"><b>' + noKod + '</b><span>bez kódu</span></div>';
+                + (_zakl && accAvg == null ? '' : '<div class="mng-kpi"><b>' + (accAvg == null ? '—' : '±' + accAvg.toFixed(2).replace('.', ',')) + '</b><span>průměr m</span></div>')
+                + (_zakl && noKod === _nP ? '' : '<div class="mng-kpi' + (noKod ? ' mng-kpi-warn' : '') + '"><b>' + noKod + '</b><span>bez kódu</span></div>');
             listDiv.appendChild(sumBox);
 
             // listovaci panel: hledani + razeni + rezim vyberu (hromadne operace)
@@ -1631,7 +1633,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const box = document.createElement('div'); box.className = 'mng-actions';
             const canHelmert = !!(window.AGLocalize && AGLocalize.active);
             box.innerHTML = '<div class="mng-actions-head">Vybráno: <b id="mng-count">' + _mngSel.size + '</b>&nbsp;<button type="button" class="mng-lnk" id="mng-all">Vybrat vše</button></div>'
-                + '<p class="mng-hint">Ťukni na body v seznamu a použij akci. Smazané drží koš 30 dní (Nástroje → Zaznamenat → Obnovit smazaný bod).</p>'
+                + '<p class="mng-hint">Ťukni na body v seznamu a použij akci. Smazané jdou 30 dní vrátit tlačítkem Smazané pod seznamem.</p>'
                 + '<div class="mng-actions-btns">'
                 + '<button type="button" class="btn btn-danger" id="mng-del"><svg class="icon"><use href="#i-trash"/></svg> Smazat</button>'
                 + '<button type="button" class="btn btn-secondary" id="mng-renum">Přečíslovat</button>'
@@ -1706,6 +1708,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const ids = _mngSelectedPts().map(p => p.id);
             if (!ids.length) return agInfo('Vybrané body nejsou v aktivním hledání vidět — zruš hledání nebo vyber jiné.');
             const doIt = () => {
+                const vyber = new Set(ids), kopie = x => JSON.parse(JSON.stringify(x));
+                const zpet = kopie(persistentCustomPoints.filter(p => vyber.has(p.id))), zpetCary = kopie(pointLines.filter(l => vyber.has(l.aId) || vyber.has(l.bId)));
                 _mngSuspendRedraw = true;
                 // batch = true: zadny zapis do uloziste ani prekresleni po KAZDEM bode,
                 // vsechno se udela jednou na konci davky (flushPointsAfterBulk).
@@ -1714,13 +1718,14 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 flushPointsAfterBulk();
                 ids.forEach(id => _mngSel.delete(id));
                 drawAllMarkersOnMap(); initARMarkers();
-                // undo toast umi vratit jen POSLEDNI smazany bod — u hromadneho mazani by mátl; koš má všechny
-                if (ids.length > 1) { const ut = document.getElementById('undo-toast'); if (ut) ut.style.display = 'none'; }
                 renderManageList();
-                quickToast(TT('Smazáno {n} bodů — obnova: Nástroje → Zaznamenat → Obnovit smazaný bod (30 dní).', { n: ids.length }));
+                // v451: „Vrátit zpět" vrátí celý výběr najednou; koš ho drží dalších 30 dní
+                const hlaska = TT('Smazané body: {n}', { n: ids.length });
+                if (window.AGUndo && AGUndo.vratBody) AGUndo.toast(hlaska, () => AGUndo.vratBody(zpet, zpetCary));
+                else quickToast(hlaska);
                 if (typeof window.agVibe === 'function') agVibe(30);
             };
-            const msg = TT('Opravdu smazat {n} vybraných bodů?', { n: ids.length }) + '<br>' + TT('Obnovit je půjde 30 dní z koše (Nástroje → Zaznamenat → Obnovit smazaný bod).');
+            const msg = TT('Opravdu smazat {n} vybraných bodů?', { n: ids.length }) + '<br>' + TT('Vrátit je půjde 30 dní: Mé body → Smazané.');
             if (window.agConfirm) agConfirm({ title: 'Smazat vybrané body', message: msg, okText: 'Smazat', danger: true }).then(ok => { if (ok) doIt(); });
             else if (confirm(TT('Opravdu smazat {n} vybraných bodů?', { n: ids.length }))) doIt();
         }

@@ -166,6 +166,8 @@
     };
 
     // --- injekce tlačítka do exportního menu (vzor: kml-export.js) ---------------
+    // v451: celý soubor v jednom pásmu (viz AGSour.vJednomPasmu)
+    ['exportPointsDXF'].forEach(function (n) { var f = window[n]; if (typeof f !== 'function' || f.__pasmo) return; window[n] = function () { var a = arguments, t = this, b = (typeof persistentCustomPoints !== 'undefined') ? persistentCustomPoints : []; return window.AGSour && AGSour.vJednomPasmu ? AGSour.vJednomPasmu(b, function () { return f.apply(t, a); }) : f.apply(t, a); }; window[n].__pasmo = true; });
     function injectDxfButton() {
         var opts = document.querySelector('#manage-modal .exp-opts');
         if (!opts || document.getElementById('ag-export-dxf')) return;

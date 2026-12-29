@@ -546,7 +546,8 @@
         var body = [], texty = [], fotky = [], bezTextu = [];
         if (typeof showOfflineProgress === 'function') showOfflineProgress(0, 100, t('Čtu PDF…'), '%');
         return ensurePdf().then(function (lib) {
-            return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; });
+            return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false })   /* CVE-2024-4367: cizí PDF nesmí spouštět kód */
+                .promise; });
         }).then(function (doc) {
             var n = Math.min(doc.numPages, MAX_STRAN), i = 0;
             var dalsi = function () {

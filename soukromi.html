@@ -42,9 +42,9 @@
 
     <h2>Shrnutí</h2>
     <p><b>QTRIG nemá žádnou reklamu ani sledování třetích stran.</b> Měření — body, zakázky, fotky, nastavení —
-    zůstává uložené ve vašem zařízení (localStorage / IndexedDB prohlížeče) a samo od sebe nikam neodchází.</p>
-    <p>K používání appky je potřeba <b>účet</b> (jméno + heslo, appka vám přidělí osmiznakový kód účtu).
-    Přes server aplikace pak procházejí jen údaje popsané níže: údaje účtu, anonymní záznamy užívání, denní hlášení provozu,
+    zůstává uložené ve vašem zařízení (localStorage / IndexedDB prohlížeče). Bez účtu se nikam neposílá.</p>
+    <p><b>Účet není nutný.</b> Je potřeba pro zálohu, práci ve více telefonech, firmu a hodinky (jméno + heslo, appka vám přidělí osmiznakový kód účtu).
+    Přes server aplikace procházejí jen údaje popsané níže: údaje účtu, anonymní záznamy užívání, denní hlášení provozu,
     hlášení chyb, automatická záloha vašich bodů (lze vypnout) a to, co si sami pošlete (zpráva autorovi, synchronizace bodů ve firmě). Účet můžete
     kdykoli <a href="smazani-uctu.html">smazat</a>.</p>
 
@@ -53,7 +53,13 @@
     a k měření. Souřadnice se odešlou mimo zařízení pouze jako parametr dotazu, když si vyžádáte data od
     třetích stran (např. stažení bodů bodového pole z ČÚZK či jiného státního úřadu, mapových dat, hledání místa nebo předpovědi počasí pro okolí).
     Tyto dotazy slouží jen k vyřízení požadavku a aplikace si z nich nic neukládá mimo vaše zařízení.
-    Na server aplikace se vaše poloha neposílá.</p>
+    Na server aplikace se vaše poloha neposílá, s výjimkou funkcí, které si sami zapnete:</p>
+    <ul>
+        <li><b>poloha kolegům ve firmě</b>: vaše poslední poloha pro členy firmy, dokud je sdílení zapnuté;</li>
+        <li><b>základna DGPS</b>: poloha a opravy telefonu, který jste postavili jako základnu;</li>
+        <li><b>hodinky Garmin</b>: viz níže;</li>
+        <li><b>otevření jiné mapy</b> (iKatastr, Mapy.com, Google, Apple): bod nebo místo se předá té službě v odkazu.</li>
+    </ul>
     <p><b>Hodinky Garmin:</b> jen když si je v Nastavení sami spárujete, jde bod, ke kterému se necháte vést
     (číslo a souřadnice bodu a nastavení vibrací), přes server aplikace do vašich hodinek. Po ukončení navádění se smaže,
     nejdéle se nabízí 12 hodin. Hodinky si přes server berou i body nejbližší k místu, kde jste, a mapový podklad; jejich poloha
@@ -158,6 +164,6 @@
 
     <h2>Kontakt</h2>
     <p>Dotazy k soukromí: e-mail <a href="mailto:argeoapk@gmail.com">argeoapk@gmail.com</a>
-    nebo v appce Nástroje → Napsat autorovi.</p>
+    nebo v appce Nastavení → Napsat autorovi.</p>
 </body>
 </html>

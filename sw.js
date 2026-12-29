@@ -9,7 +9,8 @@
 //                 se stare verze maze => uzivatel po updatu dostane cerstvy kod.
 //   TILE_CACHE  â€” mapove dlazdice ulozene tlacitkem "Ulozit pro Offline". STABILNI nazev,
 //                 NEMAZE se pri updatu => update kodu nesmaze uzivateli stazene mapy.
-const SHELL_CACHE = 'argeodet-shell-v450';   // 26. 12.: trasa po cestách, vypínač hranic, hranice v Evropě, Zakázky v pravém sloupci
+const SHELL_CACHE = 'argeodet-shell-v451';   // 26. 12.: trasa po cestách, vypínač hranic, hranice v Evropě, Zakázky v pravém sloupci
+const PROHLIZENE_CACHE = 'argeodet-prohlizene-v1';   // dlazdice z prohlizeni, se stropem (js/uvolnit-misto.js ji umi smazat)
 const TILE_CACHE = 'argeodet-offline-v12'; // shodne s caches.open(...) v logika.js — nemenit
 // FONT_CACHE — vlastni pisma (fonts/*.woff2, ~209 kB). Pisma se NIKDY nemeni,
 // takze by bylo plytvani stahovat je znovu pri kazdem bumpu verze. STABILNI nazev,
@@ -41,7 +42,7 @@ const OWNER_CACHE = 'ag-vlastnik';
 // (activate nechává vše s předponou 'argeodet-mapa-'). Názvy MUSÍ sedět s js/mapa-vektor.js.
 const MAPA_CACHE = 'argeodet-mapa-v1';
 const MAPA_OFFLINE = 'argeodet-mapa-offline-v1';
-const KEEP_CACHES = [SHELL_CACHE, TILE_CACHE, FONT_CACHE, DICT_CACHE, LIB_CACHE, OWNER_CACHE, MAPA_CACHE, MAPA_OFFLINE];
+const KEEP_CACHES = [SHELL_CACHE, TILE_CACHE, FONT_CACHE, DICT_CACHE, LIB_CACHE, OWNER_CACHE, MAPA_CACHE, MAPA_OFFLINE, PROHLIZENE_CACHE];
 
 const ASSETS_TO_CACHE = [
     // >>> GENEROVANO scripts/gen_sw_assets.py — needitovat rucne
@@ -57,9 +58,9 @@ const ASSETS_TO_CACHE = [
     './icon-maskable-512.png',
     './css/fonts.css',
     './js/lib/leaflet-1.9.4.css',
-    './css/tokens.css?v=450',
-    './css/style.css?v=450',
-    './css/vylepseni.css?v=450',
+    './css/tokens.css?v=451',
+    './css/style.css?v=451',
+    './css/vylepseni.css?v=451',
     './css/pro-vzhled.css',
     './css/gps-warn.css',
     './css/compass-stability.css',
@@ -403,6 +404,41 @@ function isTile(url) {
         || url.includes('lechnerkozpont.hu/') || url.includes('ign.es/wms') || url.includes('server.arcgisonline.com/');
 }
 
+// v451 DLAZDICE PRI PROHLIZENI vs. ULOZENE PRO OFFLINE. Co si clovek ulozil tlacitkem, je
+// v TILE_CACHE a nemaze se. Dlazdice, ktere se jen mihly pri posouvani mapy, maji vlastni
+// mezipamet se stropem: drive se hromadily bez konce, a protoze prohlizec kazdou "nepruhlednou"
+// odpoved (server bez CORS) zapocita jako ~7 MB, dokazaly vycerpat misto i pro zapis bodu.
+const PROHLIZENE_MAX = 600;
+const bezCors = new Set();
+async function stahniDlazdici(req) {
+    const host = new URL(req.url).host;
+    if (!bezCors.has(host)) {
+        try { return await fetch(req.url, { mode: 'cors', credentials: 'omit' }); }   // skutecna velikost a viditelny stav
+        catch (e) { if (self.navigator && self.navigator.onLine === false) throw e; }
+    }
+    const r = await fetch(req);
+    if (r && r.type === 'opaque') bezCors.add(host);
+    return r;
+}
+let mistoTs = 0, mistoOk = true;
+async function jeMisto() {
+    if (Date.now() - mistoTs < 60000) return mistoOk;
+    mistoTs = Date.now();
+    try { const e = await self.navigator.storage.estimate(); mistoOk = !(e && e.quota) || e.quota - e.usage > 200e6; } catch (e) { mistoOk = true; }
+    return mistoOk;   // pod 200 MB maji prednost body
+}
+async function ulozProhlizenou(req, res) {
+    try {
+        if (!(await jeMisto())) return;
+        const c = await caches.open(PROHLIZENE_CACHE);
+        await c.put(req, res);
+        if (Math.random() < 0.05) {
+            const k = await c.keys(), pryc = k.length - PROHLIZENE_MAX;
+            if (pryc > 0) await Promise.all(k.slice(0, pryc).map(x => c.delete(x)));
+        }
+    } catch (e) { /* plno: dlazdice se priste stahne znovu */ }
+}
+
 // Predchozi verze shellu (argeodet-shell-v211 pri instalaci v212). Slouzi jako
 // ZALOHA pri instalaci: kdyz nejde sit, vezmeme starou kopii souboru misto zadne.
 async function previousShellCaches() {
@@ -593,16 +629,20 @@ self.addEventListener('fetch', event => {
                 // minuly a offline skoncily jako net::ERR_FAILED — appka se ze zkratky
                 // bez signalu VUBEC neotevrela. Obsah index.html je na query nezavisly
                 // (parametr ctou az js/shortcuts.js a js/ucty.js z location.search).
+                // ⚠ v451: NIC NEOBNOVOVAT NA POZADI. Stranka z mezipameti patri ke stejne verzi
+                // kodu. Drive se pri kazdem otevreni stahla cerstva a ulozila ke STAREMU kodu, takze
+                // kdo cekal na vydani (brzda), mel od druheho startu novou stranku se starym
+                // JavaScriptem. O novou verzi se stara instalace noveho workeru.
                 caches.match(event.request, { ignoreSearch: true }).then(cached => {
-                    const network = fetch(event.request).then(response => {
+                    if (cached) return cached;
+                    return fetch(event.request).then(response => {
                         if (response && response.ok) {
                             const clone = response.clone();
                             // klic BEZ query, at se v cache nekupi ./index.html?firma=XXXX
                             caches.open(SHELL_CACHE).then(cache => cache.put('./index.html', clone));
                         }
                         return response;
-                    }).catch(() => cached);
-                    return cached || network;
+                    });
                 })
             );
             return;
@@ -637,6 +677,17 @@ self.addEventListener('fetch', event => {
                 return response;
             }))
         );
+        return;
+    }
+
+    // hledani mist: odpoved plati ted, ne napořád (a adresy, ktere clovek hledal, tu nemaji co lezet)
+    if (url.includes('photon.komoot.io') || url.includes('nominatim.openstreetmap.org')) return;
+    // dlazdice map; nacrty bodu (dataz, bodovapole) zustavaji natrvalo ve vetvi niz
+    if (isTile(url) && !/(dataz|bodovapole)\.cuzk/.test(url)) {
+        event.respondWith(caches.match(event.request).then(c => c || stahniDlazdici(event.request).then(r => {
+            if (r && (r.ok || r.type === 'opaque')) event.waitUntil(ulozProhlizenou(event.request, r.clone()));
+            return r;
+        })).catch(() => Response.error()));
         return;
     }
 
