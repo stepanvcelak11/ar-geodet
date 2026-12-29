@@ -150,7 +150,7 @@ Typy dat (vše *shromažďováno*, nic *sdíleno s třetími stranami*, účel v
 | Osobní údaje | Jméno | povinné | jméno, které si člověk zvolí při založení účtu (nemusí být pravé) |
 | Osobní údaje | Jiné info (kontakt) | volitelné | telefon/e-mail, jen když si ho sám vyplní |
 | Aktivita v aplikaci | Interakce v aplikaci | povinné | které nástroje se otevřely, kolik bodů přibylo — bez souřadnic |
-| Aktivita v aplikaci | Jiný obsah vytvořený uživatelem | volitelné | **záloha bodů, zakázek a nastavení do účtu** (od 25. 9. 2026 automaticky, jde vypnout), zprávy autorovi, hodnocení, body ve firmě při synchronizaci |
+| Aktivita v aplikaci | Jiný obsah vytvořený uživatelem | volitelné | **záloha bodů, zakázek a nastavení do účtu** (od 25. 9. 2026 automaticky, jde vypnout), zprávy autorovi, hodnocení, body ve firmě při synchronizaci, od v450 bod, ke kterému se jde, když si člověk spáruje hodinky Garmin (po ukončení se smaže) |
 | Informace a výkon aplikace | Protokoly chyb | povinné | text chyby, verze appky, druh telefonu |
 | Informace a výkon aplikace | Jiné údaje o výkonu aplikace | volitelné | model telefonu + přesnosti z Terénní zkoušky, anonymně, jde vypnout (Moje přesnost) |
 | Zařízení nebo jiné ID | ID zařízení | povinné | anonymní identifikátor odvozený z prohlížeče; **denní hlášení provozu** od v427 — náhodný kód zařízení vytvořený appkou + verze, tarif, jazyk, systém a kód účtu jednou denně (jde vypnout v Nastavení → Účet → Soukromí; soukromi.html#hlaseni) |

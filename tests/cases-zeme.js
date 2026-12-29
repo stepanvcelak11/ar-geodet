@@ -49,7 +49,7 @@
             var chyby = [];
             REF.forEach(function (r) { if (r[0] === 'XX') return; var k = S.urciZemi(r[2], r[3]); if (k !== r[0]) chyby.push(r[1] + ' -> ' + k); });
             assert(!chyby.length, 'spatne urcene: ' + chyby.join(', '));
-            assert(S.urciZemi(40.7128, -74.0060) === null, 'New York nema byt v zadne evropske zemi');
+            assert(S.urciZemi(40.7128, -74.0060) === 'XX', 'New York ma byt „jinde na svete“ (XX), ne v zadne evropske zemi ani null');
             return REF.length - 1 + ' mest';
         });
 
@@ -141,6 +141,38 @@
             return udalosti + ' udalosti';
         });
 
+        // CELY SVET (v450): reference z PROJ 9 (pyproj), EPSG 326xx / 327xx
+        t('svet: 8 mest mimo Evropu — zeme XX, UTM proti PROJ do 2 cm, tam a zpet, geoid', function () {
+            var out = [];
+            [['Sydney', -33.8688, 151.2093, 32756, 334368.63, 6250948.35], ['Nairobi', -1.2921, 36.8219, 32737, 257634.50, 9857079.97],
+             ['Sao Paulo', -23.5505, -46.6333, 32723, 333287.92, 7394588.32], ['Tokyo', 35.6812, 139.7671, 32654, 388433.37, 3949290.01],
+             ['Suva', -18.1416, 178.4419, 32760, 652534.09, 7993550.56], ['Delhi', 28.6139, 77.209, 32643, 715980.29, 3167204.82],
+             ['Anchorage', 61.2181, -149.9003, 32606, 344247.21, 6790536.87], ['Longyearbyen', 78.2232, 15.6267, 32633, 514278.72, 8683355.47]].forEach(function (q) {
+                S.nastav('auto'); S.poloha(50.0875, 14.4213, true); S.poloha(q[1], q[2], true);   // z Prahy rovnou tam
+                if (S.kod() !== 'XX' && q[0] !== 'Longyearbyen') out.push(q[0] + ' zeme ' + S.kod());
+                var m = S.doMistnich(q[1], q[2]), w = S.zMistnich(m.y, m.x), d = Math.hypot(m.y - q[4], m.x - q[5]);
+                if (m.crs.epsg !== q[3] && m.crs.epsg !== 25833) out.push(q[0] + ' epsg ' + m.crs.epsg);
+                if (d > 0.02) out.push(q[0] + ' UTM vedle o ' + d.toFixed(3) + ' m');
+                if (G.getDistance(q[1], q[2], w.lat, w.lng) > 0.01) out.push(q[0] + ' zpet vedle');
+                var N = env.AGGeoid.N(q[1], q[2]); if (N == null || Math.abs(N) > 110) out.push(q[0] + ' geoid ' + N);
+            });
+            S.nastav('auto'); S.poloha(50.0875, 14.4213, true);
+            assert(S.kod() === 'CZ', 'zpet v Praze ma byt CZ'); assert(!out.length, out.join('; '));
+            return 'ok';
+        });
+
+        t('svet: souradnice bodu za hranici pasma a za rovnikem neuleti o 6°', function () {
+            var out = []; S.nastav('auto');
+            // [ja, bod]: pasmo 31/32 v Nigerii, rovnik v Keni, 180. polednik na Fidzi, DE 32/33
+            [[[9.05, 5.9995], [9.05, 6.004]], [[0.0005, 37.0], [-0.001, 37.001]], [[-0.0005, 37.0], [0.001, 37.001]], [[-16.8, 179.9995], [-16.8, -179.9990]], [[52.5, 11.9990], [52.5, 12.003]]].forEach(function (q) {
+                S.poloha(50.0875, 14.4213, true); S.poloha(q[0][0], q[0][1], true);
+                var m = S.doMistnich(q[1][0], q[1][1]), w = S.zMistnich(m.y, m.x), d = G.getDistance(q[1][0], q[1][1], w.lat, w.lng);
+                if (!(d < 0.02)) out.push(q[1].join(',') + ' -> ' + w.lat.toFixed(4) + ',' + w.lng.toFixed(4) + ' (' + Math.round(d) + ' m)');
+            });
+            S.poloha(50.0875, 14.4213, true); assert(!out.length, out.join('; '));
+            return 'ok';
+        });
+
         t('hranice: s obrysy pozna zemi u hranice (Mikulov CZ vs Poysdorf AT), bez nich bbox', function () {
             assert(S.maHranice(), 'obrysy nejsou nactene');
             S.nastav('auto');
@@ -162,7 +194,7 @@
                 var k = S.urciZemi(r[1], r[2]); if (k !== r[0]) chyby.push(r[3] + ' -> ' + k);
             });
             assert(!chyby.length, chyby.join(', '));
-            assert(S.urciZemi(37.7412, -25.6756) === null, 'Azory: ' + S.urciZemi(37.7412, -25.6756));
+            assert(S.urciZemi(37.7412, -25.6756) === 'XX', 'Azory: ' + S.urciZemi(37.7412, -25.6756));
             return 'ok';
         });
 

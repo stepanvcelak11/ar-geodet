@@ -191,6 +191,14 @@ async def beh(url):
             pal = await page.evaluate("() => AGMapaStyl.PALETY[%s].zem" % json.dumps(v))
             got = await page.evaluate("() => { var m = AGMapaVektor.mapa(); var l = m.getStyle().layers[0]; return [m.getStyle().name, l.paint['background-color']]; }")
             ok('C2 styl „%s": setStyle prosel, pozadi = paleta' % v, got and got[0].endswith(v) and got[1] == pal, got)
+        # v450: zvoleny styl prezije prepnuti Ortofoto → Mapa (drive se vratil prvni styl po startu)
+        await page.evaluate("() => AGMapaVektor.nastav({ styl: 'tisk' })")
+        await cekej(page, "AGMapaVektor.mapa() && AGMapaVektor.mapa().getStyle() && AGMapaVektor.mapa().getStyle().name.endsWith('tisk')", 20)
+        await page.evaluate("() => { agMapSetBase('ortofoto'); }")
+        await page.wait_for_timeout(400)
+        await page.evaluate("() => { agMapSetBase('osm'); }")
+        ok('C2b zvoleny styl prezije prepnuti na Ortofoto a zpet', await cekej(page, "AGMapaVektor.mapa() && AGMapaVektor.mapa().isStyleLoaded() && AGMapaVektor.mapa().getStyle().name.endsWith('tisk')", 20))
+        await page.evaluate("() => AGMapaVektor.nastav({ styl: 'den' })")
         vals = await page.evaluate("() => AGMapaStyl.VARIANTY.map(v => { var s = AGMapaStyl.vytvor(v, 'x.pmtiles'); return [v, s.layers.length, s.layers.every(l => l.id && l.type && (l.type === 'background' || (l.source === 'pm' && l['source-layer']) || l.source === 'parcely'))]; })")
         ok('C3 vsechny 3 varianty stylu maji stejne vrstvy a kazda vrstva ma zdroj', all(x[2] for x in vals) and len(set(x[1] for x in vals)) == 1 and vals[0][1] >= 20, vals)
         await page.evaluate("() => AGMapaVektor.nastav({ styl: 'auto' })")
@@ -334,36 +342,12 @@ async def beh(url):
         ok('J6 vypnuti hlidace schova pilulku', await page.evaluate("() => !document.getElementById('ag-okoli-pill').classList.contains('show') && !AGOkoli.stav()"))
         await page.evaluate("() => { AGOkoli.nastav({ zap: true }); userLat = %f; userLng = %f; }" % (LAT, LNG))
 
-        # ================= L: trasa terenem + profil (B1 + B3) ===========================
-        ok('L0 modul trasy nacteny', await cekej(page, "window.AGTrasa && AGTrasa.spocitej", 30))
-        # cil: za nejblizsi budovou (od me pres jeji stred a jeste 25 m dal), profil 5 % stoupani k vychodu
-        l1 = await page.evaluate("""() => { AGTrasa.vyskaFn = (lat, lng) => 250 + (lng - %f) * 111320 * Math.cos(%f * Math.PI / 180) * 0.05;
-            var me = { lat: %f, lng: %f }; var b = AGHrany.budovyPolygony(me.lat, me.lng, 80).map(x => { var r = x.rings[0]; var cx = 0, cy = 0; r.forEach(q => { cx += q.lng; cy += q.lat; }); return { lat: cy / r.length, lng: cx / r.length, d: AGHrany.dist(me, { lat: cy / r.length, lng: cx / r.length }) }; }).filter(x => x.d > 15).sort((a, b) => a.d - b.d)[0];
-            var m = AGHrany.mPerDeg(me.lat); var L = b.d; var ux = (b.lng - me.lng) * m.lng / L, uy = (b.lat - me.lat) * m.lat / L; var c = { lat: b.lat + uy * 25 / m.lat, lng: b.lng + ux * 25 / m.lng };
-            // cil nesmi lezet v budove — posunout, dokud neni venku
-            for (var k = 0; k < 20 && AGOkoli.vyhodnot(c.lat, c.lng).uvnitr; k++) { c = { lat: c.lat + uy * 4 / m.lat, lng: c.lng + ux * 4 / m.lng }; }
-            var p = { id: 'cil-trasa', name: 'Cil', lat: c.lat, lng: c.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-trasa';
-            var t = AGTrasa.prepocitej('test'); if (!t) return { t: null, primka: AGHrany.dist(me, c) };
-            var uvnitr = 0; for (var i = 1; i < t.body.length; i++) { var a = t.body[i - 1], q = t.body[i]; for (var s = 0.1; s < 1; s += 0.2) { var mid = { lat: a.lat + (q.lat - a.lat) * s, lng: a.lng + (q.lng - a.lng) * s }; if (AGOkoli.vyhodnot(mid.lat, mid.lng).uvnitr) uvnitr++; } }
-            return { lomu: t.body.length, delka: t.delka, primka: AGHrany.dist(me, c), uvnitr: uvnitr, ms: t.ms, bunka: t.bunka, smer: AGTrasa.smer(), primySmer: GeoCore.getBearing(me.lat, me.lng, c.lat, c.lng), zbyva: AGTrasa.zbyva() }; }""" % (LNG, LAT, LAT, LNG))
-        ok('L1 trasa za budovou: ≥ 3 lomy, zadny usek uvnitr budovy, delsi nez primka, spocitano < 3 s', l1 and isinstance(l1.get('lomu'), int) and l1['lomu'] >= 3 and l1['uvnitr'] == 0 and l1['delka'] > l1['primka'] * 1.02 and l1['ms'] < 3000, l1)
-        ok('L2 paska miri na dalsi lom (smer != primy smer o > 5°), zbyva = delka trasy', l1 and isinstance(l1.get('smer'), (int, float)) and abs(((l1['smer'] - l1['primySmer'] + 540) % 360) - 180) > 5 and abs(l1['zbyva'] - l1['delka']) < 3.0, l1)
-        await page.evaluate("() => { try { updateNavGlow && updateNavGlow(true); } catch (e) {} }")
+        # ================= L: smer k cili (pocitana trasa terenem je od v450 pryc) =====
+        await page.evaluate("() => { var p = { id: 'cil-trasa', name: 'Cil', lat: %f + 0.0008, lng: %f + 0.0006, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-trasa'; viewMode = 'map'; applyViewMode(); updateNavGlow(true); }" % (LAT, LNG))
         await page.wait_for_timeout(500)
-        l3 = await page.evaluate("() => { var n = 0, dashed = 0, popis = ''; map.eachLayer(l => { if (l instanceof L.Polyline && !(l instanceof L.Polygon)) { if (l.options.dashArray === '10,8') dashed++; if (l.options.weight === 4 && l.options.color === '#fbbf24') n++; } }); var lb = document.querySelector('.ag-cil-lbl'); return { trasy: n, primky: dashed, popis: lb && lb.textContent }; }")
-        ok('L3 v mape je cara trasy (plna) a primka k cili zmizela; popisek = delka po trase', l3 and l3['trasy'] >= 1 and l3['primky'] == 0 and l3['popis'] and ' m' in l3['popis'], l3)
-        ok('L4 profil ze vstrikovane vysky: stoupani ~5 % delky k vychodu, popisek ↑/↓', await cekej(page, "AGTrasa.trasa() && AGTrasa.trasa().profil", 20) and await page.evaluate("() => { var t = AGTrasa.trasa(), p = t.profil; var m = AGHrany.mPerDeg(t.od.lat); var dE = (t.body[t.body.length - 1].lng - t.od.lng) * m.lng; var cek = Math.max(0, dE * 0.05); return Math.abs((p.up - p.down) - dE * 0.05) < 1.5 && p.s.length >= 3 && /↑[0-9]+ ↓[0-9]+ m/.test(AGTrasa.popisek()) && AGTrasa.svgProfil(p).indexOf('<svg') === 0; }"),
-           await page.evaluate("() => { var t = AGTrasa.trasa(); return t && t.profil && { up: t.profil.up, down: t.profil.down, n: t.profil.s.length, popisek: AGTrasa.popisek() }; }"))
-        # prekazka na trase → prepocet (udalost ag:prekazky) a trasa ji obejde
-        l5 = await page.evaluate("""() => { var t = AGTrasa.trasa(); var i = Math.floor(t.body.length / 2); var q = t.body[i]; var m = AGHrany.mPerDeg(q.lat);
-            AGOkoli.pridejPrekazku({ lat: q.lat - 4 / m.lat, lng: q.lng - 4 / m.lng }, { lat: q.lat + 4 / m.lat, lng: q.lng + 4 / m.lng }, 'hromada');
-            var t2 = AGTrasa.trasa(); var venku = t2 && t2.body.every(b => !(b.lat > q.lat - 4 / m.lat && b.lat < q.lat + 4 / m.lat && b.lng > q.lng - 4 / m.lng && b.lng < q.lng + 4 / m.lng)); return { nova: t2 !== t, venku: venku, duvod: t2 && t2.duvod }; }""")
-        ok('L5 rucni prekazka na trase → prepocet a trasa ji obejde', l5 and l5['nova'] and l5['venku'] and l5['duvod'] == 'překážka', l5)
-        await page.evaluate("() => { AGTrasa.nastav({ zap: false }); }")
-        await page.evaluate("() => { try { updateNavGlow && updateNavGlow(true); } catch (e) {} }")
-        await page.wait_for_timeout(400)
-        ok('L6 vypnuti = zase primka', await page.evaluate("() => { var dashed = 0; map.eachLayer(l => { if (l instanceof L.Polyline && l.options.dashArray === '10,8') dashed++; }); return !AGTrasa.aktivni() && dashed >= 1; }"))
-        await page.evaluate("() => { AGTrasa.nastav({ zap: true }); highlightedPointId = null; AGTrasa.vyskaFn = null; }")
+        l1 = await page.evaluate("() => { var car = []; map.eachLayer(l => { if (l instanceof L.Polyline && l.options.dashArray === '10,8') car.push(l.getLatLngs().length); }); return { car: car, trasa: typeof window.AGTrasa, prepinac: !!document.getElementById('ms-trasa') }; }")
+        ok('L1 k cili vede prima carkovana cara, zadna pocitana trasa', l1 == {'car': [2], 'trasa': 'undefined', 'prepinac': False}, l1)
+        await page.evaluate("() => { highlightedPointId = null; updateNavGlow(true); arPoints.splice(arPoints.findIndex(x => x.id === 'cil-trasa'), 1); }")
 
         # ================= M: panel „Mapa" ve trech patrech (17. 9. 2026, js/mapa-panel.js) =====
         # po H (rezim „ptat") muze tik znovu otevrit dialog o hrane — vypnout a zavrit, co je otevrene
@@ -395,8 +379,8 @@ async def beh(url):
         ok('M5b karta Katastr prepina katastralni vrstvu (ctrl-active, visSettings.showKatastr)', mk and not mk['pred'] and mk['po'] and mk['vrstva'] and not mk['zpet'], mk)
         await page.evaluate("() => { AGMapaVektor.nastav({ styl: 'auto' }); AGMapaPanel.tab('vrstvy'); }")
         await page.wait_for_timeout(200)
-        m6 = await page.evaluate("() => { var rt = document.getElementById('ms-trasa'), rp = document.getElementById('ms-prekazky'); var pred = rt.classList.contains('ctrl-active'); rt.click(); var po = AGTrasa.zapnuto(); rt.click(); return { vidTrasa: !rt.hidden, pred: pred, po: po, zpet: AGTrasa.zapnuto(), prekazkyHidden: rp.hidden === !AGOkoli.prekazky().length }; }")
-        ok('M6 zalozka Vrstvy: prepinac Trasa terenem prepina AGTrasa; radek Prekazky schovany bez prekazek', m6 and m6['vidTrasa'] and m6['pred'] and not m6['po'] and m6['zpet'] and m6['prekazkyHidden'], m6)
+        m6 = await page.evaluate("() => { while ((AGOkoli.prekazky() || []).length) AGOkoli.smazPrekazku(0); AGMapaPanel.sync(); var rp = document.getElementById('ms-prekazky'); return !rp || rp.hidden; }")
+        ok('M6 zalozka Vrstvy: radek Prekazky schovany bez prekazek', m6, m6)
         m7 = await page.evaluate("""() => { var m = 1 / 111320; AGOkoli.pridejPrekazku({ lat: %f + 50 * m, lng: %f }, { lat: %f + 56 * m, lng: %f + 8 * m }, 'hromada', 'hromada'); AGMapaPanel.sync(); var rp = document.getElementById('ms-prekazky'); var vid = !rp.hidden && rp.classList.contains('ctrl-active'); rp.click(); var n = 0; map.eachLayer(l => { if (l instanceof L.Polygon && l.options.dashArray === '8,5') n++; }); var skryto = n === 0 && !AGOkoli.viditelne(); rp.click(); var n2 = 0; map.eachLayer(l => { if (l instanceof L.Polygon && l.options.dashArray === '8,5') n2++; }); AGOkoli.smazPrekazku(AGOkoli.prekazky().length - 1); return { vid: vid, skryto: skryto, zpet: n2 >= 1 }; }""" % (LAT, LNG, LAT, LNG))
         ok('M7 s prekazkou se radek ukaze, prepinac ji schova a zase ukaze', m7 and m7['vid'] and m7['skryto'] and m7['zpet'], m7)
         m8 = await page.evaluate("() => { AGMapaPanel.tab('nastroje'); var ids = ['ms-t-3d', 'ms-t-kvgps', 'ms-t-nacrt', 'ms-t-oblast'].map(i => { var b = document.getElementById(i); return b && !b.hidden && b.closest('.ms-tab') && !b.closest('.ms-tab').hidden; }); var lbl = [].map.call(document.querySelectorAll('.ms-tab[data-ms-tab=\"nastroje\"] .ms-lbl'), e => e.textContent); var prek = !!document.getElementById('btn-prekazka'); return { ids: ids, lbl: lbl, prek: prek, zk: !document.getElementById('ag-zkouska-btn') }; }")

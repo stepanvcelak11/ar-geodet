@@ -39,7 +39,12 @@
     var MGI = '+ellps=bessel +towgs84=577.326,90.129,463.919,5.137,1.474,5.297,2.4232 +units=m +no_defs';
     function tm(lon0, k, x0, y0, tail) { return '+proj=tmerc +lat_0=0 +lon_0=' + lon0 + ' +k=' + k + ' +x_0=' + x0 + ' +y_0=' + y0 + ' ' + (tail || GRS); }
     function utm(z, jih) { return '+proj=utm +zone=' + z + (jih ? ' +south' : '') + ' +datum=WGS84 +units=m +no_defs'; }
-    function utmZona(lng) { return Math.max(1, Math.min(60, Math.floor((lng + 180) / 6) + 1)); }
+    // Pásmo UTM včetně dvou úředních výjimek: jihozápad Norska (32V) a Svalbard (31X, 33X, 35X, 37X).
+    function utmZona(lng, lat) {
+        if (lat >= 56 && lat < 64 && lng >= 3 && lng < 12) return 32;
+        if (lat >= 72 && lat <= 84 && lng >= 0 && lng < 42) return lng < 9 ? 31 : (lng < 21 ? 33 : (lng < 33 ? 35 : 37));
+        return Math.max(1, Math.min(60, Math.floor((lng + 180) / 6) + 1));
+    }
 
     // CRS = { id, epsg, nazev, def, osy:[první,druhá], vychod:'y'|'x' (která z {y,x} je
     //         východní), kladne (Křovák: proj4 vrací záporné, appka drží kladné),
@@ -52,7 +57,7 @@
     var JTSK03 = { id: 'jtsk03', epsg: 8353, nazev: 'S-JTSK [JTSK03]', osy: ['Y', 'X'], vychod: null, kladne: true, cad: 'krovak',
         def: '+proj=krovak +lat_0=49.5 +lon_0=24.83333333333333 +alpha=30.28813972222222 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=485.021,169.465,483.839,7.786342,4.397554,4.102655,0 +units=m +no_defs' };
     function utmCrs(lat, lng) {
-        var z = utmZona(lng), jih = lat < 0;
+        var z = utmZona(lng, lat), jih = lat < 0;
         return { id: 'utm' + z + (jih ? 'S' : 'N'), epsg: (jih ? 32700 : 32600) + z, nazev: 'UTM ' + z + (jih ? 'S' : 'N') + ' (WGS84)', osy: ['E', 'N'], vychod: 'y', def: utm(z, jih) };
     }
     function etrsUtm(z) { return { id: 'etrs' + z, epsg: 25800 + z, nazev: 'ETRS89 / UTM ' + z + 'N', osy: ['E', 'N'], vychod: 'y', def: '+proj=utm +zone=' + z + ' ' + GRS }; }
@@ -110,7 +115,7 @@
         DK: { nazev: 'Dánsko', bbox: [54.56, 8.07, 57.75, 15.2], vyska: { nazev: 'DVR90', posun: 0 },
             crs: { id: 'dk-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(lng < 14.5 ? 32 : 33); } } },
         NO: { nazev: 'Norsko', bbox: [57.96, 4.65, 71.19, 31.08], vyska: { nazev: 'NN2000', posun: -0.01 },
-            crs: { id: 'no-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(utmZona(lng)); } } },
+            crs: { id: 'no-utm', nazev: 'ETRS89 / UTM', osy: ['E', 'N'], vychod: 'y', zona: function (lat, lng) { return etrsUtm(utmZona(lng, lat)); } } },
         SE: { nazev: 'Švédsko', bbox: [55.34, 11.11, 69.06, 24.17], vyska: { nazev: 'RH2000', posun: -0.01 },
             crs: { id: 'sweref', epsg: 3006, nazev: 'SWEREF99 TM', osy: ['N', 'E'], vychod: 'x', def: '+proj=utm +zone=33 ' + GRS } },
         FI: { nazev: 'Finsko', bbox: [59.81, 20.55, 70.09, 31.59], vyska: { nazev: 'N2000', posun: -0.01 },
@@ -229,7 +234,9 @@
             var a = (z.bbox[2] - z.bbox[0]) * (z.bbox[3] - z.bbox[1]);
             if (a < bestA) { bestA = a; best = k; }
         });
-        return best;
+        // MIMO EVROPU (v450): dřív se vrátilo null a appka zůstala v poslední zemi — v New Yorku tak
+        // ukazovala S-JTSK, Bpv a českou mapu. 'XX' = kdekoli jinde: UTM (WGS84), EGM2008, mapa světa.
+        return best || 'XX';
     }
     // nejkratší vzdálenost (m) bodu od hran obrysů země — rovinně v metrech kolem bodu
     function vzdalOdObrysu(rings, lat, lng) {
@@ -306,8 +313,23 @@
         else if (c.vychod === 'x') { e = x; n = y; }
         else { e = y; n = x; }
         var w = proj4(projId(c), 'EPSG:4326', [e, n]);
-        // pásmový systém: pásmo se vybralo podle MÉ polohy; když vstup padne jinam, přepočítat podle výsledku
-        if (c.zona) { var c2 = crsPro(z, w[1], w[0]); if (c2.id !== c.id) { w = proj4(projId(c2), 'EPSG:4326', [e, n]); } }
+        // PÁSMOVÝ SYSTÉM: číslo pásma v souřadnicích není. U hranice pásem (a u rovníku) proto patří
+        // tatáž dvojice čísel víc místům → vzít to, které leží ve svém pásmu a je nejblíž mně.
+        // (Do v449 se vstup přepočítal pásmem výsledku a bod kousek za hranicí pásma uletěl o 6°.)
+        if (z.crs.zona && _lat != null) {
+            var nej = null, nejD = Infinity;
+            [-1, 0, 1].forEach(function (i) {
+                [_lat, _lat < 0 ? 0.5 : -0.5].forEach(function (la0) {
+                    if (la0 !== _lat && Math.abs(_lat) > 9) return;   // druhá polokoule jen poblíž rovníku
+                    var lo0 = ((_lng + i * 6 + 540) % 360) - 180, ck = crsPro(z, la0, lo0), v;
+                    try { v = proj4(projId(ck), 'EPSG:4326', [e, n]); } catch (er) { return; }
+                    if (!isFinite(v[0]) || !isFinite(v[1]) || crsPro(z, v[1], v[0]).id !== ck.id) return;
+                    var dl = Math.abs(((v[0] - _lng + 540) % 360) - 180), d = Math.hypot(v[1] - _lat, dl * Math.cos(_lat * Math.PI / 180));
+                    if (d < nejD) { nejD = d; nej = v; }
+                });
+            });
+            if (nej) w = nej;
+        }
         return { lat: w[1], lng: w[0] };
     }
     // Souřadnice pro CAD/DXF: východ + sever v metrech (Křovák: x = −Y, y = −X jako doposud).

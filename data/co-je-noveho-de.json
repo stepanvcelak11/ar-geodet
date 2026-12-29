@@ -2,11 +2,22 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Navigation in der Tasche, Geländezeichen und die ganze Welt",
+     "body": [
+      "<b>Navigation in der Tasche:</b> Handy einstecken und losgehen. Es vibriert einmal, wenn du weggehst, zweimal schräg, dreimal direkt zum Punkt. Es kann auch piepen und sprechen, alles ist einstellbar.",
+      "<b>Garmin-Uhr</b> koppelst du unter Einstellungen → Bedienung. Der Punkt vom Handy erscheint dort und sie führt dich mit Vibration (Test, in der Pro-Version).",
+      "<b>Die Karte zeigt das Gelände:</b> steile Hänge, Abgründe, Felsen, Steinbrüche, Bergwerke und Höhlen haben ein eigenes Zeichen.",
+      "Die Route über Wege ist weg, weil sie oft falsch war. Zum Punkt führt wieder eine gerade Linie mit Entfernung.",
+      "<b>Die App funktioniert weltweit:</b> Karte, Luftbild, Kamera und das Speichern von Punkten."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Weniger auf dem Bildschirm, Wege statt Gärten, Grenzen im Ausland",
+     "nadpis": "Weniger auf dem Bildschirm und Grenzen im Ausland",
      "body": [
-      "Die <b>Navigation</b> folgt Straßen und Wegen. Höfe und Gärten umgeht sie, und wenn es nicht anders geht, sagt sie es.",
       "<b>Grenzen in der Kamera</b> haben einen Schalter. Aus heißt weg aus Kamera und Karte.",
       "Grundstücksgrenzen gibt es auch in Frankreich, den Niederlanden, Norwegen, Finnland, Estland, Kroatien, Polen, Flandern und Nordrhein-Westfalen.",
       "<b>Aufträge</b> liegen mit einem Tipp in der rechten Spalte, mit Punktzahl und Entfernung.",

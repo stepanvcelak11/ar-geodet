@@ -1,7 +1,7 @@
 // ===== QTRIG — DATA VEKTOROVÉ MAPY BEZ OHLEDU NA VÝŘEZ (ODPOJITELNÁ, ag/lazy) ==============
 // (17. 9. 2026 — oprava hlášení „navigace mě vede zdmi domů")
 //
-// PROČ: trasa terénem (js/trasa-terenem.js), hlídač okolí i mapa kvality GPS si braly budovy
+// PROČ: hlídač okolí i mapa kvality GPS si braly budovy
 // a cesty přes MapLibre `querySourceFeatures` — to vrací JEN DLAŽDICE, KTERÉ MÁ MAPA ZROVNA
 // NAČTENÉ PRO SVŮJ VÝŘEZ. Když je hlavní mapa oddálená (z < 14 nemá budovy vůbec) nebo cíl
 // leží mimo obrazovku, rastr cen dostal prázdno a A* vedl rovně skrz domy. Tohle čte dlaždice
@@ -23,7 +23,7 @@
     'use strict';
     if (window.AGMapaData) return;
     var swallow = function (e, kde) { try { window.AG && AG.swallow && AG.swallow(e, 'mapa-data:' + kde); } catch (e2) { /* nic */ } };
-    // překlad (js/jazyky.js) — chybové texty se ukazují uživateli (js/trasa-terenem.js); v češtině beze změny
+    // překlad (js/jazyky.js) — chybové texty se ukazují uživateli; v češtině beze změny
     function T(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } catch (e) { v = cs; } return o ? v.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }) : v; }
     // DALEKÝ CÍL (18. 9. 2026, „k niveláku a k trigonometrickému bodu vede pořád jen přímka"):
     // do 3 km se čte z15 (do 16 dlaždic), dál z14 (do 25) a nad 6 km z13 (do 64) — hrubší
@@ -170,7 +170,7 @@
         return out;
     }
     function sloz(dl) {
-        var out = { buildings: [], roads: [], water: [], landuse: [], landcover: [], pois: [], dlazdic: dl.length };
+        var out = { buildings: [], roads: [], water: [], landuse: [], landcover: [], pois: [], earth: [], dlazdic: dl.length };
         dl.forEach(function (d) { Object.keys(out).forEach(function (k) { if (d.vrstvy && d.vrstvy[k]) out[k] = out[k].concat(d.vrstvy[k]); }); });
         return out;
     }

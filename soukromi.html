@@ -23,15 +23,15 @@
 <body>
     <a class="lang" href="privacy.html" hreflang="en">English</a>
     <h1>Zásady ochrany soukromí</h1>
-    <p class="muted">Aplikace QTRIG · poslední aktualizace 18. 12. 2026</p>
+    <p class="muted">Aplikace QTRIG · poslední aktualizace 29. 12. 2026</p>
     <!-- 18. 12. 2026: nic se neprodává (Pro zdarma na žádost) — objednávky vyřazeny; kontakt e-mailem;
          cesta ke smazání účtu podle Nastavení → Účet a aplikace. -->
 
     <!-- 17. 10. 2026: doplněna záloha do účtu, passkey, statistika přesnosti telefonů, vlastní mapa a
          zdroje v cizině; anglická verze je privacy.html — měnit obě spolu. -->
     <!-- Přepsáno 13. 9. 2026 před vydáním do Google Play: od v287 appka ÚČET VYŽADUJE
-         (host zrušen), na server chodí události užívání a hlášení chyb, docházka, chat
-         a hodinky Garmin už v appce nejsou. Text musí sedět s tím, co appka opravdu dělá
+         (host zrušen), na server chodí události užívání a hlášení chyb, docházka a chat
+         už v appce nejsou. Hodinky Garmin se vrátily ve v450 (cíl navigace přes server, jen po spárování). Text musí sedět s tím, co appka opravdu dělá
          (js/ucty.js syncUsage, js/err-log.js, js/zpetna-vazba.js, cloud/worker.js) a s
          formulářem „Zabezpečení dat" v Play Console — viz play/texty.md. -->
 
@@ -53,7 +53,11 @@
     a k měření. Souřadnice se odešlou mimo zařízení pouze jako parametr dotazu, když si vyžádáte data od
     třetích stran (např. stažení bodů bodového pole z ČÚZK či jiného státního úřadu, mapových dat, hledání místa nebo předpovědi počasí pro okolí).
     Tyto dotazy slouží jen k vyřízení požadavku a aplikace si z nich nic neukládá mimo vaše zařízení.
-    Na server aplikace se poloha neposílá.</p>
+    Na server aplikace se vaše poloha neposílá.</p>
+    <p><b>Hodinky Garmin:</b> jen když si je v Nastavení sami spárujete, jde bod, ke kterému se necháte vést
+    (číslo a souřadnice bodu a nastavení vibrací), přes server aplikace do vašich hodinek. Po ukončení navádění se smaže,
+    nejdéle se nabízí 12 hodin. Hodinky si přes server berou i body nejbližší k místu, kde jste, a mapový podklad; jejich poloha
+    přitom slouží jen k výběru a neukládá se.</p>
 
     <h2>Kamera</h2>
     <p>Obraz kamery slouží výhradně k zobrazení rozšířené reality (AR) a k funkcím jako čtení souřadnic z

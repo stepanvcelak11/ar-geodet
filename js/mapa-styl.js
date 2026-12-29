@@ -34,11 +34,11 @@
     // budovaHrana, silnice, silniceHrana, dalnice, cesta, hranice, text, textHalo, cislo,
     // chodnik (hrana chodníku podél silnice), parcela (hranice parcel z katastru + jejich čísla)
     var PALETY = {
-        den: { zem: '#f1f2ee', voda: '#a8c8dc', vodaCara: '#7fb0cc', les: '#c6d9b3', pole: '#efeedb', trava: '#d9e6c4', zastavba: '#e9e8e2', prumysl: '#e2e0e0', kolej: '#8a8a8a',
+        den: { sraz: '#b91c1c', zem: '#f1f2ee', voda: '#a8c8dc', vodaCara: '#7fb0cc', les: '#c6d9b3', pole: '#efeedb', trava: '#d9e6c4', zastavba: '#e9e8e2', prumysl: '#e2e0e0', kolej: '#8a8a8a',
             budova: '#d8d3c6', budovaHrana: '#a89f8c', silnice: '#ffffff', silniceHrana: '#b9b4a8', dalnice: '#f6d58a', cesta: '#c9b99a', hranice: '#9a7ab8', text: '#2f3530', textHalo: '#f1f2ee', cislo: '#5b4e3a', chodnik: '#8f8a7c', parcela: '#a0522d', leteckaPruhled: 1 },
-        noc: { zem: '#151a19', voda: '#173040', vodaCara: '#2a5570', les: '#1a2820', pole: '#1b1f1a', trava: '#1c2a1e', zastavba: '#1c2120', prumysl: '#212524', kolej: '#6a6f6d',
+        noc: { sraz: '#f87171', zem: '#151a19', voda: '#173040', vodaCara: '#2a5570', les: '#1a2820', pole: '#1b1f1a', trava: '#1c2a1e', zastavba: '#1c2120', prumysl: '#212524', kolej: '#6a6f6d',
             budova: '#2a312f', budovaHrana: '#4c5754', silnice: '#39423f', silniceHrana: '#1a1f1e', dalnice: '#6b5a2a', cesta: '#4a4335', hranice: '#6f5a8a', text: '#d5ddd8', textHalo: '#151a19', cislo: '#c9b98f', chodnik: '#6e7672', parcela: '#e0a870', leteckaPruhled: 1 },
-        tisk: { zem: '#ffffff', voda: '#e6e6e6', vodaCara: '#8c8c8c', les: '#eeeeee', pole: '#ffffff', trava: '#f4f4f4', zastavba: '#fafafa', prumysl: '#f2f2f2', kolej: '#333333',
+        tisk: { sraz: '#000000', zem: '#ffffff', voda: '#e6e6e6', vodaCara: '#8c8c8c', les: '#eeeeee', pole: '#ffffff', trava: '#f4f4f4', zastavba: '#fafafa', prumysl: '#f2f2f2', kolej: '#333333',
             budova: '#dddddd', budovaHrana: '#555555', silnice: '#ffffff', silniceHrana: '#444444', dalnice: '#cccccc', cesta: '#777777', hranice: '#222222', text: '#000000', textHalo: '#ffffff', cislo: '#000000', chodnik: '#6a6a6a', parcela: '#222222', leteckaPruhled: 1 }
     };
 
@@ -89,6 +89,11 @@
             // budovy: výplň + hrana
             { id: 'budovy', type: 'fill', source: 'pm', 'source-layer': 'buildings', minzoom: 13, paint: { 'fill-color': P.budova, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.55, 16, 0.95] } },
             { id: 'budovy-hrana', type: 'line', source: 'pm', 'source-layer': 'buildings', minzoom: 14, paint: { 'line-color': P.budovaHrana, 'line-width': ['interpolate', ['linear'], ['zoom'], 14, 0.4, 18, 1.4] } },
+            // SRÁZY (v450): červená hrana a zuby na straně, kam to padá (OSM: dolů = vpravo od směru čáry)
+            { id: 'srazy-zuby', type: 'line', source: 'pm', 'source-layer': 'earth', minzoom: 13, filter: ['==', ['get', 'kind'], 'cliff'],
+                paint: { 'line-color': P.sraz, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 3, 18, 8], 'line-offset': ['interpolate', ['linear'], ['zoom'], 13, 2, 18, 5], 'line-dasharray': [0.25, 0.75] } },
+            { id: 'srazy', type: 'line', source: 'pm', 'source-layer': 'earth', minzoom: 13, filter: ['==', ['get', 'kind'], 'cliff'],
+                paint: { 'line-color': P.sraz, 'line-width': ['interpolate', ['linear'], ['zoom'], 13, 1.4, 18, 3] } },
             { id: 'hranice', type: 'line', source: 'pm', 'source-layer': 'boundaries', filter: ['<=', ['get', 'kind_detail'], 4], paint: { 'line-color': P.hranice, 'line-width': ['match', ['get', 'kind_detail'], 2, 2, 1], 'line-dasharray': [4, 2] } },
             // parcely z katastru (vektor, plní js/mapa-parcely.js; prázdný zdroj = nic se nekreslí)
             { id: 'parcely-hranice', type: 'line', source: 'parcely', minzoom: 15, layout: { 'line-join': 'round' },

@@ -2,11 +2,22 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 450,
+   "datum": "2026-12-29",
+   "nadpis": "Navigace v kapse, značky terénu a celý svět",
+   "body": [
+    "<b>Navigace v kapse:</b> dej mobil do kapsy a jdi. Jednou zavibruje, když jdeš pryč, dvakrát šikmo, třikrát přímo k bodu. Umí i pípat a mluvit, všechno si nastavíš.",
+    "<b>Hodinky Garmin</b> jde spárovat v Nastavení → Ovládání. Bod z mobilu na nich naskočí a vedou tě vibracemi (zkušební, ve verzi Pro).",
+    "<b>Mapa ukazuje terén:</b> prudké svahy, srázy, skály, lomy, doly a jeskyně mají vlastní značku.",
+    "Trasa po cestách je pryč, protože se pletla. K bodu zase vede přímá čára se vzdáleností.",
+    "<b>Appka funguje po celém světě:</b> mapa, letecký snímek, kamera i ukládání bodů."
+   ]
+  },
+  {
    "v": 449,
    "datum": "2026-12-26",
-   "nadpis": "Méně na obrazovce, trasa po cestách, hranice i v cizině",
+   "nadpis": "Méně na obrazovce a hranice i v cizině",
    "body": [
-    "<b>Navigace</b> vede po cestách a ulicích. Dvory a zahrady obchází, a když to jinak nejde, řekne ti to.",
     "<b>Hranice v kameře</b> mají jeden vypínač. Vypnuto znamená pryč z kamery i z mapy.",
     "Hranice pozemků fungují i ve Francii, Nizozemsku, Norsku, Finsku, Estonsku, Chorvatsku, Polsku, Vlámsku a Severním Porýní-Vestfálsku.",
     "<b>Zakázky</b> máš v pravém sloupci na jedno klepnutí, s počtem bodů a vzdáleností.",

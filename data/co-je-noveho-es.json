@@ -2,11 +2,22 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Navegación en el bolsillo, señales del terreno y todo el mundo",
+     "body": [
+      "<b>Navegación en el bolsillo:</b> guarda el móvil y camina. Vibra una vez si te alejas, dos si vas en diagonal, tres si vas directo al punto. También pita y habla, y todo se ajusta.",
+      "<b>El reloj Garmin</b> se empareja en Ajustes → Controles. El punto del móvil aparece en él y te guía con vibraciones (de prueba, en Pro).",
+      "<b>El mapa muestra el terreno:</b> laderas empinadas, precipicios, rocas, canteras, minas y cuevas tienen su señal.",
+      "La ruta por caminos desaparece porque se equivocaba a menudo. Al punto lleva otra vez una línea recta con la distancia.",
+      "<b>La aplicación funciona en todo el mundo:</b> mapa, imagen aérea, cámara y guardar puntos."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Menos en pantalla, rutas por caminos, límites en más países",
+     "nadpis": "Menos en pantalla y límites en más países",
      "body": [
-      "La <b>navegación</b> va por calles y caminos. Rodea patios y jardines, y avisa cuando no hay otra forma.",
       "Los <b>límites en la cámara</b> tienen un solo interruptor. Apagado desaparecen de la cámara y del mapa.",
       "Los límites de parcelas funcionan también en Francia, Países Bajos, Noruega, Finlandia, Estonia, Croacia, Polonia, Flandes y Renania del Norte-Westfalia.",
       "Los <b>trabajos</b> están en la columna derecha, con número de puntos y distancia.",

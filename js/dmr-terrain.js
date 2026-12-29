@@ -28,7 +28,7 @@
 //     CH  swisstopo REST height       σ 0,5 m   LN02 (swissALTI3D; vstup LV95 E/N)
 //     FR  IGN Géoplateforme altimétrie σ 0,5 m   NGF-IGN69 (RGE ALTI 1 m)
 //     *   dlaždice Terrarium (AWS, z14) σ 5 m     ~EGM96 — SRTM/EU-DEM ~30 m, jen orientačně;
-//         tytéž dlaždice už appka stahuje pro profil trasy (js/trasa-terenem.js) a 3D pohled.
+//         tytéž dlaždice už appka stahuje pro značky terénu (js/mapa-teren.js) a 3D pohled.
 //   window.terrainElevInfo(lat, lng) říká, odkud výška je (zdroj, sigma, výškový systém),
 //   aby UI (vyska-gps.js, parcela-klik.js) psalo pravdu a nepsalo „DMR 5G" v Paříži.
 //

@@ -174,8 +174,8 @@ async def beh(url):
             await page.touchscreen.tap(r[0], r[1])
             await page.wait_for_timeout(2500)
             acts = await page.evaluate("() => { const a = document.getElementById('ag-kb-acts'); if (!a) return null; const bs = [...a.querySelectorAll('button')]; return {n: bs.length, disp: getComputedStyle(a).display, hs: bs.map(b => Math.round(b.getBoundingClientRect().height)), ws: bs.map(b => Math.round(b.getBoundingClientRect().width))}; }")
-            # v440: bez „Našel jsem ho" má úřední bod 3 akce v jedné řadě
-            ok('T4 karta bodu: 3 akce v řadě, stejně vysoké a široké, uvnitř displeje', acts and acts['n'] == 3 and max(acts['hs']) - min(acts['hs']) <= 2 and max(acts['ws']) - min(acts['ws']) <= 2 and sum(acts['ws']) <= 390, acts)
+            # v450: přibylo „V kapse" → úřední bod má 4 akce = mřížka 2×2, v každé řadě stejně vysoké
+            ok('T4 karta bodu: 4 akce v mřížce 2×2, v řadě stejně vysoké a široké, uvnitř displeje', acts and acts['n'] == 4 and acts['disp'] == 'grid' and all(abs(acts['hs'][i] - acts['hs'][i + 1]) <= 2 for i in (0, 2)) and max(acts['ws']) - min(acts['ws']) <= 2 and acts['ws'][0] * 2 <= 390, acts)
         await ctx.close()
 
         print('--- T4 dok při písmu 130 % (světlý) ---')

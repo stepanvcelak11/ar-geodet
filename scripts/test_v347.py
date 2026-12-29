@@ -6,11 +6,9 @@
      (kolecko → sestiuhelnik, nadpis karty „Tíhový bod"); migrace i bez rawData
   B  PRUH NAHORE: #ag-safe-top je skutecny prvek, previewMode mu pise barvu inline (svetly/tmavy)
   C  KDE SE DA MERIT: po vypoctu je v mape pilulka „Skrýt", klepnuti vrstvu schova i pilulku
-  D  TRASA: data z dlazdic (zdroj 'dlaždice', nezavisle na vyrezu — mapa oddalena na z13), lomy na
-     ose cesty; cil uvnitr budovy → trasa konci u nejblizsiho mista (nedosazitelne); start uvnitr
-     budovy → nejdriv k vychodu (vychod.jak), prvni lom = vychod; paska: ryska = cil, tecka = lom
+  D  data z dlazdic mapy, nezavisle na vyrezu (pocitana trasa je od v450 pryc)
   E  PREKAZKY: druhy (DRUHY), vyber druhu pred kreslenim (#ag-prekazka-vyber), popisek v mape
-     (.ag-prek-tip), prejmenovani, prekazka na ceste cestu zavre (trasa ji obejde)
+     (.ag-prek-tip), prejmenovani
   F  3D: vrstvy chodniky-3d / zelen-les / sloupky-3d / trasa-cara, projekce globe, svetly motiv =
      varianta den bez chyb, chodniky z dat (features > 0), sloupek bodu z DMR (mock 248 m → +2,3 m),
      karta bodu po klepnuti + Navigovat = highlightedPointId + trasa v 3D, Karta bodu otevre kartu
@@ -22,7 +20,7 @@
      (> 120), feed se scroll-snap, filtr, hvezdicka uklada, otazka odkryje vysledek, videne se pocitaji
   J  STROMY Z ORTOFOTA (nacrt): mock WMS = syntetický obrazek (3 tmave koruny, svetly travnik, silnice,
      les 30 m) → 3 stromy do 2,5 m od koruny, zadny na travniku, les = mrizka; odhad se kresli carkovane, Zpet vrati
-  K  PODCHOD: cesta (path) s is_tunnel skrz budovu zustava pruchozi, metro (rail/subway) ne
+
 
 Spusteni: python scripts/test_v347.py [port]
 """
@@ -135,52 +133,12 @@ async def beh(url):
         c2 = await page.evaluate("() => { document.getElementById('ag-kvgps-pill').click(); return { pill: !!document.getElementById('ag-kvgps-pill'), overlay: !!document.querySelector('.ag-kvgps-overlay'), radek: !document.getElementById('ms-kvgps').classList.contains('ctrl-active') }; }")
         ok('C2 klepnuti na pilulku schova vrstvu i pilulku, radek ve Vrstvach neaktivni', c2 and not c2['pill'] and not c2['overlay'] and c2['radek'], c2)
 
-        # ================= D: trasa z dlazdic, osa cesty, vychod, nedosazitelne ==============
-        ok('D0 moduly trasy a dat', await T.cekej(page, "window.AGTrasa && window.AGMapaData && window.AGOkoli && window.AGHrany", 30))
-        await page.evaluate("() => { map.setView([%f, %f], 13, { animate: false }); }" % (LAT, LNG))   # oddalena mapa = vyrez bez budov
-        await page.wait_for_timeout(800)
-        d1 = await page.evaluate("""async () => { var me = { lat: %f, lng: %f }; var c = { lat: me.lat + 0.0012, lng: me.lng + 0.0015 };
-            var d = await AGMapaData.oblast({ s: me.lat - 0.001, w: me.lng - 0.002, n: c.lat + 0.001, e: c.lng + 0.002 });
-            var p = { id: 'cil-d', name: 'CilD', lat: c.lat, lng: c.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-d';
-            var t = AGTrasa.prepocitej('test'); var r = AGTrasa.rastr(me, c);
-            var naOse = 0, lomu = 0; if (t) t.body.slice(1, -1).forEach(q => { lomu++; var best = 1e9; r.osy.forEach(o => { for (var j = 0; j + 1 < o.l.length; j++) { var pr = AGHrany.prumet(o.l[j], o.l[j + 1], q); if (pr && pr.d < best) best = pr.d; } }); if (best < 0.6) naOse++; });
-            var vyrezBudov = AGMapaVektor.budovy().length;
-            return { budov: d.buildings.length, roads: d.roads.length, zdroj: t && t.zdroj, lomu: lomu, naOse: naOse, bunka: t && t.bunka, ms: t && t.ms, delka: t && t.delka, vyrezBudov: vyrezBudov, nedos: t && t.nedosazitelne }; }""" % (LAT, LNG))
-        ok('D1 mapa oddalena (vyrez bez budov), trasa presto z DLAZDIC (budovy > 1000), mrizka 1 m, < 2 s', d1 and d1['zdroj'] == 'dlaždice' and d1['budov'] > 1000 and d1['bunka'] == 1 and d1['ms'] < 2000 and d1['lomu'] >= 2, d1)
-        ok('D2 vetsina lomu lezi na ose cesty (do 0,6 m)', d1 and d1['lomu'] and d1['naOse'] >= d1['lomu'] * 0.5, d1)
-        d3 = await page.evaluate("""() => { var me = { lat: %f, lng: %f }; var b = AGHrany.budovyPolygony(me.lat, me.lng, 150).map(x => { var r = x.rings[0]; var cx = 0, cy = 0; r.forEach(q => { cx += q.lng; cy += q.lat; }); return { lat: cy / r.length, lng: cx / r.length, ring: r }; }).filter(x => AGOkoli.vyhodnot(x.lat, x.lng).uvnitr)[0];
-            if (!b) return { zadna: true };
-            var p = { id: 'cil-in', name: 'VBudove', lat: b.lat, lng: b.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-in';
-            var t = AGTrasa.prepocitej('test'); return { t: !!t, nedos: t && t.nedosazitelne, lomu: t && t.body.length, popup: t && t.body.length > 1, konecUvnitr: t && AGOkoli.vyhodnot(t.body[t.body.length - 1].lat, t.body[t.body.length - 1].lng).uvnitr, predUvnitr: t && AGOkoli.vyhodnot(t.body[t.body.length - 2].lat, t.body[t.body.length - 2].lng).uvnitr }; }""" % (LAT, LNG))
-        await page.evaluate("() => { map.setView([%f, %f], 17, { animate: false }); }" % (LAT, LNG))
+        # ================= D: data z dlazdic (pocitana trasa je od v450 pryc) ==============
+        ok('D0 moduly dat', await T.cekej(page, "window.AGMapaData && window.AGOkoli && window.AGHrany", 30))
+        d1 = await page.evaluate("async () => { var d = await AGMapaData.oblast({ s: %f, w: %f, n: %f, e: %f }); return { budov: d.buildings.length, trasa: typeof window.AGTrasa }; }" % (LAT - 0.001, LNG - 0.002, LAT + 0.0022, LNG + 0.0035))
+        ok('D1 budovy z dlazdic, modul trasy pryc', d1['budov'] > 1000 and d1['trasa'] == 'undefined', d1)
+        await page.evaluate("() => { map.setView([%f, %f], 17, { animate: false }); viewMode = 'map'; try { applyViewMode(); } catch (e) {} highlightedPointId = null; }" % (LAT, LNG))
         await T.cekej(page, "AGMapaVektor.budovy().length > 50", 30)
-        d3 = await page.evaluate("""() => { var me = { lat: %f, lng: %f }; var b = AGHrany.budovyPolygony(me.lat, me.lng, 150).map(x => { var r = x.rings[0]; var cx = 0, cy = 0; r.forEach(q => { cx += q.lng; cy += q.lat; }); return { lat: cy / r.length, lng: cx / r.length }; }).filter(x => AGOkoli.vyhodnot(x.lat, x.lng).uvnitr)[0];
-            if (!b) return { zadna: true };
-            var p = { id: 'cil-in', name: 'VBudove', lat: b.lat, lng: b.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-in';
-            var t = AGTrasa.prepocitej('test'); return { t: !!t, nedos: t && t.nedosazitelne, lomu: t && t.body.length, konecUvnitr: t && !!AGOkoli.vyhodnot(t.body[t.body.length - 1].lat, t.body[t.body.length - 1].lng).uvnitr, predUvnitr: t && !!AGOkoli.vyhodnot(t.body[t.body.length - 2].lat, t.body[t.body.length - 2].lng).uvnitr }; }""" % (LAT, LNG))
-        ok('D3 cil uprostred budovy: trasa existuje, nedosazitelne, konci u budovy (predposledni lom venku, posledni = cil uvnitr)', d3 and d3['t'] and d3['nedos'] and d3['konecUvnitr'] and not d3['predUvnitr'], d3)
-        d4 = await page.evaluate("""() => { var me = arPoints.find(x => x.id === 'cil-in'); var c = { lat: %f, lng: %f };
-            var r = AGTrasa.rastr(me, c); var t = AGTrasa.spocitej(me, { id: 'x', name: 'x', lat: c.lat, lng: c.lng });
-            return { t: !!t, vychod: t && t.vychod && { jak: t.vychod.jak, d: t.vychod.d }, prvniLomVenku: t && !AGOkoli.vyhodnot(t.body[1].lat, t.body[1].lng).uvnitr, prvniLomJeVychod: t && t.vychod && t.body[1].lat === t.vychod.bod.lat, zdroj: t && t.zdroj, budov: r.budovy.length }; }""" % (LAT, LNG))
-        ok('D4 start uvnitr budovy: trasa nejdriv k VYCHODU (odhad strana k ulici), prvni lom = vychod, venku', d4 and d4['t'] and d4['vychod'] and d4['vychod']['jak'] in ('ulice', 'vchod') and d4['prvniLomJeVychod'] and d4['prvniLomVenku'], d4)
-        # paska: ryska = cil (primy smer), tecka = dalsi lom
-        await page.evaluate("() => { viewMode = 'both'; try { applyViewMode(); } catch (e) {} highlightedPointId = 'cil-d'; AGTrasa.prepocitej('test'); try { updateNavGlow && updateNavGlow(true); } catch (e) {} }")
-        await page.wait_for_timeout(600)
-        d5 = await page.evaluate("""() => { var el = document.querySelector('.ag-cil-paska'); if (!el) return { paska: false, cil: highlightedPointId, hd: typeof currentHeading, started: document.body.classList.contains('app-started') };
-            var lom = el.querySelector('.ag-cil-lom'), zn = el.querySelector('.ag-cil-znak'); var smer = AGTrasa.smer(); var me = { lat: userLat, lng: userLng }, c = arPoints.find(x => x.id === 'cil-d'); var primy = GeoCore.getBearing(me.lat, me.lng, c.lat, c.lng);
-            return { paska: true, on: el.classList.contains('on'), lom: !!lom, lomZobrazen: lom && lom.style.display, smer: smer, primy: primy, znakTx: zn.style.transform, lomTx: lom && lom.style.transform, hd: currentHeading }; }""")
-        ok('D5 paska: tecka dalsiho lomu existuje a je zobrazena, kdyz se lom lisi od primeho smeru', d5 and d5['paska'] and d5['lom'] and (d5['lomZobrazen'] == 'block' or abs(((d5['smer'] - d5['primy'] + 540) % 360) - 180) < 3), d5)
-        # trasa BEZ vektorove mapy na obrazovce (ortofoto / vypnuty vektor) — 17. 9. 2026 „porad primka"
-        d6 = await page.evaluate("""async () => { var origMapa = AGMapaVektor.mapa, origStav = AGMapaVektor.stav; AGMapaVektor.mapa = () => null; AGMapaVektor.stav = () => 'vypnuto';
-            var me = { lat: %f, lng: %f }; var c = { lat: me.lat - 0.0013, lng: me.lng - 0.0014 };
-            var p = { id: 'cil-o', name: 'CilO', lat: c.lat, lng: c.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); highlightedPointId = 'cil-o';
-            var t1 = AGTrasa.prepocitej('test'); var d1 = AGTrasa.diag();
-            for (var i = 0; i < 40 && !AGTrasa.trasa(); i++) await new Promise(r => setTimeout(r, 250));
-            var t2 = AGTrasa.trasa();
-            var out = { mapa: !!AGMapaVektor.mapa(), stav: AGMapaVektor.stav(), hned: !!t1, diag1: d1, po: t2 && { zdroj: t2.zdroj, lomu: t2.body.length, delka: t2.delka }, pripraven: AGMapaData.pripraven() };
-            highlightedPointId = null; arPoints.splice(arPoints.indexOf(p), 1); AGMapaVektor.mapa = origMapa; AGMapaVektor.stav = origStav; return out; }""" % (LAT, LNG))
-        ok('D6 vektorova mapa NENI na obrazovce (stav vypnuto, mapa null = ortofoto/rastr): trasa se presto spocita z dlazdic', d6 and not d6['mapa'] and d6['stav'] == 'vypnuto' and d6['po'] and d6['po']['zdroj'] == 'dlaždice' and d6['po']['lomu'] >= 2 and d6['pripraven'], d6)
-        await page.evaluate("() => { viewMode = 'map'; try { applyViewMode(); } catch (e) {} highlightedPointId = null; ['cil-d', 'cil-in'].forEach(id => { var i = arPoints.findIndex(x => x.id === id); if (i >= 0) arPoints.splice(i, 1); }); }")
 
         # ================= E: prekazky =======================================================
         e1 = await page.evaluate("""() => { var m = 1 / 111320; var q = { lat: %f + 60 * m, lng: %f };
@@ -218,7 +176,7 @@ async def beh(url):
         ok('F2 svetly motiv = varianta den (svetle pozadi), projekce globe (prechod z12-14), vsechny nove vrstvy, chodniky v datech > 100 a vrstvy viditelne, sloupek NIV +2,3 m', f2 and f2['varianta'] == 'den' and f2['bg'] == '#f1f2ee' and f2['proj'] == 'globe' and not f2['ids'] and f2['chod'] > 30 and f2['chodZdroj'] and ['NIV', '+2,3 m'] in f2['sloupky'] and f2['btns'], f2)
         f3 = await page.evaluate("""() => { var p = arPoints.find(x => x.id === 'vys1'); AGPohled3d.karta(p); var k = document.getElementById('ag3d-karta'); var info = document.getElementById('ag3d-k-info').textContent; document.getElementById('ag3d-k-nav').click();
             return { hidden: k.hidden, jmeno: document.getElementById('ag3d-k-jmeno').textContent, info: info, cil: highlightedPointId, nav: document.getElementById('ag3d-k-nav').textContent, trasa: AGPohled3d.trasaGeo().features.length, cilVeStylu: AGPohled3d.mapa().getSource('body').serialize().data.features.some(f => f.properties.cil === 1) }; }""")
-        ok('F3 klepnuti na bod = karta (jmeno, H, nad terenem, vzdalenost), Navigovat = highlightedPointId + trasa v 3D + zvyrazneny cil', f3 and not f3['hidden'] and f3['jmeno'] == 'NIV' and '2,3 m nad terénem' in f3['info'] and 'ode mě' in f3['info'] and f3['cil'] == 'vys1' and 'Zrušit' in f3['nav'] and f3['trasa'] >= 1 and f3['cilVeStylu'], f3)
+        ok('F3 klepnuti na bod = karta (jmeno, H, nad terenem, vzdalenost), Navigovat = highlightedPointId + cara k cili ve 3D + zvyrazneny cil', f3 and not f3['hidden'] and f3['jmeno'] == 'NIV' and '2,3 m nad terénem' in f3['info'] and 'ode mě' in f3['info'] and f3['cil'] == 'vys1' and 'Zrušit' in f3['nav'] and f3['trasa'] >= 1 and f3['cilVeStylu'], f3)
         f4 = await page.evaluate("() => { document.getElementById('ag3d-k-karta').click(); var bs = document.getElementById('bottom-sheet'); return { otevrene3d: document.getElementById('ag3d').style.display === 'block', tridaBody: document.body.classList.contains('ag-3d-open'), karta: bs.classList.contains('open'), z: parseInt(getComputedStyle(bs).zIndex, 10), cil: highlightedPointId }; }")
         ok('F4 „Karta bodu" vysune klasickou kartu NAD 3D (z-index > 100002), 3D zustava otevrene, navigace bezi dal', f4 and f4['otevrene3d'] and f4['tridaBody'] and f4['karta'] and f4['z'] > 100002 and f4['cil'] == 'vys1', f4)
         f4b = await page.evaluate("() => { try { closeBottomSheet(); } catch (e) {} var m = AGPohled3d.mapa(); var p = arPoints.find(x => x.id === 'vys1'); var pp = m.project([p.lng, p.lat]); m.fire('click', { point: { x: pp.x + 9, y: pp.y + 9 }, lngLat: m.unproject([pp.x + 9, pp.y + 9]) }); return { karta: document.getElementById('bottom-sheet').classList.contains('open'), mini: !document.getElementById('ag3d-karta').hidden }; }")
@@ -320,20 +278,6 @@ async def beh(url):
             return { n: n, trefy: trefy, celkem: pr.length, naTravniku: naTravniku, vLese: vLese, carkovane: carkovane, pred: pred, poZpet: poZpet, info: document.getElementById('agn-info').textContent }; }""")
         ok('J1 3 koruny nalezeny do 2,5 m, travnik bez stromu, les 30×30 m = mrizka (≥ 16), odhad carkovane, Zpet vrati vse', j1 and j1['n'] and all(j1['trefy']) and j1['naTravniku'] == 0 and j1['vLese'] >= 16 and j1['carkovane'] == j1['celkem'] and j1['poZpet'] == j1['pred'], j1)
         await page.evaluate("() => AGNacrt.zavri()")
-
-        # ================= K: podchod skrz budovu zustava pruchozi ===========================
-        k1 = await page.evaluate("""() => { var me = { lat: %f, lng: %f }, m = 1 / 111320, c = { lat: me.lat + 40 * m, lng: me.lng };
-            var MD = window.AGMapaData, orig = MD.oblastHned;
-            // syntetická data: budova 30×20 m mezi mnou a cílem, skrz ni cesta (path, is_tunnel) na ose; metro paralelně 8 m vedle
-            var bud = [[{ lat: me.lat + 10 * m, lng: me.lng - 15 * m }, { lat: me.lat + 10 * m, lng: me.lng + 15 * m }, { lat: me.lat + 30 * m, lng: me.lng + 15 * m }, { lat: me.lat + 30 * m, lng: me.lng - 15 * m }, { lat: me.lat + 10 * m, lng: me.lng - 15 * m }]];
-            function T(rails) { return { buildings: [{ geom: 'Polygon', polys: [bud], props: {} }], roads: rails, water: [], landuse: [], landcover: [], pois: [] }; }
-            MD.oblastHned = () => T([{ geom: 'LineString', lines: [[{ lat: me.lat, lng: me.lng }, { lat: me.lat + 40 * m, lng: me.lng }]], props: { kind: 'path', kind_detail: 'footway', is_tunnel: true } }]);
-            var t1 = AGTrasa.spocitej(me, { id: 'k', name: 'k', lat: c.lat, lng: c.lng });
-            MD.oblastHned = () => T([{ geom: 'LineString', lines: [[{ lat: me.lat, lng: me.lng }, { lat: me.lat + 40 * m, lng: me.lng }]], props: { kind: 'rail', kind_detail: 'subway', is_tunnel: true } }]);
-            var t2 = AGTrasa.spocitej(me, { id: 'k', name: 'k', lat: c.lat, lng: c.lng });
-            MD.oblastHned = orig;
-            return { podchod: t1 && { delka: t1.delka, nedos: t1.nedosazitelne, lomu: t1.body.length }, metro: t2 && { delka: t2.delka, nedos: t2.nedosazitelne } }; }""" % (LAT, LNG))
-        ok('K1 podchod (path v tunelu) skrz budovu = trasa ~40 m rovne; metro pod budovou = obchazka (> 46 m)', k1 and k1['podchod'] and k1['podchod']['delka'] < 46 and not k1['podchod']['nedos'] and k1['metro'] and k1['metro']['delka'] > 46, k1)
 
         # ================= L: NAVIGACNI PAS NA ZEMI (v376, 19. 9. 2026, vybrano A ze ctyr navrhu) =====
         # modul js/nav-pas.js kresli pas 4 chevronu misto 3D sipky; hacek v renderAR (AGNavPas.snimek). Bez kamery

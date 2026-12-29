@@ -2,11 +2,22 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Pocket navigation, terrain marks and the whole world",
+     "body": [
+      "<b>Pocket navigation:</b> put the phone in your pocket and walk. It vibrates once when you go away, twice when diagonal, three times when straight to the point. It can also beep and speak, and you can set it all up.",
+      "<b>Garmin watch</b> can be paired in Settings → Controls. A point from the phone appears on it and it guides you by vibration (experimental, part of Pro).",
+      "<b>The map shows terrain:</b> steep slopes, cliffs, rocks, quarries, mines and caves have their own mark.",
+      "The route along roads is gone because it was often wrong. A straight line with the distance leads to the point again.",
+      "<b>The app works worldwide:</b> map, aerial image, camera and saving points."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Less on screen, routes along roads, boundaries abroad",
+     "nadpis": "Less on screen and boundaries abroad",
      "body": [
-      "<b>Navigation</b> follows roads and streets. It goes around yards and gardens, and tells you when there is no other way.",
       "<b>Boundaries in the camera</b> have one switch. Off means gone from the camera and the map.",
       "Plot boundaries also work in France, the Netherlands, Norway, Finland, Estonia, Croatia, Poland, Flanders and North Rhine-Westphalia.",
       "<b>Jobs</b> are one tap away in the right column, with point count and distance.",

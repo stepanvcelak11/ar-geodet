@@ -287,10 +287,7 @@ async def test_provoz(ctx):
     await page.wait_for_timeout(700)
     st = await page.evaluate("""() => {
         const p = persistentCustomPoints.find(q => q.name === 'JR2');
-        // od 14. 11. 2026: je-li spočítaná TRASA TERÉNEM (v CI jsou data mapy), šipka míří na
-        // další lom trasy (AGTrasa.smer), ne přímo na bod — to je záměr (kolem plotů a budov)
-        let az = getBearing(userLat, userLng, p.lat, p.lng);
-        try { if (window.AGTrasa && AGTrasa.aktivni(p.id) && getDistance(userLat, userLng, p.lat, p.lng) > 12 && AGTrasa.smer() != null) az = AGTrasa.smer(); } catch (e) {}
+        const az = getBearing(userLat, userLng, p.lat, p.lng);
         const tr = document.getElementById('ag-jr-sipka').style.transform;
         const m = /rotate\\(([-0-9.]+)deg\\)/.exec(tr);
         return { videt: document.getElementById('ag-jr-go').classList.contains('jr-vidno'),

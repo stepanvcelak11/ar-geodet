@@ -2656,8 +2656,6 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 if (pt.id === highlightedPointId) {
                     let _hDist = pt.currentDist || getDistance(_oLat, _oLng, pt.lat, pt.lng);
                     let _hBear = (pt.currentBearing != null) ? pt.currentBearing : getBearing(_oLat, _oLng, pt.lat, pt.lng);
-                    // TRASA TERÉNEM (js/trasa-terenem.js, 17. 9. 2026): šipka na další lom, vzdálenost po trase
-                    try { if (window.AGTrasa && AGTrasa.aktivni(pt.id)) { const _s = AGTrasa.smer(), _z = AGTrasa.zbyva(); if (_s != null) _hBear = _s; if (_z != null) _hDist = _z; } } catch (e) { /* přímka */ }
                     highlightedPointData = { diff: ((_hBear - heading + 540) % 360) - 180, dist: _hDist, name: pt.name, lat: pt.lat, lng: pt.lng };
                 }
                 if (_beyond && !_keepFar) {

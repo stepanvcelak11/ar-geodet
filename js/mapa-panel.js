@@ -12,8 +12,8 @@
 //     „Země měření". Karta „Mapa (rastr OSM)" jako samostatná volba ZRUŠENA 18. 9. 2026
 //     (uživatel: „ta moje mapa vizuálně funguje líp, obyčejnou mapu pryč"); mapa() zůstává
 //     jako API pro testy a dělá totéž co vektor().
-//   • VRSTVY: řádky Překážky (schová/ukáže obtažené překážky, AGOkoli.viditelne) a Trasa terénem
-//     (AGTrasa.nastav) — odkryjí se, jakmile moduly existují; stav se zrcadlí do přepínačů.
+//   • VRSTVY: řádek Překážky (schová/ukáže obtažené překážky, AGOkoli.viditelne) — odkryje se,
+//     jakmile modul existuje; stav se zrcadlí do přepínače.
 //   • NÁSTROJE: dlaždice 3D pohled / Kde se dá měřit / Náčrt / Stáhnout oblast volají otvíráky
 //     lazy nástrojů (placeholdery z js/lazy-tools.js), zbytek je jako dřív.
 // NEEDITUJE logika.js ani grafika.js. Odstranění: smaž js/mapa-panel.js + <script> v index.html;
@@ -88,10 +88,9 @@
         var st = $('ms-styl'); if (st && !st.__wired) { st.__wired = true; st.addEventListener('click', function (ev) { var b = ev.target.closest('[data-styl]'); if (b) styl(b.getAttribute('data-styl')); }); }
     }
 
-    // ---- vrstvy: překážky, trasa ---------------------------------------------------------------------
+    // ---- vrstvy: překážky ---------------------------------------------------------------------
     function prekazky() { try { if (window.AGOkoli && AGOkoli.viditelne) AGOkoli.viditelne(!AGOkoli.viditelne()); } catch (e) { swallow(e, 'prekazky'); } sync(); }
     function hlidac() { try { if (window.AGOkoli && AGOkoli.nastav) AGOkoli.nastav({ zap: !AGOkoli.zapnuto() }); } catch (e) { swallow(e, 'hlidac'); } sync(); }
-    function trasa() { try { if (window.AGTrasa) { AGTrasa.nastav({ zap: !AGTrasa.zapnuto() }); if (AGTrasa.zapnuto()) AGTrasa.prepocitej('panel'); } } catch (e) { swallow(e, 'trasa'); } sync(); }
 
     // ---- zrcadlení stavu -----------------------------------------------------------------------------
     function sync() {
@@ -109,7 +108,6 @@
             var st = $('ms-styl'); if (st) { st.hidden = !vek; var cur = (MV() && MV().nastaveni().styl) || 'auto'; st.querySelectorAll('[data-styl]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-styl') === cur); }); }
             var z = $('ms-zeme'); if (z) { var s = window.AGSour; z.hidden = !s; if (s) { var a = s.aktivni(); $('ms-zeme-t').textContent = 'Země měření: ' + (a && a.nazev || 'jinde') + (s.rezim() === 'auto' ? ' (podle GPS)' : ' (ručně)'); } }
             var rp = $('ms-prekazky'); if (rp) { var ok = !!(window.AGOkoli && AGOkoli.viditelne); rp.hidden = !ok || !(AGOkoli.prekazky() || []).length; if (ok) rp.classList.toggle('ctrl-active', !!AGOkoli.viditelne()); }
-            var rt = $('ms-trasa'); if (rt) { rt.hidden = !window.AGTrasa; if (window.AGTrasa) rt.classList.toggle('ctrl-active', !!AGTrasa.zapnuto()); }
             var rh = $('ms-hlidac'); if (rh) { rh.hidden = !(window.AGOkoli && AGOkoli.zapnuto); if (!rh.hidden) rh.classList.toggle('ctrl-active', !!AGOkoli.zapnuto()); }
             var t3 = $('ms-t-3d'); if (t3) t3.hidden = !!(window.AGLite && AGLite.lite);
         } catch (e) { swallow(e, 'sync'); }
@@ -122,5 +120,5 @@
         ['ag:mapa-vektor', 'ag:zeme', 'ag:prekazky'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(sync, 50); }); });
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-    window.AGMapaPanel = { vektor: vektor, mapa: mapa, styl: styl, prekazky: prekazky, trasa: trasa, hlidac: hlidac, sync: sync, tab: ukazTab, aktualniTab: function () { return tab; } };
+    window.AGMapaPanel = { vektor: vektor, mapa: mapa, styl: styl, prekazky: prekazky, hlidac: hlidac, sync: sync, tab: ukazTab, aktualniTab: function () { return tab; } };
 })();

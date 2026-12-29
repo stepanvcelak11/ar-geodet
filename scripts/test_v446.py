@@ -6,8 +6,9 @@ jen přímka, protože trasa podle terénu (js/trasa-terenem.js + js/hrany.js) b
 A k Nastavení → Účet a aplikace: „ta část nastavení ať je viditelná jen pro vlastníka".
 
   T  NAVIGACE V MAPĚ (Základ, vlastní mapa z fixture)
-     T1  moduly trasy a hran jsou v Základu načtené
-     T2  Doveď mě na bod za budovou: trasa má ≥ 3 lomy a je delší než přímka; v mapě je čára trasy
+     (počítaná trasa terénem je od v450 pryč — uživatel: „stejně není přesná, jsou s tím neustále chyby")
+     T1  modul trasy se nenačítá, směr k cíli ano
+     T2  Doveď mě: přímá čárkovaná čára a vzdálenost
   V  NASTAVENÍ → ÚČET A APLIKACE
      V1  vlastník: sekce „Vlastník aplikace" — konzole, schránka, správa aplikace, Klíče Pro, sdílet QR
          jsou v ní (pod nadpisem, ne v Účtu ani v Aplikaci)
@@ -90,25 +91,16 @@ async def beh(url):
 
         # ---------------- T: navigace v mapě + V1 vlastník ----------------
         ctx, page = await stranka("localStorage.setItem('agVlastnik_v1','1'); localStorage.setItem('agFbKey_v1','klic-na-zkousku');")
-        ok('T1 Základ: moduly trasy a hran načtené', await T.cekej(page, "window.AGTrasa && AGTrasa.prepocitej && window.AGHrany && window.AGMapaVektor && AGMapaVektor.stav() === 'zapnuto' && AGMapaVektor.mapa().isStyleLoaded()", 60),
-           await page.evaluate("() => [typeof window.AGTrasa, typeof window.AGHrany, window.AGMapaVektor && AGMapaVektor.stav()]"))
+        ok('T1 Základ: mapa a směr k cíli, počítaná trasa pryč', await T.cekej(page, "window.AGCilNav && !window.AGTrasa && window.AGMapaVektor && AGMapaVektor.stav() === 'zapnuto'", 40))
         await page.evaluate("() => map.setView([%f, %f], 17, { animate: false })" % (LAT, LNG))
-        await page.wait_for_timeout(2500)
-        t2 = await page.evaluate("""() => { var me = { lat: %f, lng: %f };
-            var b = AGHrany.budovyPolygony(me.lat, me.lng, 80).map(x => { var r = x.rings[0]; var cx = 0, cy = 0; r.forEach(q => { cx += q.lng; cy += q.lat; }); return { lat: cy / r.length, lng: cx / r.length, d: AGHrany.dist(me, { lat: cy / r.length, lng: cx / r.length }) }; }).filter(x => x.d > 15).sort((a, b) => a.d - b.d)[0];
-            if (!b) return { chyba: 'žádná budova' };
-            var m = AGHrany.mPerDeg(me.lat); var L = b.d; var ux = (b.lng - me.lng) * m.lng / L, uy = (b.lat - me.lat) * m.lat / L;
-            var c = { lat: b.lat + uy * 30 / m.lat, lng: b.lng + ux * 30 / m.lng };
-            var p = { id: 'cil-446', name: 'Cil', lat: c.lat, lng: c.lng, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p);
-            showDetails(p, AGHrany.dist(me, c)); return { primka: AGHrany.dist(me, c) }; }""" % (LAT, LNG))
+        await page.evaluate("() => { var p = { id: 'cil-446', name: 'Cil', lat: %f + 0.0007, lng: %f + 0.0004, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(p); showDetails(p, 83); }" % (LAT, LNG))
         await T.cekej(page, "!!document.querySelector('#ag-kb-acts [data-a=\"nav\"]')", 20)
         await page.wait_for_timeout(800)
         await page.evaluate("() => document.querySelector('#ag-kb-acts [data-a=\"nav\"]').click()")
-        hotovo = await T.cekej(page, "highlightedPointId === 'cil-446' && AGTrasa.trasa() && AGTrasa.trasa().body.length >= 3", 25)
-        t2b = await page.evaluate("""() => { var t = AGTrasa.trasa(); var car = 0; map.eachLayer(l => { if (l instanceof L.Polyline && !(l instanceof L.Polygon) && l.getLatLngs().length >= 3) car++; });
-            return t ? { lomu: t.body.length, delka: t.delka, cil: highlightedPointId, car: car } : { cil: highlightedPointId, car: car }; }""")
-        ok('T2 Doveď mě: trasa po terénu (≥ 3 lomy, delší než přímka) a čára v mapě',
-           hotovo and t2.get('primka') and t2b.get('delka', 0) > t2['primka'] * 1.02 and t2b['car'] >= 1, [t2, t2b])
+        await T.cekej(page, "highlightedPointId === 'cil-446'", 10)
+        await page.wait_for_timeout(700)
+        t2 = await page.evaluate("() => { var car = []; map.eachLayer(l => { if (l instanceof L.Polyline && !(l instanceof L.Polygon) && l.options.dashArray === '10,8') car.push(l.getLatLngs().length); }); return [car, document.querySelectorAll('.ag-cil-lbl').length]; }")
+        ok('T2 Doveď mě: přímá čárkovaná čára k bodu a vzdálenost', t2 == [[2], 1], t2)
         await page.evaluate("() => { try { closeBottomSheet(); } catch (e) {} }")
 
         u = await otevri_ucet(page)

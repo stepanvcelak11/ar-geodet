@@ -27,6 +27,8 @@ module Nabidka {
                         :podklad, {}));
         menu.addItem(new WatchUi.MenuItem("Bzučák u bodu",
                         Blizkost.zapnuto() ? "vibruje do 5 m" : "vypnutý", :bzucak, {}));
+        menu.addItem(new WatchUi.MenuItem("Navádění vibrací",
+                        Navadeni.zapnuto() ? "1× pryč 2× šikmo 3× rovně" : "vypnuté", :navadeni, {}));
         menu.addItem(new WatchUi.MenuItem("Korekce na bodě",
                         Korekce.aktivni() ? Korekce.popis()
                                           : "stoupni si na známý bod", :korekce, {}));
@@ -116,6 +118,9 @@ class NabidkaDelegate extends WatchUi.Menu2InputDelegate {
 
         } else if (id == :bzucak) {
             item.setSubLabel(Blizkost.prepni() ? "vibruje do 5 m" : "vypnutý");
+
+        } else if (id == :navadeni) {
+            item.setSubLabel(Navadeni.prepni() ? "1× pryč 2× šikmo 3× rovně" : "vypnuté");
 
         } else if (id == :sync) {
             // Dokud nejsou hodinky spárované, nemá se co synchronizovat —

@@ -142,8 +142,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=449">
-    <link rel="stylesheet" href="css/style.css?v=449">
+    <link rel="stylesheet" href="css/tokens.css?v=450">
+    <link rel="stylesheet" href="css/style.css?v=450">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -277,7 +277,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=449">
+    <link rel="stylesheet" href="css/vylepseni.css?v=450">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -790,7 +790,7 @@
                 <!-- AR KAMERA. Dosah a strop bodů jsou na první obrazovce (karta Časté) — tady se
                      neopakují (jeden ovladač = jedno id). Kotvy injekcí: ar-fusion.js vkládá PŘED
                      tlačítko openCompassModal, ar-visual-track.js za fúzi; sekci „Přesnost z mapy"
-                     (prichyceni, hrana-auto, hlidac-okoli, trasa-terenem) stěhuje poradek do Mapy. -->
+                     (prichyceni, hrana-auto, hlidac-okoli) stěhuje poradek do Mapy. -->
                 <div id="tab-ar" class="settings-tab" data-title="AR kamera">
                     <div class="set-h">Body v kameře</div>
                     <p class="st-intro">Dosah bodů a jejich strop máš na první obrazovce Nastavení v kartě <b>Časté</b>.</p>
@@ -939,6 +939,10 @@
                      „Jednoduchý panel Nástrojů" a „Zjednodušené Nástroje" tu už NEJSOU (HIDE v poradku) —
                      Nástroje mají vlastní „Zobrazit všechny nástroje". -->
                 <div id="tab-ovladani" class="settings-tab" data-title="Ovládání">
+                    <!-- NAVIGACE V KAPSE + HODINKY (v450): js/navigace-kapsa.js, js/hodinky.js (ag/lazy) -->
+                    <div class="set-h">Navigace k bodu</div>
+                    <button type="button" class="btn btn-secondary" id="set-kapsa" onclick="AGLazy.need('js/navigace-kapsa.js', function () { window.AGKapsa && AGKapsa.otevri(); })"><svg class="icon"><use href="#i-vibrate"/></svg> Navigace v kapse</button>
+                    <button type="button" class="btn btn-secondary" id="set-hodinky" onclick="AGLazy.need('js/hodinky.js', function () { window.AGHodinky && AGHodinky.otevri(); })"><svg class="icon"><use href="#i-watch"/></svg> Hodinky Garmin</button>
                     <div class="set-h">Telefon v ruce</div>
                     <div class="st-row"><span class="st-lab">Ovládání pro levou ruku<small>zrcadlí ovládání na levou stranu displeje</small></span>
                         <label class="st-sw"><input type="checkbox" id="s-lefthand"><span class="st-sw-face"></span></label></div>
@@ -1202,15 +1206,16 @@
                         <span class="ms-row-t">Kvalita GPS (odhad)<em>Zelená volné nebe, oranžová půl nebe, červená u zdi — ze stínění budov a lesa</em></span>
                         <span class="ms-sw" aria-hidden="true"></span>
                     </button>
-                    <!-- PŘEKÁŽKY a TRASA TERÉNEM (17. 9. 2026): přepínače, stav drží js/mapa-panel.js -->
-                    <button type="button" class="ms-row" id="ms-prekazky" hidden onclick="window.AGMapaPanel && AGMapaPanel.prekazky()">
+                    <!-- ZNAČKY TERÉNU (v450): js/mapa-teren.js řádek odkryje a přepíná -->
+                    <button type="button" class="ms-row" id="ms-teren" hidden>
                         <svg class="icon"><use href="#i-alert"/></svg>
-                        <span class="ms-row-t">Překážky<em>Hromady, výkopy, stroje, které jsi obtáhl v mapě — trasa je obchází</em></span>
+                        <span class="ms-row-t">Terén: svahy, skály, doly<em>Značky prudkých svahů, srázů, skal, lomů, šachet a jeskyní</em></span>
                         <span class="ms-sw" aria-hidden="true"></span>
                     </button>
-                    <button type="button" class="ms-row" id="ms-trasa" hidden onclick="window.AGMapaPanel && AGMapaPanel.trasa()">
-                        <svg class="icon"><use href="#i-route"/></svg>
-                        <span class="ms-row-t">Trasa terénem<em>Navigace obchází budovy, vodu, dálnice a překážky; vypnuto = přímka</em></span>
+                    <!-- PŘEKÁŽKY (17. 9. 2026): přepínače, stav drží js/mapa-panel.js -->
+                    <button type="button" class="ms-row" id="ms-prekazky" hidden onclick="window.AGMapaPanel && AGMapaPanel.prekazky()">
+                        <svg class="icon"><use href="#i-alert"/></svg>
+                        <span class="ms-row-t">Překážky<em>Hromady, výkopy, stroje, které jsi obtáhl v mapě</em></span>
                         <span class="ms-sw" aria-hidden="true"></span>
                     </button>
                     <!-- HLÍDAČ OKOLÍ (18. 9. 2026, „nevím, kde je nastavení upozornění, že jsem v domě"): přepínač tady,
@@ -1485,12 +1490,14 @@
     <!-- NAJÍT MÍSTO NEBO ADRESU + ODKAZ NA BOD (19. 9. 2026, E6): Photon/OSM, souřadnice v jakémkoli zápisu,
          ?bod=lat,lng,název → cíl navigace; „Poslat odkaz na bod" v kartě (odpojitelné: smaž tento řádek + js/hledat-misto.js). -->
     <script type="ag/lazy" data-src="js/hledat-misto.js"></script>
-    <!-- TRASA K BODU PODLE TERÉNU + PROFIL (17. 9. 2026, B1 + B3): A* nad daty vektorové mapy
-         a překážek; háčky v cil-navigace.js a grafika.js (AGTrasa) — bez modulu zůstává přímka. -->
-    <script type="ag/lazy" data-src="js/trasa-terenem.js"></script>
     <!-- DATA MAPY BEZ OHLEDU NA VÝŘEZ (17. 9. 2026): dlaždice PMTiles přímo ze souboru + dekodér MVT
-         → trasa terénem má budovy a cesty i mimo obrazovku (oprava „vede mě zdmi domů"). -->
+         → hlídač okolí a kvalita GPS mají budovy a cesty i mimo obrazovku. -->
     <script type="ag/lazy" data-src="js/mapa-data.js"></script>
+    <!-- ZNAČKY TERÉNU (v450): prudký svah, sráz, skála, lom, důl, jeskyně — celý svět -->
+    <script type="ag/lazy" data-src="js/mapa-teren.js"></script>
+    <!-- NAVIGACE V KAPSE (v450): k bodu podle vibrací, pípání a hlasu; HODINKY GARMIN: párování a cíl z mobilu -->
+    <script type="ag/lazy" data-src="js/navigace-kapsa.js"></script>
+    <script type="ag/lazy" data-src="js/hodinky.js"></script>
     <!-- ZDROJE DAT PO ZEMÍCH (17. 9. 2026, C3): mimo ČR katastr a ortofoto z národních WMS (SK, PL, AT,
          NL, FR, CH, SI, BE, HU, ES), jinde Esri World Imagery; přepíná událost ag:zeme. -->
     <script type="ag/lazy" data-src="js/zdroje-zemi.js"></script>
@@ -1507,7 +1514,7 @@
          Nizozemsko (Kadaster RDinfo přes PDOK WFS). Jinde stát body nedává → jen vlastní body. Odpojitelné: smaž řádek + js/body-svet.js. -->
     <script type="ag/lazy" data-src="js/body-svet.js"></script>
     <!-- PANEL „MAPA" VE TŘECH PATRECH (17. 9. 2026): záložky Podklad · Vrstvy · Nástroje, karty podkladu,
-         přepínače Překážky / Trasa terénem. (Dočasné tlačítko „Zkouška mapy" tím skončilo.) -->
+         přepínač Překážky. (Dočasné tlačítko „Zkouška mapy" tím skončilo.) -->
     <script type="ag/lazy" data-src="js/mapa-panel.js"></script>
     <!-- POPISKY V MAPĚ BEZ PŘEKRYVU (odpojitelné: smaž tento řádek + js/mapa-popisky.js) — schová text popisku, který by překryl jiný popisek, značku nebo boční sloupec -->
     <script type="ag/lazy" data-src="js/mapa-popisky.js"></script>

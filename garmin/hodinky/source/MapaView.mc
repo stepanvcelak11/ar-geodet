@@ -67,7 +67,11 @@ class MapaView extends WatchUi.View {
         var s = $.sledovac;
         if (s != null && !s.maFix()) { s.osvez(); }
         // jakmile je poloha, jednou za spuštění se samo sesynchronizuje
-        if ($.cloud != null) { $.cloud.zkusSamo(); }
+        if ($.cloud != null) {
+            $.cloud.zkusSamo();
+            $.cloud.zkusCil();          // nevybral si v mobilu bod?
+        }
+        Navadeni.krok(s, cil);
         WatchUi.requestUpdate();
     }
 
@@ -116,7 +120,9 @@ class MapaView extends WatchUi.View {
         }
 
         _obnovOkoli(s);
-        Blizkost.zkontroluj(_okoli);
+        // Když se naviguje a vibruje Navadeni, bzučák mlčí — dvě různé
+        // vibrace přes sebe by v kapse ani na ruce nikdo nerozlišil.
+        if (cil == null || !Navadeni.zapnuto()) { Blizkost.zkontroluj(_okoli); }
 
         var dosah = ZOOMY[zoom];
         // Když se někam naviguje, mapa se sama oddálí tak, aby byl cíl vidět.

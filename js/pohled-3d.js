@@ -14,7 +14,7 @@
 // PRÁCE V 3D (17. 9. 2026, přání uživatele):
 //   • klepnutí na bod = karta dole (jméno, výška, vzdálenost) + tlačítka KARTA BODU (otevře
 //     kartu appky) a NAVIGOVAT (= stejná navigace jako v mapě/AR: highlightedPointId, takže
-//     po zavření 3D běží dál ve splitu); trasa terénem (js/trasa-terenem.js) se kreslí i tady;
+//     po zavření 3D běží dál ve splitu);
 //   • CHODNÍKY VE 3D: chodníky, stezky, přechody a schody z dat mapy jako pásy v METRECH (šířka
 //     1,8 / 2,5 / 3,5 m) s tmavou obrubou po obou stranách, položené na terén (line vrstvy se na
 //     terén přimknou a v zatáčkách se spojí kulatě — extruze 12 cm z v348 problikávala, lámala se
@@ -112,14 +112,8 @@
     function trasaGeo() {
         var f = [];
         try {
-            var t = window.AGTrasa && AGTrasa.aktivni() && AGTrasa.trasa();
-            if (t && t.body && t.body.length > 1) {
-                f.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: t.body.map(function (q) { return [q.lng, q.lat]; }) }, properties: { druh: 'trasa' } });
-                t.body.slice(1, -1).forEach(function (q) { f.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lng, q.lat] }, properties: { druh: 'lom' } }); });
-            } else {
-                var me = poloha(), id = cilId(), c = id && (arPoints || []).find(function (p) { return p.id === id; });
-                if (me && c) f.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[me.lng, me.lat], [c.lng, c.lat]] }, properties: { druh: 'primka' } });
-            }
+            var me = poloha(), id = cilId(), c = id && (arPoints || []).find(function (p) { return p.id === id; });
+            if (me && c) f.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[me.lng, me.lat], [c.lng, c.lat]] }, properties: { druh: 'primka' } });
         } catch (e) { swallow(e, 'trasa'); }
         return { type: 'FeatureCollection', features: f };
     }
@@ -178,7 +172,6 @@
             { id: 'chodniky-obruba', type: 'line', source: 'pm', 'source-layer': 'roads', minzoom: 15, filter: ['all', ['==', ['get', 'kind'], 'path'], ['in', ['get', 'kind_detail'], ['literal', Object.keys(CHODNIK)]]], layout: { 'line-cap': 'round', 'line-join': 'round', 'visibility': st.chodniky ? 'visible' : 'none' }, paint: { 'line-color': svetly ? '#8a8378' : '#2b3230', 'line-width': metry(['+', SIRKA_CHODNIKU, 0.6]) } },
             { id: 'chodniky', type: 'line', source: 'pm', 'source-layer': 'roads', minzoom: 15, filter: ['all', ['==', ['get', 'kind'], 'path'], ['in', ['get', 'kind_detail'], ['literal', Object.keys(CHODNIK)]]], layout: { 'line-cap': 'round', 'line-join': 'round', 'visibility': st.chodniky ? 'visible' : 'none' }, paint: { 'line-color': svetly ? '#f4efe2' : '#6a726e', 'line-width': metry(SIRKA_CHODNIKU), 'line-opacity': 0.95 } },
             { id: 'trasa-cara', type: 'line', source: 'trasa', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fbbf24', 'line-width': 5, 'line-opacity': 0.95 } },
-            { id: 'trasa-lomy', type: 'circle', source: 'trasa', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 4, 'circle-color': '#1b2420', 'circle-stroke-color': '#fbbf24', 'circle-stroke-width': 2 } },
             { id: 'vykres-cary', type: 'line', source: 'vykres', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'barva'], 'line-width': ['case', ['==', ['get', 'osa'], 1], 5, 3] } },
             { id: 'vykres-body', type: 'circle', source: 'vykres', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-radius': 5, 'circle-color': ['get', 'barva'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } },
             { id: 'sloupky-3d', type: 'fill-extrusion', source: 'sloupky', paint: { 'fill-extrusion-color': ['get', 'barva'], 'fill-extrusion-opacity': 0.9, 'fill-extrusion-height': ['get', 'h'] } },
@@ -470,7 +463,6 @@
                 highlightedPointId = p.id;
                 // stejná cesta jako z karty bodu: mapa a AR to vezmou samy (renderAR/cil-navigace)
                 try { if (typeof initARMarkers === 'function') initARMarkers(); } catch (e) { self.AG && AG.swallow(e, 'pohled-3d:472'); }
-                try { if (window.AGTrasa) AGTrasa.prepocitej('3D'); } catch (e) { self.AG && AG.swallow(e, 'pohled-3d:473'); }
             }
             try { if (typeof drawAllMarkersOnMap === 'function') drawAllMarkersOnMap(); } catch (e) { self.AG && AG.swallow(e, 'pohled-3d:475'); }
         } catch (e) { swallow(e, 'naviguj'); }
@@ -517,7 +509,7 @@
                     // prst není kurzor: hledat v okolí ±14 px (v348 se bod „skoro nedal trefit", světlý motiv jakbysmet)
                     var T14 = 14, bb = [[ev.point.x - T14, ev.point.y - T14], [ev.point.x + T14, ev.point.y + T14]];
                     var f = m3.queryRenderedFeatures(bb, { layers: ['body-kruh', 'sloupky-3d'] });
-                    if (!f.length) f = m3.queryRenderedFeatures(bb, { layers: ['trasa-cara', 'vykres-body', 'vykres-cary'] });
+                    if (!f.length) f = m3.queryRenderedFeatures(bb, { layers: ['vykres-body', 'vykres-cary'] });
                     if (!f.length) f = m3.queryRenderedFeatures(ev.point, { layers: ['chodniky', 'budovy-3d'] });
                     if (!f.length) { info(''); karta(null); return; }
                     var q = f[0], pr = q.properties || {};
@@ -525,7 +517,6 @@
                         var bod2 = (arPoints || []).find(function (x) { return x.id === pr.id; });
                         if (bod2) { karta(bod2); info(''); otevriKartu(bod2); } else info(T('Bod {n}', { n: pr.name }));
                     }
-                    else if (q.layer.id === 'trasa-cara') { var t = AGTrasa && AGTrasa.trasa(); info(t ? T('Trasa {d} m po terénu', { d: Math.round(t.delka) }) + (t.profil ? ' · ↑' + Math.round(t.profil.up) + ' ↓' + Math.round(t.profil.down) + ' m' : '') : T('Přímka k cíli')); }
                     else if (q.layer.id === 'vykres-cary') { var stn = window.AGProjektDxf && AGProjektDxf.stanicteni({ lat: ev.lngLat.lat, lng: ev.lngLat.lng }); info(T('Výkres') + ' · ' + pr.vrstva + (stn ? ' · ' + stn.text : '')); }
                     else if (q.layer.id === 'vykres-body') info(T('Výkres') + ' · ' + pr.vrstva + ' · ' + (pr.jmeno || ''));
                     else if (q.layer.id === 'chodniky') info(T('Chodník / stezka ({k}) · šířka {w} m (odhad z mapy)', { k: pr.kind_detail || T('cesta'), w: (CHODNIK[pr.kind_detail] || 1.8) }));

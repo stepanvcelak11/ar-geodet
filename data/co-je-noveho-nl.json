@@ -2,11 +2,22 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 450,
+     "datum": "2026-12-29",
+     "nadpis": "Navigatie in je zak, terreintekens en de hele wereld",
+     "body": [
+      "<b>Navigatie in je zak:</b> stop de telefoon in je zak en loop. Hij trilt één keer als je wegloopt, twee keer als je schuin gaat, drie keer recht op het punt af. Hij kan ook piepen en praten, alles is instelbaar.",
+      "<b>Garmin-horloge</b> koppel je via Instellingen → Bediening. Het punt van de telefoon verschijnt erop en het leidt je met trillingen (proefversie, in Pro).",
+      "<b>De kaart toont het terrein:</b> steile hellingen, afgronden, rotsen, groeven, mijnen en grotten hebben een eigen teken.",
+      "De route over wegen is weg omdat die vaak fout was. Naar het punt leidt weer een rechte lijn met de afstand.",
+      "<b>De app werkt wereldwijd:</b> kaart, luchtfoto, camera en punten opslaan."
+     ]
+    },
+    {
      "v": 449,
      "datum": "2026-12-26",
-     "nadpis": "Minder op het scherm, routes over wegen, grenzen in het buitenland",
+     "nadpis": "Minder op het scherm en grenzen in het buitenland",
      "body": [
-      "De <b>navigatie</b> volgt wegen en straten. Ze gaat om erven en tuinen heen en zegt het als er geen andere weg is.",
       "<b>Grenzen in de camera</b> hebben één schakelaar. Uit betekent weg uit camera en kaart.",
       "Perceelgrenzen werken ook in Frankrijk, Nederland, Noorwegen, Finland, Estland, Kroatië, Polen, Vlaanderen en Noordrijn-Westfalen.",
       "<b>Projecten</b> staan met één tik in de rechterkolom, met aantal punten en afstand.",
