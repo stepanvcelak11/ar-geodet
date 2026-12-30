@@ -33,6 +33,7 @@
         // body: karta, fotky a popisy, seznam, export / import, záloha
         'karta-bodu-plus.js', 'kalkulacka.js', 'vlastni-pole.js', 'sdilet-soubor.js', 'export.js', 'kml-export.js',
         'dxf-export.js', 'csv-validate.js', 'zaloha.js', 'zaloha-ucet.js', 'cuzk-geodata.js', 'nacrt-na-mapu.js',
+        'fotky-export.js', 'nez-odjedes.js', 'nahlasit-bod.js', // v452: fotky podle čísel bodů, Než odjedeš, hlášení zničeného bodu
         'oprava-bodu.js',                                       // v448: přepočet bodů uložených starší verzí
         'muj-pozemek.js',                                       // v448: Můj pozemek, Hranice v kameře, najít geodeta
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
@@ -150,7 +151,7 @@
         var st2 = document.createElement('style');
         st2.id = 'ag-zaklad-panel-css';
         st2.textContent = 'html.ag-zaklad #map-sheet .ms-pod{grid-template-columns:repeat(2,1fr);}'
-            + 'html.ag-zaklad #ag-domov .agd-akce{grid-template-columns:repeat(3,minmax(0,1fr));}'
+            + 'html.ag-zaklad #ag-domov .agd-akce{grid-template-columns:repeat(2,minmax(0,1fr));}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr{flex-direction:row;align-items:center;gap:12px;width:100%;padding:8px 34px 8px 8px;min-height:var(--tap-min,44px);}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr .ms-swatch{flex:none;width:64px;height:44px;}'
             + 'html.ag-zaklad #map-sheet .ms-rows #btn-katastr::after{top:50%;right:12px;margin-top:-5px;}'
@@ -210,10 +211,12 @@
         'z:karta-uredni': 'Karta úředního bodu', 'z:karta-vlastni': 'Karta vlastního bodu', 'z:dovedme': 'Doveď mě', 'z:kapsa': 'Navigace v kapse',
         'z:gu': 'Geodetické údaje ČÚZK', 'z:pohled-ar': 'Zobrazení AR', 'z:pohled-mapa': 'Zobrazení Mapa', 'z:pohled-split': 'Zobrazení Split',
         'z:vrstvy': 'Mapa a vrstvy — otevřít', 'z:katastr': 'Katastr zap/vyp', 'z:ortofoto': 'Podklad Ortofoto', 'z:mapa': 'Podklad Mapa',
-        'z:parcely': 'Parcely (vektor)', 'z:nastaveni': 'Nastavení', 'z:domu': 'Domů — zakázky', 'z:napsat': 'Napsat autorovi'
+        'z:parcely': 'Parcely (vektor)', 'z:nastaveni': 'Nastavení', 'z:domu': 'Domů — zakázky', 'z:napsat': 'Napsat autorovi',
+        'z:fotky': 'Fotky podle čísel (ZIP)', 'z:odjezd': 'Než odjedeš', 'z:hlaseni': 'Nahlásit závadu úřadu'
     };
     function zapocti(k) { try { if (window.AGHlaseni && AGHlaseni.nastroj) AGHlaseni.nastroj(k); } catch (e) { /* nic */ } }
     var KLIKY = [
+        ['#exp-fotky', 'z:fotky'], ['#mng-odjezd, #ag-domov [data-agd="odjezd"]', 'z:odjezd'], ['#ag-hb-ven', 'z:hlaseni'],
         ['.dock-btn[onclick^="openNewPointModal"]', 'z:novy-bod'], ['.dock-btn[onclick^="openManageModal"]', 'z:me-body'],
         ['#dock-vice-btn', 'z:vrstvy'], ['.dock-btn[onclick^="openSettings"]', 'z:nastaveni'],
         ['#custom-modal-overlay button[onclick*="fillAveragedGPS"]', 'z:bod-gps'], ['#custom-modal-overlay button[onclick*="startMapPick"], #nb-mapa', 'z:bod-mapa'], ['#nb-presneji', 'z:bod-presneji'],

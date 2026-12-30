@@ -138,7 +138,7 @@ async def main():
             yv = await p.evaluate("() => { const b = document.querySelector('.mngr-det .mngr-grid b'); return b ? b.textContent : ''; }")
             ok('Y v detailu je souradnice S-JTSK', yv.replace('.', '').isdigit() and len(yv) > 6, yv)
             acts = await p.evaluate("() => [...document.querySelectorAll('.mngr-det .mngr-act')].map(e => e.textContent)")
-            ok('detail ma ctyri akce vc. Navest', acts == ['Navést', 'Upravit', 'Kopírovat', 'Smazat'], str(acts))
+            ok('detail ma pet akci vc. Navest a Vyfotit (v452)', acts == ['Navést', 'Vyfotit', 'Upravit', 'Kopírovat', 'Smazat'], str(acts))
             await p.screenshot(path=os.path.join(OUT, 'A2-detail.png'))
             # druhy bod zavre prvni
             await p.evaluate("() => document.querySelectorAll('#manage-list .cp-item.mngr')[1].click()")

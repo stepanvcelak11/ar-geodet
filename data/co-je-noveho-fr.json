@@ -2,6 +2,16 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 452,
+     "datum": "2026-12-30",
+     "nadpis": "Photos par numéro de point et contrôle avant de partir",
+     "body": [
+      "<b>Photos par numéro de point :</b> sur un point dans Mes points, touche Prendre une photo. Exporter → Photos par numéro les envoie toutes dans un ZIP sous la forme 4001.jpg, 4001_2.jpg, avec la liste des coordonnées. Plus rien à renommer à la maison.",
+      "<b>Avant de partir :</b> un nouveau bouton dans Mes points et sur l’accueil montre ce qui manque dans le chantier. Points sans photo, mesurés une seule fois, imprécis, avec le même numéro ou non sauvegardés. Touche un point et l’app t’y conduit.",
+      "<b>Point officiel détruit (Tchéquie) :</b> sur la fiche du point, touche Signaler un défaut au service. L’app prépare le numéro, le district, la section cadastrale et la description et ouvre le formulaire du ČÚZK. C’est toi qui l’envoies."
+     ]
+    },
+    {
      "v": 451,
      "datum": "2026-12-29",
      "nadpis": "Les points ne se perdent pas et l’appli dit ce qu’elle ignore",

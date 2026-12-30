@@ -3131,7 +3131,8 @@ body.light-mode .mngr-q-track { background: rgba(0, 0, 0, 0.10); }
 .mngr-q-txt { font-family: var(--font-mono); font-size: calc(11.5px * var(--ag-font-scale, 1)); color: var(--text-muted); }
 .mngr-acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .mngr-act {
-    flex: 1 1 auto;
+    flex: 1 1 28%;
+    min-height: var(--tap-min, 44px);
     margin: 0;
     padding: 9px 6px;
     border: 1px solid var(--glass-border);

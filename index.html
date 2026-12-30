@@ -142,8 +142,8 @@
          (HTTP cache Safari i CDN edge je držely a mixovaly se s novým index.html →
          vracel se černý pruh dole). Při zásadní změně style.css zvednout ?v=. -->
     <!-- TOKENY: jediné místo s CSS proměnnými, motivy a light-mode tokeny — MUSÍ být před style.css -->
-    <link rel="stylesheet" href="css/tokens.css?v=451">
-    <link rel="stylesheet" href="css/style.css?v=451">
+    <link rel="stylesheet" href="css/tokens.css?v=452">
+    <link rel="stylesheet" href="css/style.css?v=452">
     <!-- FIREMNÍ ZÁMEK: příznak, že se bude hned po startu přihlašovat (js/ucty.js).
          Rozhodne se TADY, synchronně v <head>, ještě před prvním vykreslením;
          ucty.js třídu zase odebere (unprelock).
@@ -277,7 +277,7 @@
         })();
     </script>
     <!-- VYLEPŠENÍ (odpojitelné: smaž tento řádek + css/vylepseni.css + js/vylepseni.js) -->
-    <link rel="stylesheet" href="css/vylepseni.css?v=451">
+    <link rel="stylesheet" href="css/vylepseni.css?v=452">
     <!-- VZHLED PRO (odpojitelné: smaž tento řádek + css/pro-vzhled.css) — zlatá z kytičky Pro dál po appce, jen pod body.ag-pro (js/licence.js) -->
     <link rel="stylesheet" href="css/pro-vzhled.css">
     <!-- TADY UŽ NEJSOU STYLOPISY ODLOŽENÝCH NÁSTROJŮ. <link> v <head> je
@@ -1875,6 +1875,10 @@
     <!-- NOVÝ BOD na jedno klepnutí + ZMĚŘIT PŘESNĚJI (3× minutu s odstupem), v448, odpojitelné -->
     <script type="ag/lazy" data-src="js/novy-bod.js"></script>
     <script type="ag/lazy" data-src="js/zmerit-presneji.js"></script>
+    <!-- PRÁCE NA MÍSTĚ (v452, odpojitelné): fotky ven podle čísel bodů (ZIP), kontrola zakázky před odjezdem, hlášení zničeného bodu úřadu -->
+    <script type="ag/lazy" data-src="js/fotky-export.js"></script>
+    <script type="ag/lazy" data-src="js/nez-odjedes.js"></script>
+    <script type="ag/lazy" data-src="js/nahlasit-bod.js"></script>
     <script type="ag/lazy" data-src="js/host-zaloha.js"></script>   <!-- v448: kdo je bez účtu, dostane ho nabídnutý, až má co zálohovat -->
     <!-- STAČÍ NA TO TELEFON? (odpojitelné, 6. 10. 2026): u nástrojů s `acc` v registru řekne, když telefon měří hůř, než výsledek potřebuje -->
     <script type="ag/lazy" data-src="js/presnost-nastroje.js"></script>

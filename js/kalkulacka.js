@@ -1064,26 +1064,44 @@ function renderPointDoc(id) {
 
 function onPointPhoto(ev) {
     const file = ev.target.files && ev.target.files[0]; ev.target.value = '';
-    if (!file) return;
-    const id = activePointIdForModal; if (!id) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-            const dataUrl = _photoToDataUrl(img);
-            if (!dataUrl) { agInfo('Fotku se nepodařilo zpracovat.'); return; }
-            loadPointDoc(id).then(doc => {
-                doc = _normalizeDoc(doc || {});
-                if (doc.photos.length >= 3) { agInfo('Maximálně 3 fotky na bod.'); return; }
-                doc.photos.push(dataUrl); doc.t = Date.now();
-                savePointDoc(id, doc).then(() => renderPointDoc(id));
-            });
-        };
-        img.onerror = () => agInfo('Soubor není platný obrázek.');
-        img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
+    const id = activePointIdForModal;
+    if (file && id) pridejFotkuBodu(id, file);
 }
+// v452: fotka k bodu odkudkoli (karta, Mé body, Než odjedeš, hlášení úřadu); vrací Promise<bool>
+function pridejFotkuBodu(id, file) {
+    return new Promise(hotovo => {
+        const chyba = (t) => { agInfo(t); hotovo(false); };
+        const reader = new FileReader();
+        reader.onerror = () => chyba('Fotku se nepodařilo zpracovat.');
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const dataUrl = _photoToDataUrl(img);
+                if (!dataUrl) { chyba('Fotku se nepodařilo zpracovat.'); return; }
+                loadPointDoc(id).then(doc => {
+                    doc = _normalizeDoc(doc || {});
+                    if (doc.photos.length >= 3) { chyba('Maximálně 3 fotky na bod.'); return; }
+                    doc.photos.push(dataUrl); doc.t = Date.now();
+                    return savePointDoc(id, doc).then(v => {
+                        if (v == null) { chyba('Fotka se neuložila, v telefonu nejspíš došlo místo.'); return; }
+                        renderPointDoc(id); hotovo(true);
+                    });
+                }).catch(() => chyba('Fotku se nepodařilo zpracovat.'));
+            };
+            img.onerror = () => chyba('Soubor není platný obrázek.');
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+// otevře foťák a fotku uloží k bodu; volat přímo z klepnutí
+window.agVyfotBod = function (id, cb) {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.className = 'ag-foto-vstup'; i.style.display = 'none';
+    i.addEventListener('change', () => { const f = i.files && i.files[0]; i.remove(); if (f) pridejFotkuBodu(id, f).then(ok => { if (ok && cb) cb(); }); });
+    document.querySelectorAll('.ag-foto-vstup').forEach(x => x.remove());
+    document.body.appendChild(i); i.click();
+};
 
 function removePointPhoto(id, idx) {
     loadPointDoc(id).then(doc => {

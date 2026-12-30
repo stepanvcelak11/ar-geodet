@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 452,
+     "datum": "2026-12-30",
+     "nadpis": "Fotos nach Punktnummer und eine Kontrolle vor der Abfahrt",
+     "body": [
+      "<b>Fotos nach Punktnummer:</b> Tippe bei einem Punkt in Meine Punkte auf Foto aufnehmen. Export → Fotos nach Nummer schickt alle in einem ZIP als 4001.jpg, 4001_2.jpg, zusammen mit der Koordinatenliste. Zu Hause musst du nichts umbenennen.",
+      "<b>Vor der Abfahrt:</b> Ein neuer Knopf in Meine Punkte und auf der Startseite zeigt, was im Auftrag fehlt. Punkte ohne Foto, nur einmal gemessen, ungenau, mit gleicher Nummer oder ohne Sicherung. Tippe auf einen Punkt und die App führt dich hin.",
+      "<b>Zerstörter amtlicher Punkt (Tschechien):</b> Tippe auf der Karte des Punkts auf Mangel ans Amt melden. Die App bereitet Nummer, Bezirk, Katastralgebiet und Beschreibung vor und öffnet das Formular des ČÚZK. Abschicken musst du es selbst."
+     ]
+    },
+    {
      "v": 451,
      "datum": "2026-12-29",
      "nadpis": "Punkte gehen nicht verloren und die App sagt, was sie nicht weiß",

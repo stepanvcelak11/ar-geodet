@@ -2,6 +2,16 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 452,
+     "datum": "2026-12-30",
+     "nadpis": "Foto per numero di punto e un controllo prima di andare",
+     "body": [
+      "<b>Foto per numero di punto:</b> su un punto in I miei punti tocca Scatta foto. Esporta → Foto per numero le invia tutte in un unico ZIP come 4001.jpg, 4001_2.jpg, insieme all'elenco delle coordinate. A casa non devi rinominare nulla.",
+      "<b>Prima di andare:</b> un nuovo pulsante in I miei punti e nella Home mostra che cosa manca nel lavoro. Punti senza foto, misurati una sola volta, imprecisi, con lo stesso numero o senza backup. Tocca un punto e l'app ti ci porta.",
+      "<b>Punto ufficiale distrutto (Cechia):</b> nella scheda del punto tocca Segnala il difetto all'ufficio. L'app prepara numero, distretto, comune catastale e descrizione e apre il modulo del ČÚZK. Lo invii tu."
+     ]
+    },
+    {
      "v": 451,
      "datum": "2026-12-29",
      "nadpis": "I punti non si perdono e l’app ammette ciò che non sa",

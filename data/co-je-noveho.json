@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 452,
+   "datum": "2026-12-30",
+   "nadpis": "Fotky pod čísly bodů a kontrola před odjezdem",
+   "body": [
+    "<b>Fotky podle čísel bodů:</b> u bodu v Mých bodech klepni na Vyfotit. Export → Fotky podle čísel pošle všechny v jednom ZIPu jako 4001.jpg, 4001_2.jpg, i se seznamem souřadnic. Doma už nic nepřejmenováváš.",
+    "<b>Než odjedeš:</b> nové tlačítko v Mých bodech a v Domů ukáže, co v zakázce chybí. Body bez fotky, změřené jen jednou, nepřesné, se stejným číslem nebo bez zálohy. Klepneš na bod a appka tě k němu dovede.",
+    "<b>Zničený úřední bod:</b> v kartě bodu klepni na Nahlásit závadu úřadu. Appka připraví číslo, okres, katastrální území a popis a otevře formulář ČÚZK. Odešleš ho ty."
+   ]
+  },
+  {
    "v": 451,
    "datum": "2026-12-29",
    "nadpis": "Body se neztratí a appka neskrývá, co neví",
