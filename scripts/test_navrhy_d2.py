@@ -236,7 +236,10 @@ async def main():
 
             # cele mereni: 3 s vzorkovani, pak srovnani severu
             await page.evaluate("() => document.getElementById('ss-go').click()")
-            await page.wait_for_timeout(3600)
+            for _ in range(40):   # pod zatezi trva vzorkovani dele nez 3 s
+                await page.wait_for_timeout(500)
+                if await page.evaluate("() => !!document.getElementById('ss-apply')"):
+                    break
             done = await page.evaluate("""() => {
                 const out = document.getElementById('ss-out');
                 const btn = document.getElementById('ss-apply');
