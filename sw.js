@@ -9,7 +9,7 @@
 //                 se stare verze maze => uzivatel po updatu dostane cerstvy kod.
 //   TILE_CACHE  â€” mapove dlazdice ulozene tlacitkem "Ulozit pro Offline". STABILNI nazev,
 //                 NEMAZE se pri updatu => update kodu nesmaze uzivateli stazene mapy.
-const SHELL_CACHE = 'argeodet-shell-v451';   // 26. 12.: trasa po cestách, vypínač hranic, hranice v Evropě, Zakázky v pravém sloupci
+const SHELL_CACHE = 'argeodet-shell-v452';   // 30. 12.: fotky podle čísel bodů, Než odjedeš, hlášení zničeného bodu úřadu
 const PROHLIZENE_CACHE = 'argeodet-prohlizene-v1';   // dlazdice z prohlizeni, se stropem (js/uvolnit-misto.js ji umi smazat)
 const TILE_CACHE = 'argeodet-offline-v12'; // shodne s caches.open(...) v logika.js — nemenit
 // FONT_CACHE — vlastni pisma (fonts/*.woff2, ~209 kB). Pisma se NIKDY nemeni,
@@ -58,9 +58,9 @@ const ASSETS_TO_CACHE = [
     './icon-maskable-512.png',
     './css/fonts.css',
     './js/lib/leaflet-1.9.4.css',
-    './css/tokens.css?v=451',
-    './css/style.css?v=451',
-    './css/vylepseni.css?v=451',
+    './css/tokens.css?v=452',
+    './css/style.css?v=452',
+    './css/vylepseni.css?v=452',
     './css/pro-vzhled.css',
     './css/gps-warn.css',
     './css/compass-stability.css',
@@ -286,6 +286,9 @@ const ASSETS_TO_CACHE = [
     './js/nejistota.js',
     './js/novy-bod.js',
     './js/zmerit-presneji.js',
+    './js/fotky-export.js',
+    './js/nez-odjedes.js',
+    './js/nahlasit-bod.js',
     './js/host-zaloha.js',
     './js/presnost-nastroje.js',
     './js/kotva-nabidka.js',

@@ -34,7 +34,11 @@ async def otevri(page, k):
     await page.evaluate(ZAVRI)
     await page.evaluate("() => document.getElementById('dock-nastroje-btn').click()")
     await page.wait_for_timeout(800)
-    await page.evaluate("(k) => { for (let i = 0; i < 3; i++) document.querySelectorAll('#tools-modal .ag-uk-i[aria-expanded=\"false\"]').forEach(h => h.click()); const r = document.querySelector('#tools-modal .ag-uk-i[data-k=\"' + k + '\"]'); if (r) { r.scrollIntoView(); r.click(); } }", k)
+    for _ in range(40):   # seznam nástrojů se vykresluje se zpožděním; klepnout, až řádek opravdu je
+        hotovo = await page.evaluate("(k) => { for (let i = 0; i < 3; i++) document.querySelectorAll('#tools-modal .ag-uk-i[aria-expanded=\"false\"]').forEach(h => h.click()); const r = document.querySelector('#tools-modal .ag-uk-i[data-k=\"' + k + '\"]'); if (!r) return false; r.scrollIntoView(); r.click(); return true; }", k)
+        if hotovo:
+            break
+        await page.wait_for_timeout(250)
     await page.wait_for_timeout(1500)
 
 

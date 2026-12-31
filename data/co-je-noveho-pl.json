@@ -2,6 +2,16 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 452,
+     "datum": "2026-12-30",
+     "nadpis": "Zdjęcia według numerów punktów i kontrola przed odjazdem",
+     "body": [
+      "<b>Zdjęcia według numerów punktów:</b> przy punkcie w Moich punktach dotknij Zrób zdjęcie. Eksport → Zdjęcia według numerów wyśle wszystkie w jednym ZIP-ie jako 4001.jpg, 4001_2.jpg, razem z listą współrzędnych. W domu niczego nie przemianowujesz.",
+      "<b>Zanim odjedziesz:</b> nowy przycisk w Moich punktach i na ekranie startowym pokaże, czego brakuje w zleceniu. Punkty bez zdjęcia, zmierzone tylko raz, niedokładne, z tym samym numerem albo bez kopii. Dotknij punktu, a aplikacja cię do niego zaprowadzi.",
+      "<b>Zniszczony punkt urzędowy (Czechy):</b> na karcie punktu dotknij Zgłoś usterkę do urzędu. Aplikacja przygotuje numer, powiat, obręb i opis i otworzy formularz ČÚZK. Wysyłasz go samodzielnie."
+     ]
+    },
+    {
      "v": 451,
      "datum": "2026-12-29",
      "nadpis": "Punkty nie giną, a aplikacja mówi, czego nie wie",

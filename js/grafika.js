@@ -1350,6 +1350,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 + '<span class="mngr-q-txt">' + (q.a == null ? 'přesnost neznámá' : ('±' + q.a.toFixed(2).replace('.', ',') + ' m' + (q.nadpis ? ' · ' + _escHtml(TT(q.nadpis).toLowerCase()) : ''))) + '</span></div>'
                 + '<div class="mngr-acts">'
                 + '<button type="button" class="mngr-act mngr-act-go" data-a="go">Navést</button>'
+                + (typeof window.agVyfotBod === 'function' ? '<button type="button" class="mngr-act" data-a="foto">' + TT('Vyfotit') + '</button>' : '')
                 + '<button type="button" class="mngr-act" data-a="edit">Upravit</button>'
                 + '<button type="button" class="mngr-act" data-a="copy">Kopírovat</button>'
                 + '<button type="button" class="mngr-act mngr-act-del" data-a="del">Smazat</button>'
@@ -1370,6 +1371,10 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 else if (a === 'edit') editCustomPoint(pt.id);
                 else if (a === 'del') deleteCustomPoint(pt.id);
                 else if (a === 'copy') _mngCopy(pt);
+                else if (a === 'foto') agVyfotBod(pt.id, () => {
+                    quickToast(TT('Fotka uložená k bodu {n}', { n: pt.name }));
+                    if (typeof loadAllPointDocs === 'function') loadAllPointDocs().then(d => { _mngDocs = d || {}; if (_mngVisible()) renderManageList(); });
+                });
             });
             return det;
         }

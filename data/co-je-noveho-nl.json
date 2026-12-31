@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 452,
+     "datum": "2026-12-30",
+     "nadpis": "Foto's op puntnummer en een controle voor je vertrekt",
+     "body": [
+      "<b>Foto's op puntnummer:</b> tik bij een punt in Mijn punten op Foto maken. Exporteren → Foto's op nummer stuurt ze allemaal in één ZIP als 4001.jpg, 4001_2.jpg, samen met de coördinatenlijst. Thuis hoef je niets te hernoemen.",
+      "<b>Voor je vertrekt:</b> een nieuwe knop in Mijn punten en op het startscherm toont wat er in het project ontbreekt. Punten zonder foto, maar één keer gemeten, onnauwkeurig, met hetzelfde nummer of zonder back-up. Tik op een punt en de app brengt je erheen.",
+      "<b>Vernield officieel punt (Tsjechië):</b> tik op de kaart van het punt op Gebrek melden bij de dienst. De app zet nummer, district, kadastraal gebied en beschrijving klaar en opent het formulier van ČÚZK. Jij verstuurt het zelf."
+     ]
+    },
+    {
      "v": 451,
      "datum": "2026-12-29",
      "nadpis": "Punten raken niet kwijt en de app zegt wat hij niet weet",

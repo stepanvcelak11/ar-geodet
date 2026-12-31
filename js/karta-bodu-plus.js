@@ -785,8 +785,7 @@
     function relabel() {
         var b = document.getElementById('highlight-btn');
         if (!b || b._agKb) return;
-        var s = b.querySelector('span');
-        if (s && /Zvýraznit/i.test(s.textContent)) { b.style.display = 'none'; b._agKb = true; }   // nahradila ho dlaždice „Doveď mě"
+        b.style.display = 'none'; b._agKb = true;   // nahradila ho dlaždice „Doveď mě"; podle textu se poznávalo jen v češtině (v452)
     }
 
     function init() {

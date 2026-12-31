@@ -394,7 +394,7 @@
             + '<div class="agd-akce">'
             + akceB('poslat', 'i-share', 'Poslat zakázku') + akceB('nacist', 'i-download', 'Načíst zakázku')
             + akceB('qr', 'i-grid', 'Body přes QR') + akceB('skenovat', 'i-camera', 'Načíst QR')
-            + akceB('offline', 'i-map-download', 'Mapa offline') + akceB('slunce', 'i-sun', 'Na slunci', 'agd-outdoor')
+            + (document.documentElement.classList.contains('ag-zaklad') ? akceB('odjezd', 'i-check', 'Než odjedeš') : '') + akceB('offline', 'i-map-download', 'Mapa offline') + akceB('slunce', 'i-sun', 'Na slunci', 'agd-outdoor')
             + akceB('jednoduchy', 'i-walk', 'Jednoduchý režim') + akceB('nastaveni', 'i-settings', 'Nastavení')
             + '</div>'
             + '<div class="agd-stav" id="agd-stav"></div>'
@@ -468,6 +468,7 @@
             case 'poslat': case 'nacist': spust('agOpenJobTransfer', 'js/job-transfer.js'); break;
             case 'qr': spust('openShareQR', 'js/sdileni.js'); break;
             case 'skenovat': spust('openScanQR', 'js/sdileni.js'); break;
+            case 'odjezd': spust('agOpenOdjezd', 'js/nez-odjedes.js'); break;
             case 'slunce': nastavVzhled({ outdoor: !vis('outdoorMode') }); break;
             case 'jednoduchy':
                 zavri();
