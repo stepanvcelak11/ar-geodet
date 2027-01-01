@@ -2,6 +2,15 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 459,
+     "datum": "2027-01-01",
+     "nadpis": "Link do punktu działa też z Pro",
+     "body": [
+      "<b>Link do punktu:</b> z Pro link od kolegi gubił się przy starcie i punkt się nie zapisywał. Teraz dociera zawsze, nawet gdy aplikacja właśnie się aktualizuje.",
+      "Link wysłany z Pro otworzy też kolega bez Pro."
+     ]
+    },
+    {
      "v": 458,
      "datum": "2027-01-01",
      "nadpis": "Link do punktu od kolegi i lepsze wyszukiwanie",

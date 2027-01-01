@@ -218,7 +218,8 @@
         } catch (e) { swallow(e, 'ukaz'); }
     }
     function odkaz(lat, lng, nazev) {
-        var u = location.origin + location.pathname + '?' + PARAM + '=' + f8(lat) + ',' + f8(lng) + (nazev ? ',' + encodeURIComponent(String(nazev).slice(0, 60)) : '');
+        // odkaz vede vždycky na kořen appky: kolega Pro mít nemusí, a kdo ho má, toho appka přepne i s odkazem
+        var u = location.origin + location.pathname.replace(/\/pro\/(index\.html)?$/, '/') + '?' + PARAM + '=' + f8(lat) + ',' + f8(lng) + (nazev ? ',' + encodeURIComponent(String(nazev).slice(0, 60)) : '');
         return u;
     }
     function kopiruj(t, hlaska) {
@@ -289,6 +290,12 @@
         } catch (e) { swallow(e, 'zAdresy'); return null; }
     }
     var _zOdkazu = zAdresy();   // číst HNED (než adresu někdo přepíše), použít až po startu
+    // Než se odkaz vyřídí, může se stránka sama obnovit (první instalace appky) → čeká v této záložce, nejdéle půl hodiny
+    var CEKA = 'agOdkazBod_v1';
+    try {
+        if (_zOdkazu) { _zOdkazu.t = Date.now(); sessionStorage.setItem(CEKA, JSON.stringify(_zOdkazu)); }
+        else { var _c = JSON.parse(sessionStorage.getItem(CEKA) || 'null'); if (_c && Date.now() - _c.t < 1800000 && isFinite(_c.lat) && isFinite(_c.lng)) _zOdkazu = _c; else sessionStorage.removeItem(CEKA); }
+    } catch (e) { swallow(e, 'ceka'); }
     function zpracujOdkaz() {
         var o = _zOdkazu; if (!o) return; _zOdkazu = null;
         var od = Date.now(), tik = setInterval(function () {
@@ -297,6 +304,7 @@
                 var prekryv = document.querySelector('#ag-gate, #ag-login, #agtp-block, #agtp-card');
                 if (bezi && !prekryv && typeof window.addImportedPoints === 'function') {
                     clearInterval(tik);
+                    try { sessionStorage.removeItem(CEKA); } catch (e) { swallow(e, 'vyrizeno'); }
                     var jm = o.nazev || (T('Bod z odkazu') + ' ' + f5(o.lat) + ',' + f5(o.lng));
                     var v = ulozBod({ lat: o.lat, lng: o.lng, nazev: jm }, jm);
                     if (v && v.pt) { naviguj(v.pt); toast((v.novy ? T('Bod z odkazu uložen do zakázky a nastaven jako cíl') : T('Bod z odkazu už v zakázce je — nastaven jako cíl')) + ': ' + v.pt.name); }
