@@ -66,7 +66,15 @@ async def stranka(br, url, init, chyby):
                                has_touch=True, is_mobile=True, geolocation={'latitude': 50.08, 'longitude': 14.43, 'accuracy': 4}, permissions=['geolocation'])   # v448: bez povolené polohy kryje mapu js/bez-polohy.js
     page = await ctx.new_page()
     page.on('pageerror', lambda e: chyby.append('pageerror: ' + str(e)))
-    page.on('console', lambda m: chyby.append('console: ' + m.text) if m.type == 'error' else None)
+    # cizí server, který zrovna neodpovídá (1. 1. 2027 Overpass: ERR_CONNECTION_REFUSED), není chyba appky;
+    # soubor z vlastního serveru, který se nenačetl, ano
+    domov = url.split('://', 1)[1].split('/', 1)[0]
+
+    def konzole(m):
+        kde = (m.location or {}).get('url', '')
+        if m.type == 'error' and not ('Failed to load resource: net::' in m.text and '://' in kde and domov not in kde):
+            chyby.append('console: ' + m.text + ' ' + kde[:120])
+    page.on('console', konzole)
     if init:
         await page.add_init_script(init)
     await page.goto(url, wait_until='domcontentloaded', timeout=45000)
