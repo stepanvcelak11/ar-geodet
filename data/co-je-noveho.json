@@ -2,6 +2,17 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 455,
+   "datum": "2027-01-01",
+   "nadpis": "Spolehlivější import a okna na šířku",
+   "body": [
+    "<b>Import seznamu bodů:</b> načte i CSV v uvozovkách, s čárkou a mezerou nebo s mezerami v tisících. Když nějaký řádek nepřečte nebo bod už v zakázce je, řekne to. Zmizela planá hláška „Něco se pokazilo“.",
+    "<b>Geodetické údaje ČÚZK:</b> u úředního bodu vidíš a kopíruješ přímo úřední souřadnice z databáze. Popisky jsou srozumitelné a místopis otevřeš jedním tlačítkem.",
+    "<b>Mobil na šířku:</b> v Mých bodech zase vidíš body, panel Vrstvy nezakrývá tlačítka a Navigace v kapse se vejde celá i s velkým písmem.",
+    "Hlášky v horní bublině jsou přeložené do všech jazyků."
+   ]
+  },
+  {
    "v": 454,
    "datum": "2027-01-01",
    "nadpis": "Šipka k bodu a zvuk navigace jedním klepnutím",

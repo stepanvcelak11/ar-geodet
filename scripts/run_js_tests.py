@@ -500,6 +500,14 @@ def suite_parse_csv(read, proj_def):
         check_xy('1;743210.45;1043210.12', 'tecka'),
         'obe formy stejne'][-1])
 
+    t('parseCoordsCSV: uvozovky, tisice, carka s mezerou (v455)', lambda: [
+        check_xy('"1","743210,45","1043210,12"', 'uvozovky'),
+        check_xy('1;743 210,45;1 043 210,12', 'mezery v tisicich'),
+        check_xy('1, 743210.45, 1043210.12', 'carka a mezera'),
+        check_xy('1 743210,45 1043210,12 234,76', 'mezera a desetinna carka'),
+        check_xy('1   743210,45   1043210,12   234,760', 'mezera a mm'),
+        'pet tvaru, jeden bod'][-1])
+
     t('parseCoordsCSV: kladny i zaporny Krovak', lambda: [
         check_xy('1;743210,45;1043210,12', 'kladny'),
         check_xy('1;-743210,45;-1043210,12', 'zaporny'),

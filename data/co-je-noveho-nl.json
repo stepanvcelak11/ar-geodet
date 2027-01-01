@@ -2,6 +2,17 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 455,
+     "datum": "2027-01-01",
+     "nadpis": "Betrouwbaarder importeren en vensters in liggende stand",
+     "body": [
+      "<b>Puntenlijst importeren:</b> leest nu ook CSV met aanhalingstekens, met komma en spatie of met spaties in duizendtallen. Is een regel onleesbaar of staat een punt al in de opdracht, dan zegt de app dat. De valse foutmelding is weg.",
+      "<b>Geodetische gegevens van ČÚZK:</b> bij een officieel punt zie en kopieer je direct de officiële coördinaten uit de database. De labels zijn duidelijk en de puntbeschrijving opent met één knop.",
+      "<b>Telefoon in liggende stand:</b> Mijn punten toont de punten weer, het paneel Lagen bedekt geen knoppen meer en navigatie in de broekzak past ook met grote letters.",
+      "De meldingen in de bovenste bubbel zijn in alle talen vertaald."
+     ]
+    },
+    {
      "v": 454,
      "datum": "2027-01-01",
      "nadpis": "Pijl naar het punt en navigatiegeluid met één tik",

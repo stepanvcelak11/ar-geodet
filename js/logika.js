@@ -752,7 +752,18 @@ if ('serviceWorker' in navigator) {
 
             arPoints.forEach(p => { if(p.element) p.element.remove(); }); arPoints = []; persistentCustomPoints = [];
             let off = getStoredData('arOfflinePoints12'); if(off) { try { var _off = JSON.parse(off); if (Array.isArray(_off)) _off.forEach(p => { if (!p || typeof p.lat !== 'number' || typeof p.lng !== 'number' || !isFinite(p.lat) || !isFinite(p.lng)) return; p.element=null; p.distElement=null; p.ringElement=null; p.bestAccuracy=null; p.hidden=false; agCuzkMigrujBod(p); arPoints.push(p); }); }catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:loadProjectSettings'); } }
-            let cust = getStoredData('arCustomPoints12'); if(cust) { try { var _cust = JSON.parse(cust); if (Array.isArray(_cust)) persistentCustomPoints = _cust.filter(p => p && typeof p.lat === 'number' && typeof p.lng === 'number' && isFinite(p.lat) && isFinite(p.lng)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:loadProjectSettings'); } }
+            let cust = getStoredData('arCustomPoints12'); if(cust) { try { var _cust = JSON.parse(cust); if (Array.isArray(_cust)) persistentCustomPoints = _cust.filter(p => {
+                // v455: souřadnice uložené jako text se převedou — dřív bod potichu zmizel a další uložení ho smazalo
+                if (!p || typeof p !== 'object') return false;
+                ['lat', 'lng', 'vyska'].forEach(k => { if (typeof p[k] === 'string' && p[k].trim() !== '' && isFinite(+p[k])) p[k] = +p[k]; });
+                if (!isFinite(p.lat) || !isFinite(p.lng) || typeof p.lat !== 'number' || typeof p.lng !== 'number') return false;
+                if (!p.id) p.id = 'cp_' + Date.now() + '_' + Math.round(Math.random() * 1e6);   // bez id nešel smazat ani upravit
+                return true;
+            }); } catch (e) {
+                // nečitelný záznam nepřepsat: kopie zůstane stranou pro případnou ruční záchranu
+                try { localStorage.setItem('agPoskozeneBody_v1', cust); } catch (e2) { /* plno */ }
+                window.AG && AG.swallow && AG.swallow(e, 'logika:loadProjectSettings');
+            } }
             _bodyZakazka = activeProjectId;   // od teď paměť patří téhle zakázce
             loadLines();
             // OPRAVA: vlastni body musi po startu i do arPoints (AR + mapa), ne jen do seznamu spravy
@@ -802,7 +813,7 @@ if ('serviceWorker' in navigator) {
         function updateFilters() { filters.tb = document.getElementById('f-tb').checked; filters.zhb = document.getElementById('f-zhb').checked; filters.pbpp = document.getElementById('f-pbpp').checked; filters.nivel = document.getElementById('f-nivel').checked; filters.custom = document.getElementById('f-custom').checked; setStoredData('arFilters12', JSON.stringify(filters)); drawAllMarkersOnMap(); }
         
         window.fetchDistantArea = async function(lat, lng, radius) {
-            map.closePopup(); document.getElementById('info').innerHTML = `Stahuji vzdálenou oblast...`;
+            map.closePopup(); document.getElementById('info').innerHTML = _lgT('Stahuji vzdálenou oblast…');
             showOfflineProgress(0, 6, 'Stahuji body v oblasti\u2026', 'krok\u016f');
             const rad = radius || mapRadius;
             let found = await fetchGeodata(lat, lng, rad, false, function(dn, tt) { updateOfflineProgress(dn, tt); });
@@ -1036,33 +1047,50 @@ if ('serviceWorker' in navigator) {
             // Vyska 3 m v Bpv v CR neexistuje (nejniz ~115 m), takze to nikdy nebylo
             // spravne — jen to nebylo videt.
             const _num = (t) => {
-                const s = String(t).replace(',', '.').trim();
+                const s = String(t).trim().replace(/(\d)[ \u00a0\u202f](?=\d{3}(\D|$))/g, '$1').replace(',', '.');   // i „741 867,21“ z Excelu
                 return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(s) ? parseFloat(s) : NaN;
             };
+            // CSV podle normy (v455): pole v uvozovkách, uvnitř smí být oddělovač i zdvojená uvozovka
+            const _pole = (r, d) => {
+                const o = []; let b = '', q = false;
+                for (let i = 0; i < r.length; i++) {
+                    const z = r[i];
+                    if (q) { if (z !== '"') b += z; else if (r[i + 1] === '"') { b += '"'; i++; } else q = false; }
+                    else if (z === '"' && !b.trim()) { q = true; b = ''; }
+                    else if (z === d) { o.push(b); b = ''; } else b += z;
+                }
+                o.push(b); return o;
+            };
+            // řádky s daty, které se nepodařilo přečíst — volající to řekne, nesmí zmizet potichu
+            const _vadne = []; let _nacteno = false;
             let out = [];
             // systém souřadnic z hlavičky („# EPSG:25832 …“) — viz AGSour.zeSeznamu
             const _e = /EPSG[:\s]*(\d{4,5})/i.exec(String(text).slice(0, 600)), _epsg = _e ? +_e[1] : null;
             const _ll = (a, b) => (window.AGSour && AGSour.zeSeznamu) ? AGSour.zeSeznamu(a, b, _epsg) : sjtskToLatLng(a, b);
             text.replace(/^\uFEFF/, '').split(/\r?\n/).forEach(line => {
                 line = line.trim(); if (!line || line.startsWith('#') || line.startsWith('//')) return;
-                let delim = line.indexOf(';') >= 0 ? ';' : (line.indexOf('\t') >= 0 ? '\t' : (/\s/.test(line) ? /\s+/ : ','));
-                let parts = line.split(delim).map(t => t.trim()).filter(t => t !== '');
-                if (parts.length < 3) return;
+                // „5001, 741867.21, 1042850.48“ má mezery i čárky: čárka odděluje, když po ní zbudou celá čísla
+                const _carky = line.indexOf(',') >= 0 ? _pole(line, ',').map(t => t.trim()) : [];
+                const _jeCarka = line.indexOf('"') >= 0 || _carky.slice(1).filter(t => t !== '' && !/\s/.test(t) && !isNaN(_num(t))).length >= 2;
+                let delim = line.indexOf(';') >= 0 ? ';' : (line.indexOf('\t') >= 0 ? '\t' : (/\s/.test(line) && !(_carky.length >= 3 && _jeCarka) ? /\s+/ : ','));
+                let parts = (typeof delim === 'string' ? _pole(line, delim) : line.split(delim)).map(t => t.trim()).filter(t => t !== '');
                 let nums = parts.slice(1).map(_num).filter(v => !isNaN(v));
-                if (nums.length < 2) return;
+                if (parts.length < 3 || nums.length < 2) { if (_nacteno || nums.length) _vadne.push(line); return; }
+                _nacteno = true;
                 let c = _ll(nums[0], nums[1]);
                 // volitelny 4. sloupec = vyska Z (Bpv); posledni NEcislený sloupec = kod bodu (obruba, šachta...)
                 const _last = parts[parts.length - 1];
                 const kod = (parts.length >= 4 && isNaN(_num(_last))) ? _last : null;
                 out.push({ name: parts[0].replace(/^'(?=[=@+\-])/, ''), lat: c.lat, lng: c.lng, vyska: (nums.length >= 3 && isFinite(nums[2]) ? nums[2] : null), kod: kod });
             });
+            if (_vadne.length) Object.defineProperty(out, 'vadne', { value: _vadne });
             return out;
         }
         // Jediny zdroj vkladani vlastnich bodu do zakazky: dedup podle cisla+lat+lng (vc. lng!),
         // obnova foto-dokumentace (p.doc). Pouziva import ze souboru i vlozeni v pruvodci.
         window.addImportedPoints = function (arr) {
             if (typeof persistentCustomPoints === 'undefined' || !Array.isArray(arr)) return 0;
-            let added = 0;
+            let added = 0; const _bylo = [], _jinde = [];
             arr.forEach(p => {
                 if (typeof p.lat !== 'number' || typeof p.lng !== 'number' || isNaN(p.lat) || isNaN(p.lng)) return;
                 // #3 Helmertova lokalizace: srovnej systematiku GPS JEN u nově měřených GPS bodů
@@ -1074,7 +1102,8 @@ if ('serviceWorker' in navigator) {
                         if (_c && isFinite(_c[0]) && isFinite(_c[1])) { p.lat = _c[0]; p.lng = _c[1]; if (p.vyska != null && window.AGLocalize.applyZ) p.vyska = window.AGLocalize.applyZ(_c[0], _c[1], p.vyska); p._localized = true; }
                     }
                 } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:addImportedPoints'); }
-                if (persistentCustomPoints.find(ex => ex.name === p.name && Math.abs(ex.lat - p.lat) < 0.0001 && Math.abs(ex.lng - p.lng) < 0.0001)) return;
+                const _ex = persistentCustomPoints.find(ex => ex.name === p.name && Math.abs(ex.lat - p.lat) < 0.0001 && Math.abs(ex.lng - p.lng) < 0.0001);
+                if (_ex) { (Math.hypot((_ex.lat - p.lat) * 111320, (_ex.lng - p.lng) * 111320 * Math.cos(p.lat * Math.PI / 180)) > 0.015 ? _jinde : _bylo).push(String(p.name)); return; }
                 const id = 'cp_' + Date.now() + '_' + Math.round(Math.random() * 1e6);
                 const np = { id: id, name: p.name || 'Bod', lat: p.lat, lng: p.lng, cat: 'CUSTOM', type: 'custom' };
                 if (p.kod) np.kod = String(p.kod).slice(0, 60);
@@ -1095,6 +1124,7 @@ if ('serviceWorker' in navigator) {
             if (typeof renderManageList === 'function') renderManageList();
             if (typeof updateInfoPanel === 'function') updateInfoPanel();
             if (userLat && userLng && typeof initFetch === 'function') initFetch(userLat, userLng);
+            window._agImportInfo = { pridano: added, bylo: _bylo, jinde: _jinde };   // pro hlášku v importPoints
             return added;
         };
         // Detekce kódování: české seznamy souřadnic (Kokeš/Groma/VKM/GP) bývají Windows-1250,
@@ -1107,6 +1137,15 @@ if ('serviceWorker' in navigator) {
             } catch (e) { try { return new TextDecoder('windows-1250').decode(buf); } catch (e2) { return ''; } }
         }
         window._agDecodeBuf = _agDecodeText;
+        // co se při importu stalo: přidáno / už tam je / stejné číslo jinde / nepřečtené řádky (v455)
+        window.agImportZprava = function (added, imported) {
+            const _i = window._agImportInfo || {}, _z = [_lgT('Přidáno bodů: {n}', { n: added })];
+            const _par = (a) => a.slice(0, 5).join(', ') + (a.length > 5 ? '…' : '');
+            if (_i.bylo && _i.bylo.length) _z.push(_lgT('Už v zakázce jsou: {n}', { n: _i.bylo.length }));
+            if (_i.jinde && _i.jinde.length) _z.push(_lgT('Stejné číslo, ale o kousek jinde: {n} ({b}). Nechal jsem původní polohu. Chceš-li novou, staré body nejdřív smaž.', { n: _i.jinde.length, b: _par(_i.jinde) }));
+            if (imported && imported.vadne) _z.push(_lgT('Nepřečtené řádky: {n}. První je „{r}“.', { n: imported.vadne.length, r: imported.vadne[0].slice(0, 60) }));
+            return _z.join('\n\n');
+        };
         function importPoints(event) {
             const file = event.target.files[0]; if (!file) return;
             const fname = (file.name || '').toLowerCase();
@@ -1118,16 +1157,21 @@ if ('serviceWorker' in navigator) {
                 const looksVfk = fname.endsWith('.vfk') || (/^&[HBD]/m.test(txt) && txt.indexOf('&D') >= 0);
                 if (looksVfk && typeof window.importVFKText === 'function') {
                     const addedV = window.importVFKText(txt);
-                    if (addedV > 0) agInfo("Importováno " + addedV + " bodů z VFK do aktuální zakázky.");
-                    else agInfo("Ve VFK se nepodařilo najít body se souřadnicemi (S-JTSK).");
+                    if (addedV > 0) agInfo(_lgT('Přidáno bodů z VFK: {n}', { n: addedV }));
+                    else agInfo(_lgT('Ve VFK se nepodařilo najít body se souřadnicemi (S-JTSK).'));
                     event.target.value = ''; return;
                 }
                 let imported = null;
-                try { let j = JSON.parse(txt); if (Array.isArray(j)) imported = j; } catch (err) { window.AG && AG.swallow && AG.swallow(err, 'logika:onload'); }
+                // JSON zkoušet, jen když tak vypadá: z běžného CSV dělal plané „Něco se pokazilo“ (v455)
+                if (/^[\uFEFF\s]*[[{]/.test(txt)) {
+                    let j = null; try { j = JSON.parse(txt.replace(/^\uFEFF/, '')); } catch (err) { /* není to JSON → zkusí se jako seznam */ }
+                    if (Array.isArray(j)) imported = j;
+                    else if (j) { agInfo(_lgT('Tohle není seznam bodů. Jestli je to záloha appky, nahraj ji v Nastavení tlačítkem Obnovit ze zálohy.')); event.target.value = ''; return; }
+                }
                 if (!imported) imported = parseCoordsCSV(txt);
-                if (!imported || imported.length === 0) { agInfo("V souboru se nenašly žádné body.\n\nPodporováno: JSON, CSV/TXT s řádky 'číslo;Y;X' (oddělovač ; , tab nebo mezera), nebo VFK."); event.target.value = ''; return; }
+                if (!imported || imported.length === 0) { agInfo(_lgT('V souboru se nenašly žádné body.') + '\n\n' + _lgT('Umím CSV a TXT s řádky číslo; Y; X (oddělené středníkem, čárkou, tabulátorem nebo mezerou), JSON a VFK.')); event.target.value = ''; return; }
                 const added = window.addImportedPoints(imported);
-                agInfo("Importováno " + added + " bodů do aktuální zakázky.");
+                agInfo(window.agImportZprava(added, imported));
                 event.target.value = '';
             };
             reader.readAsArrayBuffer(file);
@@ -2086,20 +2130,20 @@ if ('serviceWorker' in navigator) {
         }
 
         async function initFetch(lat, lng) {
-            document.getElementById('info').innerHTML = `Stahuji data…`;
+            document.getElementById('info').innerHTML = _lgT('Stahuji data…'); let _agStahuje = true;
             // Slabý signál (18. 9. 2026 večer, T5): každý dotaz na ČÚZK má 12 s a tři pokusy, vrstev je víc,
             // takže „Stahuji data…" umělo svítit minuty. Po 15 s bez odpovědi řekne pilulka, co se děje.
             var _agSlaby = setTimeout(function () {
                 try {
                     var sp = window.AGSpojeni ? AGSpojeni.stav() : null;
                     var info = document.getElementById('info');
-                    if (info && /Stahuji data/.test(info.textContent || '')) info.innerHTML = (sp && sp.k === 'chodi') ? 'Stahuji data… (ČÚZK odpovídá pomalu)' : 'Body z ČÚZK nedošly — slabý signál, zkouším dál';
+                    if (info && _agStahuje) info.innerHTML = (sp && sp.k === 'chodi') ? _lgT('Stahuji data… (ČÚZK odpovídá pomalu)') : _lgT('Body z ČÚZK nedošly, signál je slabý. Zkouším dál.');
                 } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:initFetch'); }
             }, 15000);
-            try { await fetchGeodata(lat, lng, mapRadius, false); } finally { clearTimeout(_agSlaby); }
+            try { await fetchGeodata(lat, lng, mapRadius, false); } finally { _agStahuje = false; clearTimeout(_agSlaby); }
             const officialCount = arPoints.filter(p => p.cat !== 'CUSTOM').length;
             if ((lastFetchNetworkError || lastFetchServerError) && officialCount === 0) {
-                const why = lastFetchNetworkError ? 'nedostupné / offline' : 'neodpovídá (limit?)';
+                const why = lastFetchNetworkError ? _lgT('nedostupné nebo jsi offline') : _lgT('teď neodpovídá');
                 document.getElementById('info').innerHTML = `<div class="rdt"><span class="rdt-l">ČÚZK</span> <span class="rdt-v" style="color:var(--danger);">${why}</span></div>`;
             } else if (typeof updateInfoPanel === 'function') { updateInfoPanel(); }
         }
@@ -2276,7 +2320,7 @@ if ('serviceWorker' in navigator) {
                             : ' ' + _lgT('Vyjdi pod otevřené nebe a klepni na Zkusit znovu.');
                         document.getElementById('info').innerHTML =
                             _lgT('Chyba GPS:') + ' ' + (czech[code] || (error && error.message) || _lgT('neznámá chyba')) + rada
-                            + ' <button type="button" class="info-retry" onclick="agRetryGps()">Zkusit znovu</button>';
+                            + ' <button type="button" class="info-retry" onclick="agRetryGps()">' + _lgT('Zkusit znovu') + '</button>';
                     }
                 },
                 { enableHighAccuracy: true, maximumAge: 0, timeout: 27000 }
@@ -2286,8 +2330,8 @@ if ('serviceWorker' in navigator) {
         // Nove zaregistrovani sledovani polohy z chybove hlasky (tlacitko "Zkusit znovu").
         window.agRetryGps = function () {
             const el = document.getElementById('info');
-            if (el) el.innerHTML = 'Zkouším znovu najít polohu…';
-            if (!agStartGpsWatch() && el) el.innerHTML = 'Tento prohlížeč neumí určovat polohu.';
+            if (el) el.innerHTML = _lgT('Zkouším znovu najít polohu…');
+            if (!agStartGpsWatch() && el) el.innerHTML = _lgT('Tento prohlížeč neumí určovat polohu.');
         };
         agStartGpsWatch();
 

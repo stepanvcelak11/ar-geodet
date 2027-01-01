@@ -23,6 +23,11 @@
         if (cat === 'PBPP') return 'Podrobný polohový bod (PPBP)';
         return 'Bod bodového pole';
     }
+    function T(cs) { try { return window.AGJazyk ? AGJazyk.t(cs) : cs; } catch (e) { return cs; } }
+    function cislo(v) { var n = parseFloat(String(v == null ? '' : v).trim().replace(',', '.')); return isFinite(n) ? n : null; }
+    // pole služby ČÚZK BodovaPole řečí člověka (dřív svítilo „Nazev ku“, „Ztltl“)
+    var POPIS = { CISLO: 'Číslo bodu', CISLO_BODU: 'Číslo bodu', ZTLTL: 'Triangulační list', PL: 'Přidružený bod', NAZEV_OKRES: 'Okres', NAZEV_KU: 'Katastrální území',
+        CISLO_KU: 'Kód katastrálního území', HEL: 'Elipsoidická výška', NAZEV_SMO5: 'Mapový list', PORAD: 'Nivelační pořad', PRESNOST: 'Třída přesnosti', NAZEV_BODU: 'Název bodu' };
     function prettyKey(k) { return String(k).replace(/_/g, ' ').toLowerCase().replace(/^./, function (c) { return c.toUpperCase(); }); }
     function esc(s) { return (window.AG && AG.esc) ? AG.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
@@ -52,22 +57,27 @@
 
     function openGeodata(pt) {
         ensureModal();
-        var Y = '', X = '';
-        try { var sj = proj4('EPSG:4326', 'EPSG:5514', [pt.lng, pt.lat]); Y = Math.abs(sj[0]).toFixed(2); X = Math.abs(sj[1]).toFixed(2); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cuzk-geodata:openGeodata'); }
+        // Úřední bod má v datech ÚŘEDNÍ souřadnice: ty se ukážou a kopírují. Zpětný přepočet z WGS84
+        // (do v454) se od nich lišil a tvářil se stejně. Bez nich (cizina) soustava místa. (v455)
+        var raw = pt.rawData || {}, uy = cislo(raw.Y), ux = cislo(raw.X), Y = '', X = '', lY = 'S-JTSK Y', lX = 'S-JTSK X', vys = '';
+        try {
+            if (uy != null && ux != null) { Y = Math.min(uy, ux).toFixed(2); X = Math.max(uy, ux).toFixed(2); }
+            else { var o = agOsy(), c = window.agMistniPole(pt.lat, pt.lng); Y = Number(c[0]).toFixed(2); X = Number(c[1]).toFixed(2); if (!o.krovak) { lY = o.system + ' ' + o.osaA; lX = o.system + ' ' + o.osaB; } }
+        } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cuzk-geodata:openGeodata'); }
         document.getElementById('aggd-title').innerText = '#' + pt.name;
         document.getElementById('aggd-sub').innerText = typeLabel(pt.cat);
 
-        var html = row('S-JTSK Y', Y) + row('S-JTSK X', X) + row('WGS84', pt.lat.toFixed(6) + ', ' + pt.lng.toFixed(6));
-        // Atributy z ČÚZK (pt.rawData) — vynech prázdné, "Null", geometrii a interní ID
-        var raw = pt.rawData || {};
-        var skip = /^(OBJECTID|FID|SHAPE|GLOBALID|GEOMETRY)/i;
-        var any = false;
+        var html = row(lY, Y) + row(lX, X);
+        // výška 0,00 v databázi ČÚZK znamená „není“, ne hladinu moře
+        var h = cislo(raw.VYSKA); if (h) { vys = String(raw.VYSKA).trim(); html += row(T('Výška Bpv'), vys + ' m'); }
+        html += row('WGS84', pt.lat.toFixed(6) + ', ' + pt.lng.toFixed(6));
+        var skip = /^(OBJECTID|FID|SHAPE|GLOBALID|GEOMETRY|ID|X|Y|B|L|GPS|VYSKA|DRUH|TYPV|ZM50|CISLO_SMO5|GEODETICKE_UDAJE)$|^SHAPE|^GEOMETRY/i;
+        var any = false, odkaz = /^https:\/\//.test(String(raw.GEODETICKE_UDAJE || '')) ? String(raw.GEODETICKE_UDAJE) : '';
         for (var k in raw) {
-            if (!raw.hasOwnProperty(k)) continue;
-            if (skip.test(k)) continue;
-            var v = raw[k];
-            if (v == null || v === '' || String(v).trim() === '' || String(v).toLowerCase() === 'null') continue;
-            html += row(prettyKey(k), v); any = true;
+            if (!raw.hasOwnProperty(k) || skip.test(k)) continue;
+            var v = raw[k], K = k.toUpperCase(), t = v == null ? '' : String(v).trim();
+            if (!t || t.toLowerCase() === 'null' || (K === 'PL' && t === '0')) continue;
+            html += row(POPIS[K] ? T(POPIS[K]) : prettyKey(k), K === 'HEL' ? t + ' m' : t); any = true;
         }
         if (!any) html += '<div style="font-size:calc(12.5px * var(--ag-font-scale, 1));opacity:.6;margin-top:8px;">Další atributy nejsou u tohoto bodu k dispozici (bod nemusel přijít z databáze ČÚZK, nebo je offline).</div>';
         document.getElementById('aggd-body').innerHTML = html;
@@ -75,6 +85,7 @@
         // Akce
         var acts = '';
         acts += '<button class="btn btn-secondary" id="aggd-copy"><svg class="icon"><use href="#i-upload"/></svg> Kopírovat číslo a souřadnice</button>';
+        if (odkaz) acts += '<button class="btn btn-secondary" style="margin-top:10px;" id="aggd-mist"><svg class="icon"><use href="#i-file-text"/></svg> ' + esc(T('Místopis ČÚZK (geodetické údaje)')) + '</button>';
         if (pt.cat === 'TB' || pt.cat === 'ZHB') {
             acts += '<button class="btn btn-secondary" style="margin-top:10px;" id="aggd-dataz"><svg class="icon"><use href="#i-star"/></svg> DATAZ ČÚZK — hledat dle čísla bodu</button>';
         }
@@ -82,7 +93,9 @@
         document.getElementById('aggd-actions').innerHTML = acts;
 
         var cp = document.getElementById('aggd-copy');
-        if (cp) cp.onclick = function () { var ok = copy('#' + pt.name + '  Y=' + Y + '  X=' + X + '  (' + pt.lat.toFixed(6) + ', ' + pt.lng.toFixed(6) + ')'); cp.innerHTML = ok ? '✓ Zkopírováno' : 'Kopírování selhalo'; setTimeout(function () { cp.innerHTML = '<svg class="icon"><use href="#i-upload"/></svg> Kopírovat číslo a souřadnice'; }, 1500); };
+        if (cp) cp.onclick = function () { var ok = copy('#' + pt.name + '  Y=' + Y + '  X=' + X + (vys ? '  H=' + vys : '') + '  (' + pt.lat.toFixed(6) + ', ' + pt.lng.toFixed(6) + ')'); cp.innerHTML = ok ? '✓ Zkopírováno' : 'Kopírování selhalo'; setTimeout(function () { cp.innerHTML = '<svg class="icon"><use href="#i-upload"/></svg> Kopírovat číslo a souřadnice'; }, 1500); };
+        var gm = document.getElementById('aggd-mist');
+        if (gm) gm.onclick = function () { try { window.open(odkaz, '_blank', 'noopener'); } catch (e) { self.AG && AG.swallow(e, 'cuzk-geodata:mistopis'); } };
         var dz = document.getElementById('aggd-dataz');
         if (dz) dz.onclick = function () { copy(pt.name); try { window.open('https://dataz.cuzk.gov.cz/', '_blank', 'noopener'); } catch (e) { self.AG && AG.swallow(e, 'cuzk-geodata:87'); } };
         var mp = document.getElementById('aggd-map');

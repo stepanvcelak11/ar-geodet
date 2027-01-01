@@ -176,6 +176,14 @@ async def beh(url):
               const q = ['ag-kapsa-zvuk', 'ag-kapsa-konec'].map(i => document.getElementById(i).getBoundingClientRect()), d = document.getElementById('ag-kapsa-cerna').firstChild.getBoundingClientRect(); document.getElementById('ag-kapsa-sipka').style.visibility = 'visible';
               return [d.top, q[0].top, q[0].bottom, q[1].top, q[1].bottom, q[0].height, Math.max(q[0].right, q[1].right)]; }""")
             ok('T  malý displej: obě tlačítka celá a od sebe', r[0] >= 0 and r[3] - r[2] >= 16 and r[4] <= 568 and r[5] >= 60 and r[6] <= 320, r)
+            # v455: na šířku se vejde všechno; druhé spuštění nenechá viset černou obrazovku
+            await p.evaluate("AGKapsa.konec()")
+            await p.set_viewport_size({'width': 667, 'height': 375})
+            s = await p.evaluate("""() => { AGKapsa.spustit(); AGKapsa.spustit(); document.getElementById('ag-kapsa-sipka').style.visibility = 'visible';
+              const kol = [...document.getElementById('ag-kapsa-cerna').children].map(x => x.getBoundingClientRect()), ven = kol.filter(b => b.top < 0 || b.bottom > 375 || b.left < 0 || b.right > 667).length;
+              let pres = 0; kol.forEach((a, i) => kol.slice(i + 1).forEach(b => { if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) pres++; }));
+              const n = document.querySelectorAll('#ag-kapsa-cerna').length; AGKapsa.konec(); return [ven, pres, n, document.querySelectorAll('#ag-kapsa-cerna').length]; }""")
+            ok('T2 na šířku nic nepřečnívá a dvojí spuštění jde ukončit', s == [0, 0, 1, 0], s)
             await ctx.close()
 
         async def jedna(f):

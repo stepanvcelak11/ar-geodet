@@ -2,6 +2,17 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 455,
+     "datum": "2027-01-01",
+     "nadpis": "More reliable import and landscape windows",
+     "body": [
+      "<b>Point list import:</b> it now reads CSV with quotes, with comma and space, or with spaces in thousands. If a line cannot be read or a point is already in the job, the app tells you. The false “Something went wrong” message is gone.",
+      "<b>ČÚZK geodetic data:</b> for an official point you see and copy the official coordinates straight from the database. Labels are clear and the site description opens with one button.",
+      "<b>Phone in landscape:</b> My points shows the points again, the Layers panel no longer covers the buttons, and pocket navigation fits even with large text.",
+      "Messages in the top bubble are translated into all languages."
+     ]
+    },
+    {
      "v": 454,
      "datum": "2027-01-01",
      "nadpis": "Arrow to the point and navigation sound in one tap",

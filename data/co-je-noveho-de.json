@@ -2,6 +2,17 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 455,
+     "datum": "2027-01-01",
+     "nadpis": "Zuverlässigerer Import und Fenster im Querformat",
+     "body": [
+      "<b>Import der Punktliste:</b> Liest jetzt auch CSV mit Anführungszeichen, mit Komma und Leerzeichen oder mit Leerzeichen bei Tausendern. Ist eine Zeile unlesbar oder ein Punkt schon im Auftrag, sagt es die App. Die falsche Meldung „Etwas ist schiefgelaufen“ ist weg.",
+      "<b>Geodätische Daten des ČÚZK:</b> Beim amtlichen Punkt siehst und kopierst du direkt die amtlichen Koordinaten aus der Datenbank. Die Beschriftungen sind verständlich, die Lagebeschreibung öffnet sich mit einer Taste.",
+      "<b>Handy im Querformat:</b> Meine Punkte zeigt wieder die Punkte, die Ebenen verdecken keine Tasten mehr und die Navigation in der Tasche passt auch mit großer Schrift.",
+      "Die Meldungen in der oberen Blase sind in alle Sprachen übersetzt."
+     ]
+    },
+    {
      "v": 454,
      "datum": "2027-01-01",
      "nadpis": "Pfeil zum Punkt und Navigationston mit einem Tippen",

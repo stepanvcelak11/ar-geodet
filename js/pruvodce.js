@@ -200,7 +200,7 @@
         render({
             title: 'Import souboru',
             crumb: 'Vytyčování › Import',
-            body: '<p style="font-size:calc(14px * var(--ag-font-scale, 1)); line-height:1.5;">Vyber soubor s body. Až ho appka naimportuje (zobrazí hlášku „Importováno…"), klepni na <b>Pokračovat na vytyčování</b>.</p>'
+            body: '<p style="font-size:calc(14px * var(--ag-font-scale, 1)); line-height:1.5;">Vyber soubor s body. Až ho appka naimportuje (napíše, kolik bodů přidala), klepni na <b>Pokračovat na vytyčování</b>.</p>'
                 + '<p style="font-size:calc(13px * var(--ag-font-scale, 1)); opacity:0.75;">Podporováno: CSV/TXT s řádky <code>číslo;Y;X</code> nebo JSON.</p>',
             footer: [
                 { label: 'Zpět', cls: 'btn-secondary', act: back },

@@ -503,7 +503,7 @@
             parts.push('<span class="ag-sp-msg">' + esc(alertTxt) + '</span>');
         } else {
             var al = alertFor(g, ar, d, b);
-            if (al && (Date.now() - _alertTs) < ALERT_MS) { alertTxt = al.t; parts.push('<span class="ag-sp-alert ' + al.c + '">' + esc(al.t) + '</span>'); }
+            if (al && (Date.now() - _alertTs) < ALERT_MS) { alertTxt = T(al.t); parts.push('<span class="ag-sp-alert ' + al.c + '">' + esc(alertTxt) + '</span>'); }
         }
         // BLIKÁNÍ ZLEVA DOPRAVA (nahlášeno 15. 9. 2026: „upozornění v horní bublině mi
         // bliká zleva doprava, je to otravné"). PŘÍČINA: když se hláška s čísly do

@@ -2,6 +2,17 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 455,
+     "datum": "2027-01-01",
+     "nadpis": "Pewniejszy import i okna w poziomie",
+     "body": [
+      "<b>Import listy punktów:</b> wczytuje też CSV w cudzysłowach, z przecinkiem i spacją albo ze spacjami w tysiącach. Gdy wiersza nie da się odczytać lub punkt już jest w zleceniu, aplikacja to powie. Zniknął fałszywy komunikat o błędzie.",
+      "<b>Dane geodezyjne ČÚZK:</b> przy punkcie urzędowym widzisz i kopiujesz wprost urzędowe współrzędne z bazy. Opisy są zrozumiałe, a opis topograficzny otworzysz jednym przyciskiem.",
+      "<b>Telefon w poziomie:</b> w Moich punktach znów widać punkty, panel Warstwy nie zasłania przycisków, a nawigacja w kieszeni mieści się także przy dużej czcionce.",
+      "Komunikaty w górnym dymku są przetłumaczone na wszystkie języki."
+     ]
+    },
+    {
      "v": 454,
      "datum": "2027-01-01",
      "nadpis": "Strzałka do punktu i dźwięk nawigacji jednym stuknięciem",
