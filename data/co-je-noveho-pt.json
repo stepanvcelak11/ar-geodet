@@ -2,6 +2,15 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Desligue e ligue o som da navegação com um toque",
+     "body": [
+      "<b>Navegação no bolso:</b> enquanto anda tem no ecrã o botão Desligar o som. Um toque e fica em silêncio, outro toque devolve o som e repete a direção. No Android a vibração continua.",
+      "<b>Zumbido para iPhone (à experiência):</b> o iPhone não deixa as aplicações web vibrar, por isso experimente um tom grave que faz o telemóvel tremer. Ligue-o na janela Navegação no bolso e ponha o volume no máximo."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Navegação no bolso no iPhone sem opções que não funcionam",

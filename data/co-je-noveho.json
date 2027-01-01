@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 454,
+   "datum": "2027-01-01",
+   "nadpis": "Zvuk navigace vypneš a zapneš jedním klepnutím",
+   "body": [
+    "<b>Navigace v kapse:</b> během chůze máš na obrazovce tlačítko Vypnout zvuk. Jedno klepnutí a je ticho, další klepnutí zvuk vrátí a hned zopakuje směr. Vibrace na Androidu jedou dál.",
+    "<b>Bzučení pro iPhone (na zkoušku):</b> iPhone webovým appkám vibrovat nedovolí, tak zkus hluboký tón, který mobil rozechvěje. Zapneš ho v okně Navigace v kapse. Dej hlasitost telefonu naplno."
+   ]
+  },
+  {
    "v": 453,
    "datum": "2027-01-01",
    "nadpis": "Navigace v kapse na iPhonu bez voleb, které nefungují",

@@ -2,6 +2,15 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Spegni e accendi l’audio della navigazione con un tocco",
+     "body": [
+      "<b>Navigazione in tasca:</b> mentre cammini hai sullo schermo il pulsante Spegni l’audio. Un tocco e tace, un altro riporta l’audio e ripete la direzione. Su Android la vibrazione continua.",
+      "<b>Ronzio per iPhone (di prova):</b> l’iPhone non lascia vibrare le app web, quindi prova un tono basso che fa tremare il telefono. Si attiva nella finestra Navigazione in tasca, con il volume al massimo."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Navigazione in tasca su iPhone senza opzioni che non funzionano",

@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 u"""Regrese k v453 (1. 1. 2027): Navigace v kapse na telefonu, který z webu vibrovat neumí (iPhone).
 
-  I1  bez navigator.vibrate okno vibrace nenabízí (nahoře ani u signálů), neslibuje je a řekne proč
+  I1  bez navigator.vibrate okno vibrace nenabízí (nahoře ani u signálů), neslibuje je a řekne proč;
+      od v454 nabízí vypnuté Bzučení
   I2  vypnutý hlas zmizí i u signálů, žádná volba není zašedlá; všechno vypnuté = upozornění, start jde dál
   I3  Nastavení → Ovládání na iPhonu neukazuje vypínač vibrací
   P1  vypnutí pípání ho hned utiší; prst na „Podrž pro konec“: klepnutí poradí, podržení ukončí a ztichne
@@ -55,8 +56,8 @@ async def beh(url):
 
         ctx, p = await okno("delete Navigator.prototype.vibrate;")
         s = await p.evaluate(STAV)
-        ok('I1 iPhone: jen pípání a hlas, vysvětlení, žádný slib vibrací', s['hore'] == ['zvuk', 'hlas'] and s['dole'] == ['zvuk', 'hlas'] and s['zase'] == 0
-           and 'iPhone je webovým appkám nedovolí' in s['text'] and 'podle pípání nebo hlasu' in s['text'] and 'silné vibrace' not in s['text'] and 'dlouhé pípání' in s['text'], s)
+        ok('I1 iPhone: jen pípání a hlas, vysvětlení, žádný slib vibrací', s['hore'] == ['zvuk', 'hlas', 'bzuk'] and s['dole'] == ['zvuk', 'hlas'] and s['zase'] == 0
+           and 'iPhone webovým appkám vibrovat nedovolí' in s['text'] and 'podle pípání nebo hlasu' in s['text'] and 'silné vibrace' not in s['text'] and 'dlouhé pípání' in s['text'], s)
         await p.locator('#ag-kapsa [data-k="kanal.hlas"]').click()
         a = await p.evaluate(STAV)
         await p.locator('#ag-kapsa [data-k="kanal.zvuk"]').click()

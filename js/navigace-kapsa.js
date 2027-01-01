@@ -32,7 +32,7 @@
         { k: 'blizko', n: 'Jsi blízko', p: 'dlouhé silné vibrace, pak vytáhni mobil' }
     ];
     var VYCHOZI = {
-        kanal: { vib: true, zvuk: true, hlas: true },
+        kanal: { vib: true, zvuk: true, hlas: true, bzuk: false },
         stav: {
             pryc: { n: 1, vib: true, zvuk: true, hlas: true }, sikmo: { n: 2, vib: true, zvuk: true, hlas: true },
             primo: { n: 3, vib: true, zvuk: true, hlas: true }, blizko: { n: 5, vib: true, zvuk: true, hlas: true }
@@ -46,7 +46,7 @@
     function srovnej(s) {
         var v = klon(VYCHOZI);
         if (!s || typeof s !== 'object') return v;
-        ['vib', 'zvuk', 'hlas'].forEach(function (k) { if (s.kanal && typeof s.kanal[k] === 'boolean') v.kanal[k] = s.kanal[k]; });
+        ['vib', 'zvuk', 'hlas', 'bzuk'].forEach(function (k) { if (s.kanal && typeof s.kanal[k] === 'boolean') v.kanal[k] = s.kanal[k]; });
         STAVY.forEach(function (x) {
             var a = s.stav && s.stav[x.k]; if (!a) return;
             v.stav[x.k].n = Math.round(cislo(a.n, v.stav[x.k].n, 1, 5));
@@ -157,7 +157,7 @@
         return v;
     }
 
-    // ---- výstupy: vibrace, pípání, hlas -----------------------------------------------------------
+    // ---- výstupy: vibrace, pípání, hlas, bzučení -----------------------------------------------------------
     var ac = null;
     function zvukStart() {
         try {
@@ -175,30 +175,44 @@
     // VYPNOUT = HNED TICHO (v453): rozehrané pípání jinak dojelo ještě několik sekund po vypnutí
     var hraje = [];
     function zmlkni() { hraje.forEach(function (o) { try { o.disconnect(); o.stop(); } catch (e) { /* už dohrál */ } }); hraje = []; }
-    // strana: −1 vlevo … 1 vpravo (ve sluchátkách je slyšet, na kterou stranu se má zabočit)
-    function pipni(stav, vzor, strana) {
-        var c = zvukStart(); if (!c) return;
-        zmlkni();
-        try {
-            var t = c.currentTime + 0.03, g = Math.pow(nast.hlasitost / 100, 1.6) * 0.9, vystup = c.destination;
-            if (c.createStereoPanner) { var pan = c.createStereoPanner(); pan.pan.value = Math.max(-0.9, Math.min(0.9, strana || 0)); pan.connect(vystup); vystup = pan; }
-            for (var i = 0; i < vzor.length; i++) {
-                var dl = vzor[i] / 1000;
-                if (i % 2 === 0) {
-                    var o = c.createOscillator(), z = c.createGain();
-                    o.type = 'square'; o.frequency.value = TON[stav] || 1000;
-                    z.gain.setValueAtTime(0.0001, t); z.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.012);
-                    z.gain.setValueAtTime(Math.max(0.0002, g), t + Math.max(0.02, dl - 0.03)); z.gain.exponentialRampToValueAtTime(0.0001, t + dl);
-                    o.connect(z); z.connect(vystup); o.start(t); o.stop(t + dl + 0.02);
-                    hraje.push(o); o.onended = function () { hraje = hraje.filter(function (x) { return x !== this; }, this); };
-                }
-                t += dl;
+    // ZVUK BĚHEM CHŮZE (v454, uživatel: „ať jde zvuk vypnout hned a případně i hned zapnout během navigování")
+    function ztlumeno() { return !!(bezi && bezi.ticho); }
+    function tony(c, druh, hz, g, vzor, vystup) {
+        var t = c.currentTime + 0.03;
+        for (var i = 0; i < vzor.length; i++) {
+            var dl = vzor[i] / 1000;
+            if (i % 2 === 0) {
+                var o = c.createOscillator(), z = c.createGain();
+                o.type = druh; o.frequency.value = hz;
+                z.gain.setValueAtTime(0.0001, t); z.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.012);
+                z.gain.setValueAtTime(Math.max(0.0002, g), t + Math.max(0.02, dl - 0.03)); z.gain.exponentialRampToValueAtTime(0.0001, t + dl);
+                o.connect(z); z.connect(vystup); o.start(t); o.stop(t + dl + 0.02);
+                hraje.push(o); o.onended = function () { var ja = this; hraje = hraje.filter(function (x) { return x !== ja; }); };
             }
-        } catch (e) { swallow(e, 'pipni'); }
+            t += dl;
+        }
+    }
+    // BZUČENÍ: náhrada vibrací tam, kde je web nesmí pustit (iPhone). Hluboký tón naplno rozechvívá tělo
+    // telefonu; 230 Hz = kůže je nejcitlivější na 200–300 Hz. Jestli to projde kapsou, záleží na telefonu
+    // a látce → ve výchozím stavu vypnuté a v okně je napsané, ať si to člověk vyzkouší.
+    var BZUK_HZ = 230;
+    function bzuci() { return nast.kanal.bzuk && !umiVibrovat(); }
+    // strana: −1 vlevo … 1 vpravo (ve sluchátkách je slyšet, na kterou stranu se má zabočit)
+    function zazni(stav, vzor, strana, pip) {
+        zmlkni();
+        var bz = bzuci(); if (ztlumeno() || (!pip && !bz)) return;
+        var c = zvukStart(); if (!c) return;
+        try {
+            if (bz) tony(c, 'sine', BZUK_HZ, pip ? 0.55 : 1, vzor, c.destination);
+            if (!pip) return;
+            var vystup = c.destination;
+            if (c.createStereoPanner) { var pan = c.createStereoPanner(); pan.pan.value = Math.max(-0.9, Math.min(0.9, strana || 0)); pan.connect(vystup); vystup = pan; }
+            tony(c, 'square', TON[stav] || 1000, Math.pow(nast.hlasitost / 100, 1.6) * (bz ? 0.45 : 0.9), vzor, vystup);
+        } catch (e) { swallow(e, 'zazni'); }
     }
     function mluv(txt, hned) {
         try {
-            var S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance) return;
+            var S = window.speechSynthesis; if (!S || !window.SpeechSynthesisUtterance || ztlumeno()) return;
             if (S.speaking || S.pending) { if (!hned) return; S.cancel(); }
             var u = new SpeechSynthesisUtterance(txt), loc = jazyk();
             u.lang = loc; u.volume = nast.hlasitost / 100; u.rate = 1.05;
@@ -210,7 +224,7 @@
     function signal(stav, udalost) {
         var a = nast.stav[stav], v = vzorVibraci(stav, nast), o = udalost || {};
         if (nast.kanal.vib && a.vib && umiVibrovat()) { try { navigator.vibrate(v); } catch (e) { swallow(e, 'vibrace'); } }
-        if (nast.kanal.zvuk && a.zvuk) pipni(stav, v, o.odch == null ? 0 : Math.sin(o.odch * RAD));
+        zazni(stav, v, o.odch == null ? 0 : Math.sin(o.odch * RAD), nast.kanal.zvuk && a.zvuk);
         if (nast.kanal.hlas && a.hlas && o.hlas) mluv(o.hlas, !!(o.novy || o.dorazil));
     }
 
@@ -249,7 +263,7 @@
             if (d > 25 || (k != null && Math.abs(rozdil(azimut(p, q), k)) > 90) || ted - (bezi.pozor[kl] || 0) < 45000) continue;
             bezi.pozor[kl] = ted;
             if (nast.kanal.vib && umiVibrovat()) { try { navigator.vibrate([1200]); } catch (e) { swallow(e, 'vibrace'); } }
-            if (nast.kanal.zvuk) pipni('pozor', [900], 0);
+            zazni('pozor', [900], 0, nast.kanal.zvuk);
             if (nast.kanal.hlas) mluv(T('Pozor') + ': ' + T(AGMapaTeren.DRUHY[q.typ].n) + ', ' + vetaDalky(d), true);
             pis(T('Pozor') + ': ' + T(AGMapaTeren.DRUHY[q.typ].n));
             return true;
@@ -267,7 +281,7 @@
         if (!bezi.mlci || ted - bezi.mlci >= 30000) {
             bezi.mlci = ted;
             if (nast.kanal.vib && umiVibrovat()) { try { navigator.vibrate([900, 300, 900]); } catch (e) { swallow(e, 'vibrace'); } }
-            if (nast.kanal.zvuk) pipni('pozor', [600, 250, 600], 0);
+            zazni('pozor', [600, 250, 600], 0, nast.kanal.zvuk);
             if (nast.kanal.hlas) mluv(t + '. ' + T('Zastav se.'), true);
         }
         return true;
@@ -316,6 +330,30 @@
     }
     document.addEventListener('visibilitychange', function () { if (bezi && document.visibilityState === 'visible') { bezi.s.hist = []; nesvit(); } });
 
+    // jedno klepnutí = ticho (pípání, hlas i bzučení), druhé = zase zvuk, rovnou s posledním signálem.
+    // Vibrace Androidu a hodinek jedou dál. Ticho platí jen pro tuhle cestu, nastavení nemění.
+    function slyset() { return !ztlumeno() && (nast.kanal.zvuk || nast.kanal.hlas || bzuci()); }
+    function prepniZvuk() {
+        if (!bezi) return;
+        if (slyset()) {
+            bezi.ticho = true; zmlkni();
+            try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { swallow(e, 'ticho'); }
+        } else {
+            bezi.ticho = false;
+            if (!nast.kanal.zvuk && !nast.kanal.hlas && !bzuci()) { nast.kanal.zvuk = true; uloz(); }
+            zvukStart();                                // jsme v klepnutí → telefon zvuk pustí
+            var x = bezi.s;
+            if (x.stav && !x.cekam) signal(x.stav, { odch: x.odch, novy: true, hlas: x.stav === 'blizko' ? T('Bod je blízko.') : vetaSmeru(x.stav, x.odch) + ', ' + vetaDalky(x.d) });
+            else zazni('sikmo', [120], 0, nast.kanal.zvuk);
+        }
+        kresliZvuk();
+    }
+    function kresliZvuk() {
+        var b = document.getElementById('ag-kapsa-zvuk'); if (!b) return;
+        var zni = slyset(); b.classList.toggle('ticho', !zni);
+        b.querySelector('span').textContent = T(zni ? 'Vypnout zvuk' : 'Zapnout zvuk');
+    }
+
     // ---- černá obrazovka ------------------------------------------------------------------------
     var DRZ = 1200;
     function cerna(c) {
@@ -325,8 +363,14 @@
         el.innerHTML = '<div class="kp-n">' + esc(c.name || '') + '</div><div class="kp-d" id="ag-kapsa-d">—</div><div class="kp-z" id="ag-kapsa-zn" aria-hidden="true">·</div>'
             + '<div class="kp-t" id="ag-kapsa-txt" role="status">' + esc(T('Vyjdi, ať poznám směr')) + '</div>'
             + '<div class="kp-p">' + esc(T('Nezhasínej displej. Dej mobil do kapsy a dívej se, kam jdeš.')) + '</div>'
+            + '<button type="button" id="ag-kapsa-zvuk"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span></span></button>'
             + '<button type="button" id="ag-kapsa-konec"><i></i><span>' + esc(T('Podrž pro konec')) + '</span></button>';
         document.body.appendChild(el);
+        // klepnutí prstem ano, látka a stehno v kapse ne: dlouhý dotek, velká plocha nebo druhý prst se neberou
+        var tl = el.querySelector('#ag-kapsa-zvuk'), dotek = null;
+        tl.addEventListener('pointerdown', function (e) { dotek = { t: Date.now(), ok: e.isPrimary !== false && Math.max(e.width || 0, e.height || 0) < 80 }; });
+        tl.addEventListener('click', function (e) { var d = dotek; dotek = null; if (e.detail && d && (!d.ok || Date.now() - d.t > 700)) return; prepniZvuk(); });
+        kresliZvuk();
         var b = el.querySelector('#ag-kapsa-konec'), casovac = null, x0 = 0, y0 = 0;
         // krátké klepnutí nic neukončí (kapsa), ale musí říct proč — jinak to vypadá, že pípání nejde vypnout
         var od = 0, napis = b.querySelector('span'), zpet = null;
@@ -356,6 +400,8 @@
             '#ag-kapsa-cerna .kp-z{font-size:26px;letter-spacing:8px;color:#34d399;height:34px;line-height:34px;}',
             '#ag-kapsa-cerna .kp-t{font:700 calc(20px * var(--ag-font-scale,1))/1.25 var(--font-ui,system-ui);color:#c9d1d9;min-height:26px;}',
             '#ag-kapsa-cerna .kp-p{font-size:calc(13.5px * var(--ag-font-scale,1));line-height:1.4;max-width:300px;margin-bottom:26px;}',
+            '#ag-kapsa-zvuk{display:flex;align-items:center;justify-content:center;gap:10px;min-width:210px;min-height:64px;margin-bottom:22px;padding:0 22px;border-radius:999px;border:1px solid #34d399;background:#06281d;color:#d1fae5;font:700 calc(17px * var(--ag-font-scale,1))/1 var(--font-ui,system-ui);touch-action:manipulation;}#ag-kapsa-zvuk .icon{width:22px;height:22px;}',
+            '#ag-kapsa-zvuk.ticho{border-color:#4b5563;background:#0d1117;color:#c9d1d9;}#ag-kapsa-zvuk.ticho .icon{opacity:.45;}',
             '#ag-kapsa-konec{position:relative;overflow:hidden;min-width:210px;min-height:60px;border-radius:999px;border:1px solid #4b5563;background:#0d1117;color:#c9d1d9;font:700 calc(16px * var(--ag-font-scale,1))/1 var(--font-ui,system-ui);touch-action:none;}',
             '#ag-kapsa-konec i{position:absolute;left:0;top:0;bottom:0;width:0;background:#7f1d1d;}#ag-kapsa-konec.drzi i{width:100%;transition:width ' + DRZ + 'ms linear;}#ag-kapsa-konec span{position:relative;}',
             I + ' .modal-content{max-width:560px;}',
@@ -376,13 +422,13 @@
         document.head.appendChild(s);
     }
     function vyber(k, moznosti) { return '<select data-v="' + k + '">' + moznosti.map(function (m) { return '<option value="' + m[0] + '"' + (String(nast[k]) === String(m[0]) ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>'; }
-    var KAN = [['vib', 'Vibrace'], ['zvuk', 'Pípání'], ['hlas', 'Hlas']];
+    var KAN = [['vib', 'Vibrace'], ['zvuk', 'Pípání'], ['hlas', 'Hlas'], ['bzuk', 'Bzučení']];
     // v453: co telefon neumí nebo je vypnuté nahoře, se u signálů vůbec neukazuje. Přeškrtnutá volba, která
     // nejde zapnout, vypadala na iPhonu jako chyba („nelze mi použít vybrané Vibrace").
-    function jde(k) { return k !== 'vib' || umiVibrovat(); }
+    function jde(k) { return k === 'vib' ? umiVibrovat() : k === 'bzuk' ? !umiVibrovat() : true; }
     function necoZapnute() { return KAN.some(function (x) { return jde(x[0]) && nast.kanal[x[0]]; }); }
     function kanaly(kde, o) {
-        return KAN.filter(function (x) { return jde(x[0]) && (kde === 'kanal' || nast.kanal[x[0]]); }).map(function (x) {
+        return KAN.filter(function (x) { return jde(x[0]) && (kde === 'kanal' || (x[0] !== 'bzuk' && nast.kanal[x[0]])); }).map(function (x) {
             return '<label class="kp-ch"><input type="checkbox" data-k="' + kde + '.' + x[0] + '"' + (o[x[0]] ? ' checked' : '') + '><span>' + esc(T(x[1])) + '</span></label>';
         }).join('');
     }
@@ -395,7 +441,7 @@
         if (c) h += '<button type="button" class="btn btn-primary" data-a="start">' + esc(T('Spustit navigaci')) + '</button>';
         else h += '<p class="kp-poz">' + esc(T('Nejdřív klepni v mapě nebo v seznamu na bod a dej V kapse.')) + '</p>';
         h += '<h4>' + esc(T('Čím se má ozvat')) + '</h4><div class="kp-r">' + kanaly('kanal', nast.kanal) + '</div>';
-        if (!umiVibrovat()) h += '<p style="margin-top:10px">' + esc(T('Vibrace tu nejsou, iPhone je webovým appkám nedovolí. Vibrovat můžou spárované hodinky Garmin.')) + '</p>';
+        if (!umiVibrovat()) h += '<p style="margin-top:10px">' + esc(T('iPhone webovým appkám vibrovat nedovolí. Náhrada na zkoušku je Bzučení, hluboký tón, který mobil rozechvěje. Dej hlasitost telefonu naplno a zkus, jestli ho v kapse ucítíš.')) + '</p>';
         if (!necoZapnute()) h += '<p class="kp-poz" style="margin-top:10px">' + esc(T('Všechno je vypnuté, mobil v kapse zůstane potichu. Zapni aspoň jedno.')) + '</p>';
         h += '<h4>' + esc(T('Co který signál znamená')) + '</h4>' + STAVY.map(function (x) {
             var a = nast.stav[x.k];
@@ -426,7 +472,7 @@
         var t = e.target, k = t.getAttribute('data-k'), v = t.getAttribute('data-v');
         if (k) {
             k = k.split('.');
-            if (k[0] === 'kanal') { nast.kanal[k[1]] = t.checked; uloz(); if (!t.checked) { if (k[1] === 'zvuk') zmlkni(); if (k[1] === 'hlas' && window.speechSynthesis) speechSynthesis.cancel(); } var r = document.querySelector('#' + ID + ' details'); kresli(r && r.open); var zn = document.querySelector('#' + ID + ' [data-k="' + k.join('.') + '"]'); if (zn) zn.focus(); return; }
+            if (k[0] === 'kanal') { nast.kanal[k[1]] = t.checked; uloz(); if (!t.checked) { if (k[1] === 'zvuk' || k[1] === 'bzuk') zmlkni(); if (k[1] === 'hlas' && window.speechSynthesis) speechSynthesis.cancel(); } var r = document.querySelector('#' + ID + ' details'); kresli(r && r.open); var zn = document.querySelector('#' + ID + ' [data-k="' + k.join('.') + '"]'); if (zn) zn.focus(); return; }
             nast.stav[k[0]][k[1]] = t.checked;
         } else if (v) nast[v] = t.type === 'checkbox' ? t.checked : v === 'delka' ? t.value : +t.value;
         uloz();
@@ -455,6 +501,6 @@
 
     window.AGKapsa = {
         otevri: okno, proBod: proBod, spustit: spustit, konec: konec, bezi: function () { return !!bezi; }, nastaveni: function () { return klon(nast); },
-        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik }
+        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik, zazni: zazni }
     };
 })();
