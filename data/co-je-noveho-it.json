@@ -2,6 +2,16 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 453,
+     "datum": "2027-01-01",
+     "nadpis": "Navigazione in tasca su iPhone senza opzioni che non funzionano",
+     "body": [
+      "<b>Navigazione in tasca su iPhone:</b> è sparita la vibrazione, che non si poteva attivare. L’iPhone non la consente alle app web; ti guidano i bip o la voce.",
+      "Per ogni segnale vedi solo ciò che hai attivato in alto. Se spegni tutto, l’app avvisa che il telefono resterà muto.",
+      "I bip tacciono appena li spegni. Per terminare la navigazione tieni premuto il pulsante in basso; con un tocco breve ora te lo dice."
+     ]
+    },
+    {
      "v": 452,
      "datum": "2026-12-30",
      "nadpis": "Foto per numero di punto e un controllo prima di andare",

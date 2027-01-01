@@ -89,6 +89,8 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 _agSet('s-auto-outdoor', 'checked', visSettings.autoOutdoor !== false);
                 _agSet('s-lefthand', 'checked', !!visSettings.leftHand);
                 _agSet('s-vibration', 'checked', visSettings.vibrationEnabled !== false);
+                // iPhone webovým appkám vibrovat nedovolí → vypínač, který nic neudělá, tam nemá být (v453)
+                { var _vr = document.getElementById('s-vibration'); _vr = _vr && _vr.closest('.st-row'); if (_vr) _vr.style.display = navigator.vibrate ? '' : 'none'; }
                 _agSet('s-anim', 'value', visSettings.anim || 'auto');
                 { var _av = (visSettings.dockArc == null ? 13 : visSettings.dockArc); _agSet('v-dock-arc', 'value', _av); _agSet('v-dock-arc-val', 'innerText', _av); }
                 _agSet('s-katastr-source', 'value', visSettings.katastrSource || 'mapycz');

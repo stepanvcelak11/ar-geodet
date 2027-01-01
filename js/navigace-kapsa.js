@@ -172,9 +172,13 @@
         return ac;
     }
     var TON = { pryc: 520, sikmo: 1050, primo: 1900, blizko: 2600, pozor: 780 };
+    // VYPNOUT = HNED TICHO (v453): rozehrané pípání jinak dojelo ještě několik sekund po vypnutí
+    var hraje = [];
+    function zmlkni() { hraje.forEach(function (o) { try { o.disconnect(); o.stop(); } catch (e) { /* už dohrál */ } }); hraje = []; }
     // strana: −1 vlevo … 1 vpravo (ve sluchátkách je slyšet, na kterou stranu se má zabočit)
     function pipni(stav, vzor, strana) {
         var c = zvukStart(); if (!c) return;
+        zmlkni();
         try {
             var t = c.currentTime + 0.03, g = Math.pow(nast.hlasitost / 100, 1.6) * 0.9, vystup = c.destination;
             if (c.createStereoPanner) { var pan = c.createStereoPanner(); pan.pan.value = Math.max(-0.9, Math.min(0.9, strana || 0)); pan.connect(vystup); vystup = pan; }
@@ -186,6 +190,7 @@
                     z.gain.setValueAtTime(0.0001, t); z.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.012);
                     z.gain.setValueAtTime(Math.max(0.0002, g), t + Math.max(0.02, dl - 0.03)); z.gain.exponentialRampToValueAtTime(0.0001, t + dl);
                     o.connect(z); z.connect(vystup); o.start(t); o.stop(t + dl + 0.02);
+                    hraje.push(o); o.onended = function () { hraje = hraje.filter(function (x) { return x !== this; }, this); };
                 }
                 t += dl;
             }
@@ -301,7 +306,7 @@
     }
     function konec() {
         if (!bezi) return;
-        clearInterval(bezi.tik);
+        clearInterval(bezi.tik); zmlkni();
         try { if (bezi.wake) bezi.wake.release(); } catch (e) { swallow(e, 'wake'); }
         try { if (umiVibrovat()) navigator.vibrate(0); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { swallow(e, 'konec'); }
         try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { swallow(e, 'audioSession'); }
@@ -312,7 +317,7 @@
     document.addEventListener('visibilitychange', function () { if (bezi && document.visibilityState === 'visible') { bezi.s.hist = []; nesvit(); } });
 
     // ---- černá obrazovka ------------------------------------------------------------------------
-    var DRZ = 1500;
+    var DRZ = 1200;
     function cerna(c) {
         injectStyles();
         var el = document.createElement('div'); el.id = 'ag-kapsa-cerna';
@@ -323,9 +328,16 @@
             + '<button type="button" id="ag-kapsa-konec"><i></i><span>' + esc(T('Podrž pro konec')) + '</span></button>';
         document.body.appendChild(el);
         var b = el.querySelector('#ag-kapsa-konec'), casovac = null, x0 = 0, y0 = 0;
-        function pust() { clearTimeout(casovac); casovac = null; b.classList.remove('drzi'); }
-        b.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; b.classList.add('drzi'); clearTimeout(casovac); casovac = setTimeout(konec, DRZ); });
-        b.addEventListener('pointermove', function (e) { if (casovac && Math.hypot(e.clientX - x0, e.clientY - y0) > 30) pust(); });
+        // krátké klepnutí nic neukončí (kapsa), ale musí říct proč — jinak to vypadá, že pípání nejde vypnout
+        var od = 0, napis = b.querySelector('span'), zpet = null;
+        function pust() {
+            if (casovac && Date.now() - od < DRZ) { napis.textContent = T('Drž prst, dokud se tlačítko nevyplní'); clearTimeout(zpet); zpet = setTimeout(function () { napis.textContent = T('Podrž pro konec'); }, 2500); }
+            clearTimeout(casovac); casovac = null; b.classList.remove('drzi');
+        }
+        // iPhone: dlouhý stisk jinak patří systému (lupa, výběr textu) a podržení by se zrušilo
+        b.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+        b.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; od = Date.now(); b.classList.add('drzi'); clearTimeout(casovac); casovac = setTimeout(konec, DRZ); });
+        b.addEventListener('pointermove', function (e) { if (casovac && Math.hypot(e.clientX - x0, e.clientY - y0) > 60) pust(); });
         ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (u) { b.addEventListener(u, pust); });
         // klávesnice a odečítač: podržet neumí → dvakrát Enter
         var enter = 0; b.addEventListener('keydown', function (e) { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); if (!e.repeat && Date.now() - enter < 1500) konec(); else if (!e.repeat) enter = Date.now(); });
@@ -338,7 +350,7 @@
         if (document.getElementById(STYLE_ID)) return;
         var s = document.createElement('style'), I = '#' + ID; s.id = STYLE_ID;
         s.textContent = [
-            '#ag-kapsa-cerna{position:fixed;inset:0;z-index:2000010;background:#000;color:#8b949e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;}',
+            '#ag-kapsa-cerna{position:fixed;inset:0;z-index:2000010;background:#000;color:#8b949e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}',
             '#ag-kapsa-cerna .kp-n{font:600 calc(17px * var(--ag-font-scale,1))/1.2 var(--font-ui,system-ui);}',
             '#ag-kapsa-cerna .kp-d{font:800 calc(56px * var(--ag-font-scale,1))/1 var(--font-mono,ui-monospace,monospace);color:#c9d1d9;}',
             '#ag-kapsa-cerna .kp-z{font-size:26px;letter-spacing:8px;color:#34d399;height:34px;line-height:34px;}',
@@ -365,24 +377,29 @@
     }
     function vyber(k, moznosti) { return '<select data-v="' + k + '">' + moznosti.map(function (m) { return '<option value="' + m[0] + '"' + (String(nast[k]) === String(m[0]) ? ' selected' : '') + '>' + esc(m[1]) + '</option>'; }).join('') + '</select>'; }
     var KAN = [['vib', 'Vibrace'], ['zvuk', 'Pípání'], ['hlas', 'Hlas']];
+    // v453: co telefon neumí nebo je vypnuté nahoře, se u signálů vůbec neukazuje. Přeškrtnutá volba, která
+    // nejde zapnout, vypadala na iPhonu jako chyba („nelze mi použít vybrané Vibrace").
+    function jde(k) { return k !== 'vib' || umiVibrovat(); }
+    function necoZapnute() { return KAN.some(function (x) { return jde(x[0]) && nast.kanal[x[0]]; }); }
     function kanaly(kde, o) {
-        return KAN.map(function (x) {
-            var ne = (x[0] === 'vib' && !umiVibrovat()) || (kde !== 'kanal' && !nast.kanal[x[0]]);
-            return '<label class="kp-ch"><input type="checkbox" data-k="' + kde + '.' + x[0] + '"' + (o[x[0]] && !(x[0] === 'vib' && !umiVibrovat()) ? ' checked' : '') + (ne ? ' disabled' : '') + '><span>' + esc(T(x[1])) + '</span></label>';
+        return KAN.filter(function (x) { return jde(x[0]) && (kde === 'kanal' || nast.kanal[x[0]]); }).map(function (x) {
+            return '<label class="kp-ch"><input type="checkbox" data-k="' + kde + '.' + x[0] + '"' + (o[x[0]] ? ' checked' : '') + '><span>' + esc(T(x[1])) + '</span></label>';
         }).join('');
     }
     function kresli(rozbal) {
         var b = document.getElementById(ID + '-body'); if (!b) return;
         var c = cil(), p = poloha(), h = '<h3>' + esc(T('Navigace v kapse')) + '</h3>';
         if (c) h += '<div class="kp-cil">' + esc(c.name || T('Bod')) + (p ? '<span>' + esc(kratce(vzdal(p, c))) + '</span>' : '') + '</div>';
-        h += '<p>' + esc(T('Mobil dáš do kapsy a k bodu dojdeš podle vibrací, pípání nebo hlasu. Směr pozná z tvé chůze, takže když stojíš, mlčí. Vede rovně: ploty, vodu ani cesty nezná.')) + '</p>';
+        h += '<p>' + esc(T(umiVibrovat() ? 'Mobil dáš do kapsy a k bodu dojdeš podle vibrací, pípání nebo hlasu. Směr pozná z tvé chůze, takže když stojíš, mlčí. Vede rovně: ploty, vodu ani cesty nezná.'
+            : 'Mobil dáš do kapsy a k bodu dojdeš podle pípání nebo hlasu. Směr pozná z tvé chůze, takže když stojíš, mlčí. Vede rovně: ploty, vodu ani cesty nezná.')) + '</p>';
         if (c) h += '<button type="button" class="btn btn-primary" data-a="start">' + esc(T('Spustit navigaci')) + '</button>';
         else h += '<p class="kp-poz">' + esc(T('Nejdřív klepni v mapě nebo v seznamu na bod a dej V kapse.')) + '</p>';
         h += '<h4>' + esc(T('Čím se má ozvat')) + '</h4><div class="kp-r">' + kanaly('kanal', nast.kanal) + '</div>';
-        if (!umiVibrovat()) h += '<p style="margin-top:10px">' + esc(T('Tenhle telefon v prohlížeči vibrovat neumí (platí pro každý iPhone). Zůstává pípání, hlas a hodinky Garmin.')) + '</p>';
+        if (!umiVibrovat()) h += '<p style="margin-top:10px">' + esc(T('Vibrace tu nejsou, iPhone je webovým appkám nedovolí. Vibrovat můžou spárované hodinky Garmin.')) + '</p>';
+        if (!necoZapnute()) h += '<p class="kp-poz" style="margin-top:10px">' + esc(T('Všechno je vypnuté, mobil v kapse zůstane potichu. Zapni aspoň jedno.')) + '</p>';
         h += '<h4>' + esc(T('Co který signál znamená')) + '</h4>' + STAVY.map(function (x) {
             var a = nast.stav[x.k];
-            return '<div class="kp-s"><div class="kp-sh"><b>' + esc(T(x.n)) + '<small>' + esc(T(x.p)) + '</small></b><button type="button" class="kp-b" data-a="zkus" data-s="' + x.k + '">' + esc(T('Vyzkoušet')) + '</button></div>'
+            return '<div class="kp-s"><div class="kp-sh"><b>' + esc(T(x.n)) + '<small>' + esc(T(x.k === 'blizko' && !umiVibrovat() ? 'dlouhé pípání, pak vytáhni mobil' : x.p)) + '</small></b><button type="button" class="kp-b" data-a="zkus" data-s="' + x.k + '">' + esc(T('Vyzkoušet')) + '</button></div>'
                 + '<div class="kp-r"><span class="kp-poc"><button type="button" data-a="min" data-s="' + x.k + '" aria-label="' + esc(T('Méně opakování')) + '">−</button><output>' + a.n + '×</output><button type="button" data-a="plus" data-s="' + x.k + '" aria-label="' + esc(T('Víc opakování')) + '">+</button></span>' + kanaly(x.k, a) + '</div></div>';
         }).join('');
         h += '<details data-r="dalsi"' + (rozbal ? ' open' : '') + '><summary>' + esc(T('Jak často, jak dlouho a jak nahlas')) + '</summary>'
@@ -393,7 +410,7 @@
             + '<label class="kp-l"><span>' + esc(T('Hlasitost')) + '</span><input type="range" min="10" max="100" step="10" data-v="hlasitost" value="' + nast.hlasitost + '"></label>'
             + '<label class="kp-l"><span>' + esc(T('Varovat před srázem, dolem a lomem, které zná mapa')) + '</span><input type="checkbox" data-v="pozor"' + (nast.pozor ? ' checked' : '') + '></label>'
             + '<button type="button" class="kp-b" data-a="vychozi">' + esc(T('Vrátit výchozí nastavení')) + '</button></details>'
-            + '<h4>' + esc(T('Hodinky Garmin')) + '</h4><p>' + esc(T('Spárované hodinky dostanou bod samy a vibrují na ruce stejně jako mobil v kapse.')) + '</p><button type="button" class="kp-b" data-a="hodinky">' + esc(T('Propojit hodinky')) + '</button>';
+            + '<h4>' + esc(T('Hodinky Garmin')) + '</h4><p>' + esc(T('Spárované hodinky dostanou bod samy a povedou tě vibracemi na ruce.')) + '</p><button type="button" class="kp-b" data-a="hodinky">' + esc(T('Propojit hodinky')) + '</button>';
         b.innerHTML = h;
     }
     function onClick(e) {
@@ -409,7 +426,7 @@
         var t = e.target, k = t.getAttribute('data-k'), v = t.getAttribute('data-v');
         if (k) {
             k = k.split('.');
-            if (k[0] === 'kanal') { nast.kanal[k[1]] = t.checked; uloz(); var r = document.querySelector('#' + ID + ' details'); kresli(r && r.open); var zn = document.querySelector('#' + ID + ' [data-k="' + k.join('.') + '"]'); if (zn) zn.focus(); return; }
+            if (k[0] === 'kanal') { nast.kanal[k[1]] = t.checked; uloz(); if (!t.checked) { if (k[1] === 'zvuk') zmlkni(); if (k[1] === 'hlas' && window.speechSynthesis) speechSynthesis.cancel(); } var r = document.querySelector('#' + ID + ' details'); kresli(r && r.open); var zn = document.querySelector('#' + ID + ' [data-k="' + k.join('.') + '"]'); if (zn) zn.focus(); return; }
             nast.stav[k[0]][k[1]] = t.checked;
         } else if (v) nast[v] = t.type === 'checkbox' ? t.checked : v === 'delka' ? t.value : +t.value;
         uloz();
