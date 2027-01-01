@@ -2,6 +2,16 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Flecha al punto y sonido de la navegación con un toque",
+     "body": [
+      "<b>Flecha al punto:</b> la Navegación en el bolsillo muestra enseguida una flecha grande. Sujeta el móvil delante y gira hasta que se ponga verde; luego guárdalo.",
+      "<b>Navegación en el bolsillo:</b> mientras caminas tienes en pantalla el botón Quitar el sonido. Un toque y calla, otro toque devuelve el sonido y repite la dirección. En Android la vibración sigue.",
+      "<b>Zumbido para iPhone (de prueba):</b> el iPhone no deja vibrar a las aplicaciones web, así que prueba un tono grave que hace temblar el móvil. Actívalo en la ventana Navegación en el bolsillo y sube el volumen al máximo."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Navegación en el bolsillo en iPhone sin opciones que no funcionan",

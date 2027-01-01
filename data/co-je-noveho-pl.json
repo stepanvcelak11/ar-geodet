@@ -2,6 +2,16 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Strzałka do punktu i dźwięk nawigacji jednym stuknięciem",
+     "body": [
+      "<b>Strzałka do punktu:</b> Nawigacja w kieszeni od razu pokazuje dużą strzałkę. Trzymaj telefon przed sobą i obróć się, aż zzielenieje, potem włóż go do kieszeni.",
+      "<b>Nawigacja w kieszeni:</b> podczas marszu masz na ekranie przycisk Wyłącz dźwięk. Jedno stuknięcie i jest cicho, kolejne przywraca dźwięk i powtarza kierunek. Wibracje na Androidzie działają dalej.",
+      "<b>Buczenie dla iPhone’a (na próbę):</b> iPhone nie pozwala aplikacjom internetowym wibrować, więc spróbuj niskiego dźwięku, który wprawia telefon w drgania. Włączysz go w oknie Nawigacja w kieszeni. Ustaw głośność na maksimum."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Nawigacja w kieszeni na iPhonie bez opcji, które nie działają",

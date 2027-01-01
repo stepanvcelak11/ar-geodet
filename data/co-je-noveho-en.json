@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Arrow to the point and navigation sound in one tap",
+     "body": [
+      "<b>Arrow to the point:</b> Pocket navigation now shows a big arrow right away. Hold the phone in front of you and turn until it goes green, then put it in your pocket.",
+      "<b>Pocket navigation:</b> while walking you have a Turn sound off button on the screen. One tap and it is silent, another tap brings the sound back and repeats the direction. Vibration on Android keeps going.",
+      "<b>Buzz for iPhone (trial):</b> iPhone does not let web apps vibrate, so try a deep tone that makes the phone shake. Turn it on in the Pocket navigation window and set the phone volume to maximum."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Pocket navigation on iPhone without options that do not work",

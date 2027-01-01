@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Pijl naar het punt en navigatiegeluid met één tik",
+     "body": [
+      "<b>Pijl naar het punt:</b> Navigatie in je zak toont meteen een grote pijl. Houd de telefoon voor je en draai tot hij groen wordt, stop hem dan in je zak.",
+      "<b>Navigatie in je zak:</b> tijdens het lopen staat de knop Geluid uitzetten op het scherm. Eén tik en het is stil, nog een tik brengt het geluid terug en herhaalt de richting. Trillen op Android gaat door.",
+      "<b>Zoemen voor iPhone (om te proberen):</b> de iPhone laat webapps niet trillen, probeer dus een lage toon die de telefoon laat trillen. Zet het aan in het venster Navigatie in je zak en zet het volume helemaal open."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Navigatie in je zak op iPhone zonder opties die niet werken",

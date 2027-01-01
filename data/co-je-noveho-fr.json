@@ -2,6 +2,16 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 454,
+     "datum": "2027-01-01",
+     "nadpis": "Flèche vers le point et son de la navigation d’un seul appui",
+     "body": [
+      "<b>Flèche vers le point :</b> la Navigation en poche affiche tout de suite une grande flèche. Tenez le téléphone devant vous, tournez jusqu’à ce qu’elle soit verte, puis rangez-le.",
+      "<b>Navigation en poche :</b> pendant la marche, l’écran affiche le bouton Couper le son. Un appui et c’est le silence, un autre remet le son et répète la direction. Sur Android, les vibrations continuent.",
+      "<b>Bourdonnement pour iPhone (à l’essai) :</b> l’iPhone ne laisse pas vibrer les applications web, essayez donc un son grave qui fait trembler le téléphone. Activez-le dans la fenêtre Navigation en poche, volume au maximum."
+     ]
+    },
+    {
      "v": 453,
      "datum": "2027-01-01",
      "nadpis": "Navigation en poche sur iPhone sans options inutilisables",
