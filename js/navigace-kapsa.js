@@ -303,6 +303,7 @@
         signal(u.stav, u);
     }
     function spustit() {
+        if (bezi) return;      // podruhé = druhá černá obrazovka, kterou už by nešlo zavřít (v455)
         var c = cil(); if (!c) { okno(); return; }
         zavriOkno();
         bezi = { cil: { id: c.id, name: c.name, lat: +c.lat, lng: +c.lng }, s: {}, view: null };
@@ -438,6 +439,8 @@
             '#ag-kapsa-konec{position:relative;overflow:hidden;min-width:210px;min-height:60px;border-radius:999px;border:1px solid #4b5563;background:#0d1117;color:#c9d1d9;font:700 calc(16px * var(--ag-font-scale,1))/1 var(--font-ui,system-ui);touch-action:none;}',
             '#ag-kapsa-konec i{position:absolute;left:0;top:0;bottom:0;width:0;background:#7f1d1d;}#ag-kapsa-konec.drzi i{width:100%;transition:width ' + DRZ + 'ms linear;}#ag-kapsa-konec span{position:relative;}',
             '@media (max-height:640px){#ag-kapsa-cerna{gap:5px;}#ag-kapsa-sipka{width:17vh;height:17vh;margin:0 0 4px;}#ag-kapsa-cerna .kp-p{margin-bottom:10px;}#ag-kapsa-zvuk{min-height:60px;margin-bottom:14px;}#ag-kapsa-cerna .kp-d{font-size:calc(44px * var(--ag-font-scale,1));}}',
+            // na šířku: šipka vlevo, údaje uprostřed, tlačítka vpravo
+            '@media (orientation:landscape) and (max-height:500px){#ag-kapsa-cerna{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:repeat(5,auto);align-content:center;gap:4px 22px;padding:12px calc(env(safe-area-inset-right,0px) + 20px) 12px calc(env(safe-area-inset-left,0px) + 20px);}#ag-kapsa-sipka{grid-column:1;grid-row:1/6;width:min(52vh,30vw);height:min(52vh,30vw);align-self:center;margin:0;}#ag-kapsa-cerna>div{grid-column:2;}#ag-kapsa-cerna .kp-p{margin:0 auto;font-size:calc(12.5px * var(--ag-font-scale,1));}#ag-kapsa-cerna .kp-d{font-size:calc(38px * var(--ag-font-scale,1));white-space:nowrap;}#ag-kapsa-cerna .kp-z{height:22px;line-height:22px;}#ag-kapsa-cerna .kp-t{font-size:calc(17px * var(--ag-font-scale,1));min-height:22px;}#ag-kapsa-zvuk{grid-column:3;grid-row:1/4;align-self:end;margin-bottom:14px;}#ag-kapsa-konec{grid-column:3;grid-row:4/6;align-self:start;}#ag-kapsa-zvuk,#ag-kapsa-konec{min-width:190px;}}',
             I + ' .modal-content{max-width:560px;}',
             I + ' h3{margin:0 0 4px;padding-right:44px;color:var(--accent);}' + I + ' h4{margin:18px 0 6px;font:700 calc(13px * var(--ag-font-scale,1))/1.2 var(--font-ui,system-ui);color:var(--text-muted);}',
             I + ' p{margin:0 0 12px;font-size:calc(14px * var(--ag-font-scale,1));line-height:1.45;color:var(--text-muted);}',

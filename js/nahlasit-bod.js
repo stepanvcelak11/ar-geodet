@@ -26,7 +26,7 @@
     // jen body z databáze ČÚZK (cizina má ve `vrstva` kód země a jiný úřad)
     function jde(p) { return !!(p && p.cat !== 'CUSTOM' && p.rawData && (typeof p.vrstva === 'number' || p.rawData.GEODETICKE_UDAJE) && !/^(sk|ch|nl|at|de|fr|es)_/.test(String(p.id))); }
     function pole(p) {
-        var r = p.rawData || {}, y = parseFloat(r.Y), x = parseFloat(r.X), o = [['Číslo bodu', p.cislo12 || p.name]];
+        var r = p.rawData || {}, y = parseFloat(r.Y), x = parseFloat(r.X), o = [['Číslo bodu', p.cislo12 || (p.name && p.name !== 'Bod' ? p.name : 'neuvedeno')]];
         var druh = String(p.druh || '').replace(/ — ETRS89.*$/, ''); if (druh) o.push(['Druh bodu', druh]);
         if (p.porad) o.push(['Nivelační pořad', p.porad]);
         if (p.okres || r.NAZEV_OKRES) o.push(['Okres', p.okres || r.NAZEV_OKRES]);

@@ -943,6 +943,7 @@ body.light-mode .btn-blue { color: var(--accent-blue); border-color: rgba(29, 78
 body.light-mode .btn-blue:hover { background: rgba(29, 78, 216, 0.10); }
 body.light-mode .btn-secondary { background: rgba(15, 23, 42, 0.05); }
 body.light-mode .btn-secondary:hover { background: rgba(15, 23, 42, 0.09); }
+body.light-mode .geo-label { opacity: 1; }
 body.light-mode .exp-menu summary { background: rgba(15, 23, 42, 0.05); }
 /* .btn-warning ma tmavy text na zlutem podkladu; ve svetlem rezimu je --warning
    tmave okrova (kvuli kontrastu textu jinde), takze na ni musi jit BILE pismo. */
@@ -1940,7 +1941,9 @@ body.light-mode .tools-search { background: rgba(0, 0, 0, 0.04); }
 #settings-modal .st-sw input:focus-visible + .st-sw-face { box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* Segment (Svetly/Tmavy, Rozvrzeni) */
-#settings-modal .st-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 99px; background: rgba(0,0,0,.22); flex: none; }
+#settings-modal .st-seg { display: inline-flex; gap: 3px; padding: 3px; border-radius: 99px; background: rgba(0,0,0,.22); flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-end; }
+/* při velkém písmu se dřív zmenší text, pak se zalomí volby — dřív „3 (mm)" vyjelo z displeje (v455) */
+#settings-modal .st-row > :first-child { flex-shrink: 1000000; }
 #settings-modal .st-seg label { display: inline-flex; margin: 0; position: relative; }
 #settings-modal .st-seg input { position: absolute; opacity: 0; width: 0; height: 0; }
 #settings-modal .st-seg .st-seg-b,
@@ -2224,7 +2227,21 @@ body.ag-glove #settings-modal .set-cat { min-height: 64px; }
     #dock .dock-btn:nth-child(n) { transform: none; }
     .modal-content { max-height: calc(100% - 8px); }
     #manage-modal .mng-sum { display: none; }
+    /* v455: hlavička s tlačítky snědla celou výšku a ze seznamu nebyl vidět ani jeden bod —
+       na šířku roluje celé okno (křížek je mimo obsah, zůstává na místě) */
+    #manage-modal .modal-content { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    #manage-modal .modal-content > * { flex: none; }
+    #manage-modal #manage-list { overflow: visible; min-height: 0; }
+    /* sloupec vpravo má na šířku dvě řady: panel Vrstvy musí nechat volno oběma */
+    html body #map-sheet { right: calc(env(safe-area-inset-right, 0px) + 142px); }
+    html body.left-hand #map-sheet { left: calc(env(safe-area-inset-left, 0px) + 142px); right: calc(env(safe-area-inset-right, 0px) + 8px); }
 }
+/* Geodetické údaje (js/cuzk-geodata.js): čtyři tlačítka pod údaji stlačila na malém displeji údaje na nulu → roluje celé okno */
+#aggd-modal .modal-content { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+#aggd-modal .modal-content > * { flex: none; }
+#aggd-modal .modal-body { overflow: visible; }
+#aggd-modal .geo-data-row { gap: 12px; }
+#aggd-modal .geo-label { min-width: 0; overflow-wrap: anywhere; }
 /* „Nový bod" zůstává čistý akcentní kruh (bez skleněného chipu kolem) */
 .dock-primary {
     background: transparent;

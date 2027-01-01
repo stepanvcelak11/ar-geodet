@@ -2,6 +2,17 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 455,
+     "datum": "2027-01-01",
+     "nadpis": "Importazione più affidabile e finestre in orizzontale",
+     "body": [
+      "<b>Importazione dell’elenco punti:</b> ora legge anche CSV con virgolette, con virgola e spazio o con spazi nelle migliaia. Se una riga non si legge o il punto è già nella commessa, l’app lo dice. Il falso messaggio di errore è sparito.",
+      "<b>Dati geodetici ČÚZK:</b> per un punto ufficiale vedi e copi direttamente le coordinate ufficiali del database. Le etichette sono chiare e la monografia si apre con un pulsante.",
+      "<b>Telefono in orizzontale:</b> I miei punti mostra di nuovo i punti, il pannello Livelli non copre più i pulsanti e la navigazione in tasca ci sta anche con testo grande.",
+      "I messaggi nella bolla in alto sono tradotti in tutte le lingue."
+     ]
+    },
+    {
      "v": 454,
      "datum": "2027-01-01",
      "nadpis": "Freccia verso il punto e audio della navigazione con un tocco",

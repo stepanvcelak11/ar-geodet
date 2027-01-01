@@ -147,6 +147,8 @@
     color: var(--text-muted, #9aa1ac);
 }
 .ag-quota-head b { color: var(--text-color, #eceef2); font-family: var(--font-mono, monospace); }
+
+body.light-mode:not(.outdoor-mode) .ag-quota { background: rgba(15, 23, 42, 0.05); }
 .ag-quota-bar {
     margin-top: 8px;
     height: 7px;

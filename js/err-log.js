@@ -45,6 +45,7 @@
     window.addEventListener('pagehide', _writeNow);
     document.addEventListener('visibilitychange', function () { if (document.hidden) _writeNow(); });
 
+    var _plnoReceno = false;
     function record(msg, src, line, col, stack) {
         var sig = msg + '|' + src + '|' + line;
         var list = load();
@@ -61,6 +62,12 @@
         //   Zapíše se do protokolu (diagnostika), ale uživateli se neukáže — stejně jako IMG dlaždice
         //   OSM/ČÚZK níže, které se nezapisují vůbec.
         if (SITOVA.test(String(msg))) return;
+        // plné úložiště není chyba appky a technická věta uživateli nepomůže — řekne se jednou a srozumitelně (v455)
+        if (/quota/i.test(String(msg))) {
+            if (_plnoReceno) return; _plnoReceno = true;
+            setTimeout(function () { try { if (typeof quickToast === 'function') quickToast(T('V telefonu dochází místo, některá nastavení se neuložila. Uvolni místo a stáhni si zálohu.')); } catch (e) { /* protokol už to má */ } }, 800);
+            return;
+        }
         // JEDNODUCHÝ REŽIM (19. 9. 2026, G2): toast posílá do Nástrojů, které tam nejsou — jen protokol.
         try { if (localStorage.getItem('agJednoduchy_v1') === '1') return; } catch (e) { /* nic */ }
         if (now - _lastToast > TOAST_MIN_GAP || sig !== _lastSig) {

@@ -9,7 +9,7 @@
 //                 se stare verze maze => uzivatel po updatu dostane cerstvy kod.
 //   TILE_CACHE  â€” mapove dlazdice ulozene tlacitkem "Ulozit pro Offline". STABILNI nazev,
 //                 NEMAZE se pri updatu => update kodu nesmaze uzivateli stazene mapy.
-const SHELL_CACHE = 'argeodet-shell-v454';   // 1. 1. 2027: Navigace v kapse: zvuk jedním klepnutím za chůze, Bzučení na iPhonu
+const SHELL_CACHE = 'argeodet-shell-v455';   // 1. 1. 2027: Navigace v kapse: zvuk jedním klepnutím za chůze, Bzučení na iPhonu
 const PROHLIZENE_CACHE = 'argeodet-prohlizene-v1';   // dlazdice z prohlizeni, se stropem (js/uvolnit-misto.js ji umi smazat)
 const TILE_CACHE = 'argeodet-offline-v12'; // shodne s caches.open(...) v logika.js — nemenit
 // FONT_CACHE — vlastni pisma (fonts/*.woff2, ~209 kB). Pisma se NIKDY nemeni,
@@ -58,9 +58,9 @@ const ASSETS_TO_CACHE = [
     './icon-maskable-512.png',
     './css/fonts.css',
     './js/lib/leaflet-1.9.4.css',
-    './css/tokens.css?v=454',
-    './css/style.css?v=454',
-    './css/vylepseni.css?v=454',
+    './css/tokens.css?v=455',
+    './css/style.css?v=455',
+    './css/vylepseni.css?v=455',
     './css/pro-vzhled.css',
     './css/gps-warn.css',
     './css/compass-stability.css',

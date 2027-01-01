@@ -363,7 +363,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 try { drawAllMarkersOnMap(); } catch (e) { console.warn('[start] markery:', e); }
                 try {
                     if (userLat && userLng) initFetch(userLat, userLng);
-                    else { const _i = document.getElementById('info'); if (_i) _i.innerHTML = "Hledám GPS signál..."; }
+                    else { const _i = document.getElementById('info'); if (_i) _i.innerHTML = window.AGJazyk ? AGJazyk.t("Hledám GPS signál…") : "Hledám GPS signál…"; }
                 } catch (e) { console.warn('[start] data:', e); }
                 try { requestWakeLock(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:startAppFromWelcome'); }
             }
