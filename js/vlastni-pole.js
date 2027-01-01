@@ -10,7 +10,7 @@
 //                  foto  = id fotky v IndexedDB, az = azimut, KAM SE FOTKA DÍVALA (kompas v okamžiku focení)
 //   agPoleStav_v1  { idBodu: { s: 'ok' | 'nenalezen' | 'znicen', t } }  — poslední ověření v terénu
 //   Fotky: IndexedDB 'agPoleFoto' (JPEG ≤ 1280 px), klíč = id fotky. Fotky se NEVEZOU v záloze
-//   účtu (záloha je bez fotek — viz soukromi.html), jen v telefonu.
+//   účtu (záloha je bez fotek — viz soukromi.html), jen v telefonu a v souboru „Stáhnout zálohu (vše)“.
 // Stejný mechanismus platí pro úřední body (ČÚZK) — id je u nich stabilní z polohy.
 //
 // KDO TO POUŽÍVÁ: js/jednoduchy-rezim.js (nový bod, karta bodu, hledací režim u bodu) a

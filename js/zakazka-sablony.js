@@ -121,7 +121,7 @@
             + T('Převezmou se filtry bodů, poloměry, vzhled a typ práce. Body a měření se NEkopírují.');
         var ask;
         if (typeof window.agAsk === 'function') {
-            ask = window.agAsk(msg, { title: T('Nová zakázka'), okText: T('Převzít nastavení') });
+            ask = window.agAsk(msg, { title: T('Nová zakázka'), okText: T('Převzít nastavení'), cancelText: T('Nechat výchozí') });
         } else {
             var ok = false;
             try { ok = window.confirm(msg); } catch (e) { ok = false; }

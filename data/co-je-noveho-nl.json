@@ -2,6 +2,17 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "Back-up bevat nu ook puntfoto’s",
+     "body": [
+      "<b>Back-up downloaden (alles):</b> het bestand bevat nu ook de locatiefoto’s die bij punten zijn opgeslagen. Ze ontbraken en waren na herstel op een nieuwe telefoon weg. Download een nieuwe back-up.",
+      "<b>Herstellen:</b> de app overschrijft herstelde gegevens niet meer met oude tijdens het herladen. Passen de foto’s niet op de telefoon, dan meldt de app dat.",
+      "<b>Nieuwe opdracht:</b> de vraag over instellingen biedt nu duidelijk ‘Standaard houden’ in plaats van ‘Annuleren’.",
+      "De samenvatting in Mijn activiteit is in alle talen vertaald."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "Navigatie in je zak brengt je dichter bij het punt",

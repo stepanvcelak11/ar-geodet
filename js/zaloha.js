@@ -85,7 +85,9 @@
         // zalohu pripomina (iOS smaze uloziste PWA po ~7 dnech neaktivity).
         'agGeoFoto1': { store: 'foto', schema: function (db) { db.createObjectStore('foto', { keyPath: 'id' }); } },
         'agHlasovky1': { store: 'rec', schema: function (db) { db.createObjectStore('rec', { keyPath: 'id' }); } },
-        'arGeodetZavady': { store: 'fotky', schema: function (db) { db.createObjectStore('fotky'); } }
+        'arGeodetZavady': { store: 'fotky', schema: function (db) { db.createObjectStore('fotky'); } },
+        // v457: fotky místa u bodu (js/vlastni-pole.js) v souboru „vše“ chyběly, po obnově zbyl jen odkaz na ně
+        'agPoleFoto': { store: 'f', schema: function (db) { db.createObjectStore('f'); } }
     };
     // KLICE, KTERE DO ZALOHY NESMI. Zaloha je jeden JSON, ktery uzivatel posila
     // mailem nebo AirDropem - drive s ni odchazel i PRISTUP K FIREMNIMU UCTU:
@@ -225,6 +227,7 @@
                             ['catch'](function () { res({ inline: inline, rows: rows }); });
                     };
                     tx.onerror = function () { try { db.close(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zaloha:onerror'); } res(null); };
+                    tx.onabort = tx.onerror;
                 } catch (e) { res(null); }
             });
         });
@@ -240,6 +243,7 @@
                     dump.rows.forEach(function (row) { try { var v = _unpackRow(row[1]); if (dump.inline) st.put(v); else st.put(v, row[0]); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zaloha:_restoreDb'); } });
                     tx.oncomplete = function () { try { db.close(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zaloha:oncomplete'); } res(true); };
                     tx.onerror = function () { try { db.close(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'zaloha:onerror'); } res(false); };
+                    tx.onabort = tx.onerror;      // plný telefon transakci zruší bez onerror → obnova by čekala navždy
                 } catch (e) { res(false); }
             });
         });
@@ -336,7 +340,21 @@
     };
     // OBNOVA ZE ZÁLOHY (sdílená: soubor i záloha z účtu). Vyhodí Error se srozumitelnou
     // zprávou; při úspěchu stránku znovu načte (opts.bezReload = nechá na volajícím).
+    // ZÁMEK ZÁPISU (v457): než se stránka znovu načte, ukládají ostatní moduly svůj stav z paměti
+    // (při odchodu, časovačem) a přepsaly by čerstvě obnovená data těmi starými. Do konce obnovy
+    // proto do úložiště nikdo jiný nepíše; načtení stránky zámek samo zruší.
+    let _odemkni = null;
+    function _zamkni() {
+        const P = Storage.prototype, p = { setItem: P.setItem, removeItem: P.removeItem, clear: P.clear };
+        Object.keys(p).forEach(k => { P[k] = function () { return this === localStorage ? undefined : p[k].apply(this, arguments); }; });
+        window._agObnovuje = true;
+        _odemkni = () => { Object.keys(p).forEach(k => { P[k] = p[k]; }); window._agObnovuje = false; _odemkni = null; };
+    }
     async function _obnov(payload, opts) {
+        try { return await _obnovData(payload, opts); }
+        catch (e) { if (_odemkni) _odemkni(); throw e; }
+    }
+    async function _obnovData(payload, opts) {
         opts = opts || {};
         if (!payload || typeof payload.data !== 'object' || payload.data === null) throw new Error(T('Tohle nevypadá jako záloha QTRIG.'));
         const keys = Object.keys(payload.data);
@@ -363,22 +381,32 @@
                 try { localStorage.clear(); Object.keys(snapshot).forEach(k => localStorage.setItem(k, snapshot[k])); } catch (e2) { window.AG && AG.swallow && AG.swallow(e2, 'zaloha:obnov'); }
                 throw new Error(T('Obnova se nezdařila (úložiště plné?), původní data byla vrácena beze změny: {e}', { e: ((err && err.message) ? err.message : err) }));
             }
+            _zamkni();
             if (payload.idb && typeof idbRestoreAll === 'function') {
                 try { if (!(await idbRestoreAll(payload.idb))) throw new Error(T('databáze telefonu zápis odmítla')); }
                 catch (e3) {
                     // V-04: „Obnoveno“ se smí říct, jen když se body opravdu zapsaly a jdou přečíst zpátky
+                    if (_odemkni) _odemkni();
                     try { localStorage.clear(); Object.keys(snapshot).forEach(k => localStorage.setItem(k, snapshot[k])); } catch (e2) { window.AG && AG.swallow && AG.swallow(e2, 'zaloha:obnov:zpet'); }
                     throw new Error(T('Obnova se nezdařila, původní data zůstala beze změny: {e}', { e: ((e3 && e3.message) ? e3.message : e3) }));
                 }
             }
             // zalohy v3: obnova dalsich databazi (zurnal, rastr podkladu, fotky vytyceni);
             // starsi zalohy (v2) polozku extra nemaji -> preskoci se
+            let nevesloSe = false;
             if (payload.extra && typeof payload.extra === 'object') {
                 for (const name of Object.keys(EXTRA_DBS)) {
-                    if (payload.extra[name]) { try { await _restoreDb(name, EXTRA_DBS[name], payload.extra[name]); } catch (e4) { window.AG && AG.swallow && AG.swallow(e4, 'zaloha:importAllData'); } }
+                    if (payload.extra[name]) { try { if (!(await _restoreDb(name, EXTRA_DBS[name], payload.extra[name]))) nevesloSe = true; } catch (e4) { nevesloSe = true; window.AG && AG.swallow && AG.swallow(e4, 'zaloha:importAllData'); } }
                 }
             }
-            if (!opts.bezReload) location.reload();
+            if (opts.bezReload) _odemkni();
+            else {
+                if (nevesloSe && typeof window.agAlert === 'function') {
+                    try { await window.agAlert({ title: T('Obnova není úplná'), message: T('Body a nastavení jsou zpátky, ale část fotek nebo nahrávek se obnovit nepodařila. Nejspíš je v telefonu málo místa. Soubor zálohy si nech.') }); }
+                    catch (e5) { window.AG && AG.swallow && AG.swallow(e5, 'zaloha:obnov:hlaska'); }
+                }
+                location.reload();
+            }
         }
         return true;
     }

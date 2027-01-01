@@ -2,6 +2,17 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 457,
+   "datum": "2027-01-01",
+   "nadpis": "Záloha i s fotkami bodů",
+   "body": [
+    "<b>Stáhnout zálohu (vše):</b> v souboru jsou teď i fotky místa uložené u bodů. Dřív chyběly a po obnově v novém telefonu byly pryč. Stáhni si prosím novou zálohu.",
+    "<b>Obnova ze zálohy:</b> appka už při načítání nepřepíše obnovená data těmi starými. Když se fotky do telefonu nevejdou, řekne to.",
+    "<b>Nová zakázka:</b> u otázky na převzetí nastavení je místo „Zrušit“ srozumitelné „Nechat výchozí“.",
+    "Souhrn v Moje aktivita je přeložený do všech jazyků."
+   ]
+  },
+  {
    "v": 456,
    "datum": "2027-01-01",
    "nadpis": "Navigace v kapse vede blíž k bodu",

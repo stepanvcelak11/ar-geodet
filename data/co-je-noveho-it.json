@@ -2,6 +2,17 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "Il backup ora include le foto dei punti",
+     "body": [
+      "<b>Scarica backup (tutto):</b> il file contiene ora anche le foto del luogo salvate con i punti. Prima mancavano e sparivano dopo il ripristino su un nuovo telefono. Scarica un nuovo backup.",
+      "<b>Ripristino:</b> l’app non sovrascrive più i dati ripristinati con quelli vecchi durante il ricaricamento. Se le foto non ci stanno nel telefono, lo dice.",
+      "<b>Nuovo lavoro:</b> la domanda sulle impostazioni offre ora un chiaro «Lascia predefinite» invece di «Annulla».",
+      "Il riepilogo in La mia attività è tradotto in tutte le lingue."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "La navigazione in tasca ti porta più vicino al punto",

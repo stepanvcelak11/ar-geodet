@@ -2,6 +2,17 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "Backup now includes point photos",
+     "body": [
+      "<b>Download backup (all):</b> the file now also contains the site photos saved with points. They used to be missing and were gone after restoring on a new phone. Please download a new backup.",
+      "<b>Restoring a backup:</b> the app no longer overwrites restored data with the old data while reloading. If the photos do not fit on the phone, it tells you.",
+      "<b>New job:</b> the question about taking over settings now offers a clear “Keep defaults” instead of “Cancel”.",
+      "The summary in My activity is translated into all languages."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "Pocket navigation leads you closer to the point",

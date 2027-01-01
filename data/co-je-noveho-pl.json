@@ -2,6 +2,17 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "Kopia zapasowa ze zdjęciami punktów",
+     "body": [
+      "<b>Pobierz kopię (wszystko):</b> plik zawiera teraz także zdjęcia miejsc zapisane przy punktach. Wcześniej ich brakowało i po przywróceniu na nowym telefonie znikały. Pobierz proszę nową kopię.",
+      "<b>Przywracanie kopii:</b> aplikacja nie nadpisuje już przywróconych danych starymi. Jeśli zdjęcia nie mieszczą się w telefonie, powie o tym.",
+      "<b>Nowe zlecenie:</b> pytanie o przejęcie ustawień ma teraz jasne „Zostaw domyślne” zamiast „Anuluj”.",
+      "Podsumowanie w Mojej aktywności jest przetłumaczone na wszystkie języki."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "Nawigacja w kieszeni prowadzi bliżej punktu",

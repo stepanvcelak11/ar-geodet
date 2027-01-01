@@ -2,6 +2,17 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "Sicherung jetzt mit Punktfotos",
+     "body": [
+      "<b>Sicherung herunterladen (alles):</b> Die Datei enthält jetzt auch die bei Punkten gespeicherten Ortsfotos. Bisher fehlten sie und waren nach der Wiederherstellung auf einem neuen Handy weg. Bitte lade eine neue Sicherung herunter.",
+      "<b>Wiederherstellung:</b> Die App überschreibt beim Neuladen die wiederhergestellten Daten nicht mehr mit alten. Passen die Fotos nicht aufs Handy, sagt sie es.",
+      "<b>Neuer Auftrag:</b> Bei der Frage nach den Einstellungen steht jetzt klar „Standard behalten“ statt „Abbrechen“.",
+      "Die Zusammenfassung in Meine Aktivität ist in alle Sprachen übersetzt."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "Navigation in der Tasche führt näher an den Punkt",
