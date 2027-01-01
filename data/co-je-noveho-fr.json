@@ -4,8 +4,9 @@
     {
      "v": 454,
      "datum": "2027-01-01",
-     "nadpis": "Coupez et remettez le son de la navigation d’un seul appui",
+     "nadpis": "Flèche vers le point et son de la navigation d’un seul appui",
      "body": [
+      "<b>Flèche vers le point :</b> la Navigation en poche affiche tout de suite une grande flèche. Tenez le téléphone devant vous, tournez jusqu’à ce qu’elle soit verte, puis rangez-le.",
       "<b>Navigation en poche :</b> pendant la marche, l’écran affiche le bouton Couper le son. Un appui et c’est le silence, un autre remet le son et répète la direction. Sur Android, les vibrations continuent.",
       "<b>Bourdonnement pour iPhone (à l’essai) :</b> l’iPhone ne laisse pas vibrer les applications web, essayez donc un son grave qui fait trembler le téléphone. Activez-le dans la fenêtre Navigation en poche, volume au maximum."
      ]

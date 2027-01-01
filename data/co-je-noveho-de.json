@@ -4,8 +4,9 @@
     {
      "v": 454,
      "datum": "2027-01-01",
-     "nadpis": "Navigationston mit einem Tippen aus und an",
+     "nadpis": "Pfeil zum Punkt und Navigationston mit einem Tippen",
      "body": [
+      "<b>Pfeil zum Punkt:</b> Die Navigation in der Tasche zeigt sofort einen großen Pfeil. Halte das Handy vor dich, dreh dich, bis er grün wird, und steck es dann ein.",
       "<b>Navigation in der Tasche:</b> Unterwegs gibt es auf dem Bildschirm den Knopf Ton ausschalten. Einmal tippen und es ist still, nochmal tippen bringt den Ton zurück und wiederholt die Richtung. Die Vibration auf Android läuft weiter.",
       "<b>Brummen für das iPhone (zum Ausprobieren):</b> Das iPhone lässt Web-Apps nicht vibrieren, versuch also einen tiefen Ton, der das Handy erzittern lässt. Einschalten im Fenster Navigation in der Tasche, Lautstärke ganz auf."
      ]

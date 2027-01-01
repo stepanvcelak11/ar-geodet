@@ -4,8 +4,9 @@
     {
      "v": 454,
      "datum": "2027-01-01",
-     "nadpis": "Desligue e ligue o som da navegação com um toque",
+     "nadpis": "Seta para o ponto e som da navegação com um toque",
      "body": [
+      "<b>Seta para o ponto:</b> a Navegação no bolso mostra logo uma seta grande. Segure o telemóvel à sua frente e rode até ficar verde; depois guarde-o.",
       "<b>Navegação no bolso:</b> enquanto anda tem no ecrã o botão Desligar o som. Um toque e fica em silêncio, outro toque devolve o som e repete a direção. No Android a vibração continua.",
       "<b>Zumbido para iPhone (à experiência):</b> o iPhone não deixa as aplicações web vibrar, por isso experimente um tom grave que faz o telemóvel tremer. Ligue-o na janela Navegação no bolso e ponha o volume no máximo."
      ]

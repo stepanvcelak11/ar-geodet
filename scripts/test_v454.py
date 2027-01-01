@@ -6,6 +6,8 @@ u"""Regrese k v454 (1. 1. 2027): zvuk Navigace v kapse jde během chůze vypnout
   Z3  všechno zvukové vypnuté v nastavení → Zapnout zvuk zapne pípání
   B1  iPhone: Bzučení je ve výchozím stavu vypnuté; zapnuté hraje hluboký tón se stejným počtem pulzů, Vypnout zvuk ho utne
   B2  Android Bzučení nenabízí a ani uložené nehraje
+  S1  šipka k bodu hned podle kompasu (iPhone), ještě vstoje; otáčí se s telefonem, přímo = zelená, u bodu zmizí
+  S2  bez kompasu (nebo s nespolehlivým) šipka není a za chůze se objeví podle jejího směru
   T   tlačítka se vejdou i na malý displej s velkým písmem a nepřekrývají se
 """
 import os
@@ -133,10 +135,45 @@ async def beh(url):
             ok('Z3 vše vypnuté → Zapnout zvuk zapne pípání a pípne', a['b'] == 'Zapnout zvuk' and b['b'] == 'Vypnout zvuk' and b['k']['zvuk'] and len(b['t']) == 1, [a, b])
             await ctx.close()
 
+        KOMP = "(() => { window._hl = 0; clearInterval(window._ki); window._ki = setInterval(() => { const e = new Event('deviceorientation'); Object.assign(e, { webkitCompassHeading: _hl, webkitCompassAccuracy: window._ha || 8, alpha: 0, beta: 40, gamma: 0 }); window.dispatchEvent(e); }, 50); })()"
+        SIP = "(() => { const s = document.getElementById('ag-kapsa-sipka'); return { v: s.style.visibility, u: AGKapsa._test.uhelSipky(), z: s.classList.contains('rovne'), t: document.getElementById('ag-kapsa-txt').textContent }; })()"
+
+        async def sipka():
+            ctx, p = await okno(IPHONE)
+            await p.evaluate("AGKapsa.spustit()")
+            await p.wait_for_timeout(500)
+            bez = await p.evaluate(SIP)
+            await p.evaluate(KOMP)
+            out = []
+            for h in (0, 90, 350):              # bod je na severu
+                await p.evaluate("h => { _hl = h; }", h)
+                await p.wait_for_timeout(2500)
+                out.append(await p.evaluate(SIP))
+            await p.evaluate("window._ha = 60")
+            await p.wait_for_timeout(600)
+            spatny = await p.evaluate(SIP)
+            await p.evaluate("window._ha = 8")
+            await ctx.set_geolocation({'latitude': LAT + 0.0012, 'longitude': LNG, 'accuracy': 4})
+            await p.wait_for_timeout(2500)
+            u_bodu = await p.evaluate(SIP)
+            dekl = 8                            # magnetická deklinace v ČR ~5° + vyhlazení
+            ok('S1 šipka hned vstoje a otáčí se s telefonem', [x['v'] for x in out] == ['visible'] * 3 and abs(out[0]['u']) < dekl and out[0]['z'] and abs(out[1]['u'] + 90) < dekl and not out[1]['z']
+               and abs(out[2]['u'] - 10) < dekl and out[0]['t'] == 'Jdi podle šipky' and u_bodu['v'] == 'hidden', [out, u_bodu])
+            ok('S2 bez kompasu nebo s nespolehlivým šipka není', bez['v'] == 'hidden' and 'Vyjdi' in bez['t'] and spatny['v'] == 'hidden', [bez, spatny])
+            await ctx.close()
+
+        async def sipka_chuze():
+            ctx, p = await okno(ANDROID)
+            await p.evaluate("AGKapsa.spustit()")
+            await jdi(ctx, p, 10)
+            r = await p.evaluate(SIP)
+            ok('S2 za chůze bez kompasu šipka podle směru chůze', r['v'] == 'visible' and abs(r['u']) < 10 and r['z'], r)
+            await ctx.close()
+
         async def maly():
             ctx, p = await okno(IPHONE, 320, 568)
             r = await p.evaluate("""() => { document.documentElement.style.setProperty('--ag-font-scale', '1.3'); AGKapsa.spustit();
-              const q = ['ag-kapsa-zvuk', 'ag-kapsa-konec'].map(i => document.getElementById(i).getBoundingClientRect()), d = document.getElementById('ag-kapsa-cerna').firstChild.getBoundingClientRect();
+              const q = ['ag-kapsa-zvuk', 'ag-kapsa-konec'].map(i => document.getElementById(i).getBoundingClientRect()), d = document.getElementById('ag-kapsa-cerna').firstChild.getBoundingClientRect(); document.getElementById('ag-kapsa-sipka').style.visibility = 'visible';
               return [d.top, q[0].top, q[0].bottom, q[1].top, q[1].bottom, q[0].height, Math.max(q[0].right, q[1].right)]; }""")
             ok('T  malý displej: obě tlačítka celá a od sebe', r[0] >= 0 and r[3] - r[2] >= 16 and r[4] <= 568 and r[5] >= 60 and r[6] <= 320, r)
             await ctx.close()
@@ -146,7 +183,8 @@ async def beh(url):
                 await f()
             except Exception as e:
                 ok(f.__name__ + ' proběhne', False, repr(e))
-        await asyncio.gather(jedna(android), jedna(iphone), jedna(maly))
+        await asyncio.gather(jedna(android), jedna(iphone), jedna(maly), jedna(sipka_chuze))
+        await jedna(sipka)                      # sama: kompas kreslí po snímcích a víc stránek naráz ho přiškrtí
         ok('Z  žádná chyba stránky', not chyby, chyby)
         await br.close()
 

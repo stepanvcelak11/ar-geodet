@@ -296,7 +296,7 @@
         var u = krok(bezi.s, Date.now(), p, c, nast);
         if (d) d.textContent = kratce(bezi.s.d);
         if (pozor(p, kurzChuze(bezi.s.hist, p.acc))) { bezi.s.posledni = Date.now(); return; }
-        if (bezi.s.cekam) { pis(bezi.s.cekam === 'slaba' ? T('Slabá poloha, čekám') : T('Vyjdi, ať poznám směr')); if (z) z.textContent = '·'; }
+        if (bezi.s.cekam) { pis(bezi.s.cekam === 'slaba' ? T('Slabá poloha, čekám') : vyzva()); if (z) z.textContent = '·'; }
         if (!u) return;
         if (z) z.textContent = u.stav === 'blizko' ? '◎' : new Array(nast.stav[u.stav].n + 1).join('●');
         pis(u.dorazil ? T('Jsi u bodu') : u.stav === 'blizko' ? (bezi.s.dorazil ? T('Jsi u bodu') : T('Bod je blízko')) : vetaSmeru(u.stav, u.odch));
@@ -311,16 +311,18 @@
         try { if (typeof viewMode !== 'undefined' && viewMode !== 'map') { bezi.view = viewMode; viewMode = 'map'; if (typeof applyViewMode === 'function') applyViewMode(); } } catch (e) { swallow(e, 'view'); }
         try { if (typeof closeBottomSheet === 'function') closeBottomSheet(); } catch (e) { swallow(e, 'karta'); }
         cerna(c);
+        otocSipku(); pis(vyzva());
+        bezi.tikSipky = setInterval(otocSipku, 100);
         nesvit();
         var p = poloha();
-        if (nast.kanal.hlas) mluv(T('Navigace spuštěna.') + (p ? ' ' + vetaDalky(vzdal(p, bezi.cil)) + '.' : '') + ' ' + T('Vyjdi, ať poznám směr') + '.', true);
+        if (nast.kanal.hlas) mluv(T('Navigace spuštěna.') + (p ? ' ' + vetaDalky(vzdal(p, bezi.cil)) + '.' : '') + ' ' + vyzva() + '.', true);
         bezi.tik = setInterval(tik, 500);
         try { if (window.AGHodinky) AGHodinky.cil(c); } catch (e) { swallow(e, 'hodinky'); }
         tik();
     }
     function konec() {
         if (!bezi) return;
-        clearInterval(bezi.tik); zmlkni();
+        clearInterval(bezi.tik); clearInterval(bezi.tikSipky); zmlkni();
         try { if (bezi.wake) bezi.wake.release(); } catch (e) { swallow(e, 'wake'); }
         try { if (umiVibrovat()) navigator.vibrate(0); if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { swallow(e, 'konec'); }
         try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) { swallow(e, 'audioSession'); }
@@ -354,13 +356,43 @@
         b.querySelector('span').textContent = T(zni ? 'Vypnout zvuk' : 'Zapnout zvuk');
     }
 
+    // ŠIPKA K BODU (v454, uživatel: „jednoduchá šipka, abych věděl, kam se mám vydat, protože momentálně
+    // vlastně nevím"). S mobilem v ruce ukazuje podle kompasu hned, ještě než člověk vyjde. Bez živého
+    // kompasu až za chůze podle jejího směru; když není ani to, šipka se schová — radši žádná než falešná.
+    function kompas() {
+        try {
+            if (typeof currentHeading !== 'number' || !isFinite(currentHeading)) return null;
+            if (!(performance.now() - window._lastOriTs < 2000)) return null;      // currentHeading bez senzoru zůstává na 0
+            var e = (typeof _lastGoodEvent !== 'undefined') ? _lastGoodEvent : null; if (!e) return null;
+            if (typeof e.webkitCompassHeading === 'number') return (e.webkitCompassAccuracy < 0 || e.webkitCompassAccuracy > 45) ? null : currentHeading;
+            return (e.absolute === true || (typeof _haveAbsoluteHeading !== 'undefined' && _haveAbsoluteHeading)) ? currentHeading : null;
+        } catch (x) { return null; }
+    }
+    // kam ukázat vůči horní hraně telefonu (°), null = nevím nebo už jsem u bodu
+    function uhelSipky() {
+        var p = poloha(); if (!bezi || !p || bezi.mlci || (p.acc || 8) > 60) return null;
+        var d = vzdal(p, bezi.cil); if (bezi.s.dorazil || d < Math.max(2, Math.min(5, (p.acc || 8) * 0.6))) return null;
+        var k = kompas(); if (k == null) k = kurzChuze(bezi.s.hist || [], p.acc);
+        return k == null ? null : rozdil(azimut(p, bezi.cil), k);
+    }
+    function otocSipku() {
+        var el = document.getElementById('ag-kapsa-sipka'); if (!el || !bezi) return;
+        var u = uhelSipky(); bezi.sipka = u != null;
+        el.style.visibility = u == null ? 'hidden' : 'visible'; if (u == null) return;
+        // nejkratší cestou, ať se přes sever neprotočí dokola
+        var ted = bezi.uhel == null ? u : bezi.uhel + rozdil(u, bezi.uhel); bezi.uhel = ted;
+        el.style.transform = 'rotate(' + ted.toFixed(1) + 'deg)';
+        el.classList.toggle('rovne', Math.abs(u) <= 20);
+    }
+    function vyzva() { return bezi && bezi.sipka ? T('Jdi podle šipky') : T('Vyjdi, ať poznám směr'); }
+
     // ---- černá obrazovka ------------------------------------------------------------------------
     var DRZ = 1200;
     function cerna(c) {
         injectStyles();
         var el = document.createElement('div'); el.id = 'ag-kapsa-cerna';
         el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', T('Navigace v kapse'));
-        el.innerHTML = '<div class="kp-n">' + esc(c.name || '') + '</div><div class="kp-d" id="ag-kapsa-d">—</div><div class="kp-z" id="ag-kapsa-zn" aria-hidden="true">·</div>'
+        el.innerHTML = '<div class="kp-n">' + esc(c.name || '') + '</div><svg id="ag-kapsa-sipka" viewBox="0 0 100 100" aria-hidden="true" style="visibility:hidden"><path d="M50 4 88 92 50 72 12 92Z"/></svg><div class="kp-d" id="ag-kapsa-d">—</div><div class="kp-z" id="ag-kapsa-zn" aria-hidden="true">·</div>'
             + '<div class="kp-t" id="ag-kapsa-txt" role="status">' + esc(T('Vyjdi, ať poznám směr')) + '</div>'
             + '<div class="kp-p">' + esc(T('Nezhasínej displej. Dej mobil do kapsy a dívej se, kam jdeš.')) + '</div>'
             + '<button type="button" id="ag-kapsa-zvuk"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span></span></button>'
@@ -396,6 +428,7 @@
         s.textContent = [
             '#ag-kapsa-cerna{position:fixed;inset:0;z-index:2000010;background:#000;color:#8b949e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 20px) 20px calc(env(safe-area-inset-bottom,0px) + 28px);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}',
             '#ag-kapsa-cerna .kp-n{font:600 calc(17px * var(--ag-font-scale,1))/1.2 var(--font-ui,system-ui);}',
+            '#ag-kapsa-sipka{width:min(46vw,24vh,210px);height:min(46vw,24vh,210px);flex:none;margin:4px 0 8px;fill:#fbbf24;transition:transform .14s linear;}#ag-kapsa-sipka.rovne{fill:#34d399;}@media (prefers-reduced-motion:reduce){#ag-kapsa-sipka{transition:none;}}',
             '#ag-kapsa-cerna .kp-d{font:800 calc(56px * var(--ag-font-scale,1))/1 var(--font-mono,ui-monospace,monospace);color:#c9d1d9;}',
             '#ag-kapsa-cerna .kp-z{font-size:26px;letter-spacing:8px;color:#34d399;height:34px;line-height:34px;}',
             '#ag-kapsa-cerna .kp-t{font:700 calc(20px * var(--ag-font-scale,1))/1.25 var(--font-ui,system-ui);color:#c9d1d9;min-height:26px;}',
@@ -404,6 +437,7 @@
             '#ag-kapsa-zvuk.ticho{border-color:#4b5563;background:#0d1117;color:#c9d1d9;}#ag-kapsa-zvuk.ticho .icon{opacity:.45;}',
             '#ag-kapsa-konec{position:relative;overflow:hidden;min-width:210px;min-height:60px;border-radius:999px;border:1px solid #4b5563;background:#0d1117;color:#c9d1d9;font:700 calc(16px * var(--ag-font-scale,1))/1 var(--font-ui,system-ui);touch-action:none;}',
             '#ag-kapsa-konec i{position:absolute;left:0;top:0;bottom:0;width:0;background:#7f1d1d;}#ag-kapsa-konec.drzi i{width:100%;transition:width ' + DRZ + 'ms linear;}#ag-kapsa-konec span{position:relative;}',
+            '@media (max-height:640px){#ag-kapsa-cerna{gap:5px;}#ag-kapsa-sipka{width:17vh;height:17vh;margin:0 0 4px;}#ag-kapsa-cerna .kp-p{margin-bottom:10px;}#ag-kapsa-zvuk{min-height:60px;margin-bottom:14px;}#ag-kapsa-cerna .kp-d{font-size:calc(44px * var(--ag-font-scale,1));}}',
             I + ' .modal-content{max-width:560px;}',
             I + ' h3{margin:0 0 4px;padding-right:44px;color:var(--accent);}' + I + ' h4{margin:18px 0 6px;font:700 calc(13px * var(--ag-font-scale,1))/1.2 var(--font-ui,system-ui);color:var(--text-muted);}',
             I + ' p{margin:0 0 12px;font-size:calc(14px * var(--ag-font-scale,1));line-height:1.45;color:var(--text-muted);}',
@@ -501,6 +535,6 @@
 
     window.AGKapsa = {
         otevri: okno, proBod: proBod, spustit: spustit, konec: konec, bezi: function () { return !!bezi; }, nastaveni: function () { return klon(nast); },
-        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik, zazni: zazni }
+        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik, zazni: zazni, uhelSipky: uhelSipky }
     };
 })();

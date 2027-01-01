@@ -4,8 +4,9 @@
     {
      "v": 454,
      "datum": "2027-01-01",
-     "nadpis": "Spegni e accendi l’audio della navigazione con un tocco",
+     "nadpis": "Freccia verso il punto e audio della navigazione con un tocco",
      "body": [
+      "<b>Freccia verso il punto:</b> la Navigazione in tasca mostra subito una grande freccia. Tieni il telefono davanti a te e girati finché diventa verde, poi mettilo in tasca.",
       "<b>Navigazione in tasca:</b> mentre cammini hai sullo schermo il pulsante Spegni l’audio. Un tocco e tace, un altro riporta l’audio e ripete la direzione. Su Android la vibrazione continua.",
       "<b>Ronzio per iPhone (di prova):</b> l’iPhone non lascia vibrare le app web, quindi prova un tono basso che fa tremare il telefono. Si attiva nella finestra Navigazione in tasca, con il volume al massimo."
      ]
