@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 453,
+     "datum": "2027-01-01",
+     "nadpis": "Navigation in der Tasche auf dem iPhone ohne nutzlose Optionen",
+     "body": [
+      "<b>Navigation in der Tasche auf dem iPhone:</b> Die Vibration, die sich nicht einschalten ließ, ist weg. Das iPhone erlaubt sie Web-Apps nicht, zum Punkt führen dich Pieptöne oder Stimme.",
+      "Bei jedem Signal siehst du nur noch, was oben eingeschaltet ist. Schaltest du alles aus, warnt die App, dass das Handy still bleibt.",
+      "Pieptöne verstummen sofort, wenn du sie ausschaltest. Die laufende Navigation beendest du, indem du den Knopf unten hältst; bei kurzem Tippen sagt er dir das jetzt."
+     ]
+    },
+    {
      "v": 452,
      "datum": "2026-12-30",
      "nadpis": "Fotos nach Punktnummer und eine Kontrolle vor der Abfahrt",

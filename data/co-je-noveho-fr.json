@@ -2,6 +2,16 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 453,
+     "datum": "2027-01-01",
+     "nadpis": "Navigation en poche sur iPhone sans options inutilisables",
+     "body": [
+      "<b>Navigation en poche sur iPhone :</b> les vibrations, impossibles à activer, ont disparu. L’iPhone ne les autorise pas aux applications web ; les bips ou la voix vous guident.",
+      "Pour chaque signal, vous ne voyez que ce qui est activé en haut. Si tout est désactivé, l’application prévient que le téléphone restera muet.",
+      "Les bips se taisent dès que vous les coupez. Pour arrêter la navigation, maintenez le bouton du bas ; un appui court vous le rappelle désormais."
+     ]
+    },
+    {
      "v": 452,
      "datum": "2026-12-30",
      "nadpis": "Photos par numéro de point et contrôle avant de partir",

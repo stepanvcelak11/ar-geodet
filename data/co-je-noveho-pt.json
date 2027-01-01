@@ -2,6 +2,16 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 453,
+     "datum": "2027-01-01",
+     "nadpis": "Navegação no bolso no iPhone sem opções que não funcionam",
+     "body": [
+      "<b>Navegação no bolso no iPhone:</b> desapareceu a vibração, que não se conseguia ligar. O iPhone não a permite às aplicações web; os bipes ou a voz guiam-no até ao ponto.",
+      "Em cada sinal vê só o que tem ligado em cima. Se desligar tudo, a app avisa que o telemóvel ficará calado.",
+      "Os bipes calam-se assim que os desliga. Para terminar a navegação mantenha premido o botão em baixo; com um toque curto, agora ele diz-lhe isso."
+     ]
+    },
+    {
      "v": 452,
      "datum": "2026-12-30",
      "nadpis": "Fotos por número de ponto e uma verificação antes de sair",

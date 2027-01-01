@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 453,
+     "datum": "2027-01-01",
+     "nadpis": "Pocket navigation on iPhone without options that do not work",
+     "body": [
+      "<b>Pocket navigation on iPhone:</b> the vibration options that could not be turned on are gone. iPhone does not allow them for web apps, so beeps or voice guide you to the point.",
+      "Each signal now shows only what you have turned on above. If you turn everything off, the app warns you that the phone will stay silent.",
+      "Beeps stop the moment you turn them off. End a running navigation by holding the button at the bottom; a short tap now tells you to keep holding."
+     ]
+    },
+    {
      "v": 452,
      "datum": "2026-12-30",
      "nadpis": "Photos named by point number and a check before you leave",

@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 453,
+   "datum": "2027-01-01",
+   "nadpis": "Navigace v kapse na iPhonu bez voleb, které nefungují",
+   "body": [
+    "<b>Navigace v kapse na iPhonu:</b> zmizely vibrace, které tam nešly zapnout. iPhone je webovým appkám nedovolí, k bodu tě dovede pípání nebo hlas.",
+    "U každého signálu teď vidíš jen to, co máš nahoře zapnuté. Když vypneš všechno, appka upozorní, že mobil zůstane potichu.",
+    "Pípání po vypnutí utichne hned. Běžící navigaci ukončíš podržením tlačítka dole. Když ho jen klepneš, řekne ti, ať držíš."
+   ]
+  },
+  {
    "v": 452,
    "datum": "2026-12-30",
    "nadpis": "Fotky pod čísly bodů a kontrola před odjezdem",
