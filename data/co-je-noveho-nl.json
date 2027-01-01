@@ -2,6 +2,17 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 458,
+     "datum": "2027-01-01",
+     "nadpis": "Puntlinks van collega’s en beter zoeken",
+     "body": [
+      "<b>Link naar een punt:</b> stuurt een collega je een link, dan slaat de app het punt op in de opdracht en maakt het je doel. In de basisversie gebeurde er eerst niets.",
+      "De link bevat de exacte positie (eerst tot een halve meter ernaast) en de volledige naam, ook met komma of procentteken.",
+      "<b>Mijn punten:</b> zoeken werkt ook zonder accenten. ‘malaga’ vindt ook Málaga.",
+      "<b>Plaats zoeken:</b> herkent coördinaten met spaties in duizendtallen, met Y en X, met windrichtingen en in minuten. Verwisselde Y en X worden hersteld."
+     ]
+    },
+    {
      "v": 457,
      "datum": "2027-01-01",
      "nadpis": "Back-up bevat nu ook puntfoto’s",

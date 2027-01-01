@@ -2,6 +2,17 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 458,
+     "datum": "2027-01-01",
+     "nadpis": "Link ai punti e ricerca migliore",
+     "body": [
+      "<b>Link al punto:</b> se un collega ti manda un link, l’app salva il punto nel lavoro e lo imposta come destinazione. Nella versione base prima non succedeva nulla.",
+      "Il link porta la posizione esatta (prima poteva sbagliare di mezzo metro) e il nome completo, anche con virgole o percentuali.",
+      "<b>I miei punti:</b> la ricerca funziona senza accenti. «malaga» trova anche Málaga.",
+      "<b>Trova un luogo:</b> riconosce coordinate con spazi nelle migliaia, con etichette Y e X, con punti cardinali e in minuti. Corregge Y e X scambiate."
+     ]
+    },
+    {
      "v": 457,
      "datum": "2027-01-01",
      "nadpis": "Il backup ora include le foto dei punti",
