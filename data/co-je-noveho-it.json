@@ -2,6 +2,17 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "La navigazione in tasca ti porta più vicino al punto",
+     "body": [
+      "<b>Navigazione in tasca:</b> più il GPS è preciso, più il suono ti porta vicino. Con un buon segnale fino a pochi metri dal punto; prima la guida finiva a 10 metri.",
+      "Al punto il segnale suona una volta e poi ti avvisa solo ogni tanto, senza ronzio continuo. Negli ultimi 25 metri la direzione suona più spesso.",
+      "Puoi ancora impostare un raggio fisso: 5, 10, 20 o 30 m.",
+      "I pulsanti della ricerca di luoghi e punti ci stanno anche con caratteri grandi."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Importazione più affidabile e finestre in orizzontale",

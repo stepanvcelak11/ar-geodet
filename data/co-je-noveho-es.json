@@ -2,6 +2,17 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "La navegación en el bolsillo te acerca más al punto",
+     "body": [
+      "<b>Navegación en el bolsillo:</b> cuanto más preciso sea el GPS, más cerca te lleva el sonido. Con buena señal, a pocos metros del punto; antes la guía terminaba a 10 metros.",
+      "En el punto la señal suena una vez y luego solo te lo recuerda de vez en cuando, sin zumbido continuo. En los últimos 25 metros la dirección suena más a menudo.",
+      "Puedes seguir fijando el radio: 5, 10, 20 o 30 m.",
+      "Los botones de la búsqueda de lugares y de puntos caben también con letra grande."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Importación más fiable y ventanas en horizontal",

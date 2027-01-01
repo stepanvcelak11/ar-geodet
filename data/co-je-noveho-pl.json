@@ -2,6 +2,17 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "Nawigacja w kieszeni prowadzi bliżej punktu",
+     "body": [
+      "<b>Nawigacja w kieszeni:</b> im dokładniejszy GPS, tym bliżej doprowadzi cię dźwięk. Przy dobrym sygnale na kilka metrów od punktu; wcześniej prowadzenie kończyło się na 10 metrach.",
+      "Przy punkcie sygnał odzywa się raz, a potem tylko czasem przypomina, bez ciągłego buczenia. Na ostatnich 25 metrach kierunek słychać częściej.",
+      "Nadal możesz ustawić stały promień: 5, 10, 20 lub 30 m.",
+      "Przyciski w oknach szukania miejsca i punktu mieszczą się także przy dużej czcionce."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Pewniejszy import i okna w poziomie",

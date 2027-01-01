@@ -2,6 +2,17 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "La navigation en poche vous mène plus près du point",
+     "body": [
+      "<b>Navigation en poche :</b> plus le GPS est précis, plus le son vous mène près. Avec un bon signal, à quelques mètres du point ; avant, le guidage s’arrêtait à 10 mètres.",
+      "Au point, le signal retentit une fois puis ne fait qu’un rappel de temps en temps, sans bourdonnement continu. Sur les 25 derniers mètres, la direction est donnée plus souvent.",
+      "Vous pouvez toujours fixer le rayon : 5, 10, 20 ou 30 m.",
+      "Les boutons de la recherche de lieu et de point tiennent aussi avec de gros caractères."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Import plus fiable et fenêtres en paysage",
