@@ -2,6 +2,16 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Percelen op nummer en kadastraal gebied",
+     "body": [
+      "<b>Mijn perceel:</b> een invoer als ‘123/4 Lhota’ vindt het juiste gebied, ook als tientallen hetzelfde beginnen. Eerst werd vaak niets gevonden.",
+      "Accenten zijn niet nodig en het nummer mag ook na de naam staan. Bestaat het perceel niet, dan zegt de app dat.",
+      "<b>Grenzen op de kaart</b> laden na een storing van het kadaster vanzelf, zonder de kaart te bewegen."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Puntlinks werken ook met Pro",

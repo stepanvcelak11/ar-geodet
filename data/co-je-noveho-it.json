@@ -2,6 +2,16 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Particelle per numero e zona catastale",
+     "body": [
+      "<b>Il mio terreno:</b> una voce come «123/4 Lhota» trova la zona giusta anche quando decine iniziano allo stesso modo. Prima spesso non si trovava nulla.",
+      "Gli accenti non servono e il numero può stare dopo il nome. Se la particella non esiste, l’app lo dice.",
+      "<b>I confini sulla mappa</b> si caricano da soli dopo un blocco del catasto, senza spostare la mappa."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "I link ai punti funzionano anche con Pro",

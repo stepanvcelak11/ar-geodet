@@ -2,6 +2,16 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Działki po numerze i obrębie",
+     "body": [
+      "<b>Moja działka:</b> wpis „123/4 Lhota” znajdzie właściwy obręb, nawet gdy dziesiątki zaczynają się tak samo. Wcześniej często nic się nie znajdowało.",
+      "Znaki diakrytyczne nie są potrzebne, a numer może stać po nazwie. Jeśli działki nie ma, aplikacja to powie.",
+      "<b>Granice na mapie</b> po awarii katastru wczytają się same, bez ruszania mapą."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Link do punktu działa też z Pro",

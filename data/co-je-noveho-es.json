@@ -2,6 +2,16 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Parcelas por número y zona catastral",
+     "body": [
+      "<b>Mi parcela:</b> una entrada como «123/4 Lhota» encuentra la zona correcta aunque decenas empiecen igual. Antes a menudo no aparecía nada.",
+      "No hacen falta acentos y el número puede ir después del nombre. Si la parcela no existe, la app lo dice.",
+      "<b>Los límites en el mapa</b> se cargan solos tras una caída del catastro, sin mover el mapa."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Los enlaces a puntos funcionan también con Pro",

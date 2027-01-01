@@ -2,6 +2,16 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Parcels are found by number and cadastral area",
+     "body": [
+      "<b>My parcel:</b> an entry like “123/4 Lhota” finds the right cadastral area even where dozens start the same way. Often nothing was found before.",
+      "Accents are not needed, and the number can come after the name. If the parcel does not exist, the app says so.",
+      "<b>Boundaries on the map</b> load by themselves after a cadastre outage, no need to move the map."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Point links work with Pro too",

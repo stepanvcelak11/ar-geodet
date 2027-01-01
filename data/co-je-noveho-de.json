@@ -2,6 +2,16 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Flurstücke nach Nummer und Katastergebiet",
+     "body": [
+      "<b>Mein Grundstück:</b> Eine Eingabe wie „123/4 Lhota“ findet das richtige Katastergebiet, auch wenn Dutzende gleich beginnen. Bisher wurde oft nichts gefunden.",
+      "Akzente sind nicht nötig, und die Nummer darf auch hinter dem Namen stehen. Gibt es das Flurstück nicht, sagt es die App.",
+      "<b>Grenzen in der Karte</b> laden nach einem Ausfall des Katasters von selbst nach, ohne dass du die Karte bewegst."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Punktlinks funktionieren auch mit Pro",

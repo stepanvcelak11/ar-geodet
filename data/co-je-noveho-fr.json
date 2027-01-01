@@ -2,6 +2,16 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 460,
+     "datum": "2027-01-01",
+     "nadpis": "Parcelles par numéro et zone cadastrale",
+     "body": [
+      "<b>Mon terrain :</b> une saisie comme « 123/4 Lhota » trouve la bonne zone même si des dizaines commencent pareil. Avant, souvent rien n’était trouvé.",
+      "Les accents sont inutiles et le numéro peut suivre le nom. Si la parcelle n’existe pas, l’application le dit.",
+      "<b>Les limites sur la carte</b> se rechargent seules après une panne du cadastre, sans bouger la carte."
+     ]
+    },
+    {
      "v": 459,
      "datum": "2027-01-01",
      "nadpis": "Les liens vers un point marchent aussi avec Pro",

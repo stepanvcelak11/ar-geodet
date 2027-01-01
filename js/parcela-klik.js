@@ -465,7 +465,7 @@
         }).catch(function (e) {
             if (seq !== _seq) return;
             swallow(e, 'tap');
-            vykresli(null, T('ČÚZK teď neodpověděl ({e}). Zkus to za chvíli.', { e: (e && e.message ? e.message : T('síť')) }));
+            vykresli(null, T('Katastr teď neodpovídá. Zkus to za chvíli.'));
         });
         return true;
     }
