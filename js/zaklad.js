@@ -70,6 +70,7 @@
         '#exp-share-qr', '#exp-scan-qr', '#exp-protokol',              // Mé body: QR, protokol
         '#custom-modal-overlay button[onclick*="foto-body.js"]',       // Nový bod: Z fotky (OCR)
         '#custom-modal-overlay button[onclick*="agOpenBrutalGps"]',    //           Přesná GPS
+        '#btn-hledat-misto', '#ag-kb-share',                          // načte se jen kvůli odkazu na bod (viz níž)
         '#ms-parcely',                                                 // nahradily Můj pozemek a Hranice v kameře
         '#ms-hlidac', '#ms-overlay', '#ms-presnost',      // Mapa a vrstvy: hlídač, vlastní podklad, korekce GPS
         '#ag-domov [data-agd="poslat"]', '#ag-domov [data-agd="nacist"]',      // Domů: přenos zakázky,
@@ -88,6 +89,8 @@
 
     var mod = {};
     MODULY.forEach(function (f) { mod['js/' + f] = 1; });
+    // ODKAZ NA BOD od kolegy (?bod=, geo:) musí fungovat i v Základu (v458): modul se načte, jen když s ním appka startuje
+    try { if (/[?&](bod|geo)=/.test(location.search || '')) mod['js/hledat-misto.js'] = 1; } catch (e) { /* bez odkazu */ }
     var nas = {};
     NASTROJE.forEach(function (k) { nas[k] = 1; });
 

@@ -2,6 +2,17 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 458,
+     "datum": "2027-01-01",
+     "nadpis": "Punktlinks von Kollegen und bessere Suche",
+     "body": [
+      "<b>Link zum Punkt:</b> Schickt dir ein Kollege einen Link zu einem Punkt, speichert ihn die App im Auftrag und setzt ihn als Ziel. In der Basisversion passierte bisher nichts.",
+      "Der Link überträgt die genaue Lage (bisher bis zu einem halben Meter daneben) und den ganzen Namen samt Komma oder Prozentzeichen.",
+      "<b>Meine Punkte:</b> Die Suche klappt auch ohne Akzente. „malaga“ findet auch Málaga.",
+      "<b>Ort finden:</b> Erkennt Koordinaten mit Leerzeichen bei Tausendern, mit Y und X, mit Himmelsrichtungen und in Minuten. Vertauschte Y und X werden korrigiert."
+     ]
+    },
+    {
      "v": 457,
      "datum": "2027-01-01",
      "nadpis": "Sicherung jetzt mit Punktfotos",

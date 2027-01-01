@@ -45,28 +45,43 @@
     function mojePoloha() { try { return (typeof userLat === 'number' && userLat) ? { lat: userLat, lng: userLng } : null; } catch (e) { return null; } }
     function jazyk() { try { var l = window.AGJazyk && AGJazyk.get ? AGJazyk.get() : 'cs'; return (l === 'en' || l === 'de' || l === 'fr') ? l : 'default'; } catch (e) { return 'default'; } }
     function f5(v) { return (Math.round(v * 1e5) / 1e5).toString(); }
+    function f8(v) { return (Math.round(v * 1e8) / 1e8).toString(); }      // do odkazu: 5 míst je až 0,6 m vedle, 8 míst 1 mm
+    function dekoduj(t) { try { return decodeURIComponent(t); } catch (e) { return t; } }      // „sklon 5 %“ není kód
 
     // ---- rozpoznání souřadnic v textu ---------------------------------------------------------
     function cislo(s) { var n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; }
-    function dmsVsechny(str) {   // 50°04'32.5"N 14°26'16"E → [50.0757, 14.4378]
-        var re = /(-?\d+)[°\s]+(\d+)[′'\s]+(\d+(?:[.,]\d+)?)?[″"]?\s*([NSEWnsew])?/g, out = [], m;
+    // 50°04'32.5"N 14°26'16"E i N 50°04.530 E 014°26.267 (minuty s desetinami z navigací) → [50.0757, 14.4378]
+    function dmsVsechny(str) {
+        var re = /([NSEWnsew])?\s*(-?\d+)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*[′'’]?\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:[″"”]|[′'’]{2})?\s*)?([NSEWnsew](?![A-Za-z]))?/g, out = [], m;
         while ((m = re.exec(str))) {
-            var v = Math.abs(parseInt(m[1], 10)) + parseInt(m[2], 10) / 60 + (m[3] ? cislo(m[3]) / 3600 : 0);
-            if (m[1].charAt(0) === '-' || /[SWsw]/.test(m[4] || '')) v = -v;
-            out.push(v);
+            if (m[1] && m[5]) re.lastIndex--;      // „N 50° … E 14° …“: písmeno na konci patří až dalšímu číslu
+            var s = (m[1] || m[5] || '').toUpperCase(), v = Math.abs(parseInt(m[2], 10)) + (m[3] ? cislo(m[3]) / 60 : 0) + (m[4] ? cislo(m[4]) / 3600 : 0);
+            if (m[2].charAt(0) === '-' || s === 'S' || s === 'W') v = -v;
+            out.push({ v: v, s: s });
         }
-        return out;
+        if (out.length >= 2 && /[EW]/.test(out[0].s) && !/[EW]/.test(out[1].s)) out.reverse();
+        return out.map(function (o) { return o.v; });
     }
     function souradnice(q) {
-        var s = String(q || '').trim();
-        // DMS dvojice
+        var s = String(q || '').trim().replace(/^geo:/i, '');
         if (/[°]/.test(s)) {
             var d = dmsVsechny(s);
             if (d.length >= 2 && Math.abs(d[0]) <= 90 && Math.abs(d[1]) <= 180) return { lat: d[0], lng: d[1], popis: 'DMS' };
             return null;
         }
-        // mezery jako oddělovač tisíců („1 044 492,5") slít — ale ne mezeru mezi dvěma čísly („…,8 1044492,5")
-        var m = /^\s*(-?\d{1,7}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,7}(?:[.,]\d+)?)\s*$/.exec(s.replace(/(\d)\s(\d{3})(?!\d)/g, '$1$2'));
+        // „50.0755N, 14.4378E“
+        var st = /^([NSEW])?\s*(\d{1,3}[.,]\d+)\s*([NSEW])?\s*[,;\s]\s*([NSEW])?\s*(\d{1,3}[.,]\d+)\s*([NSEW])?$/i.exec(s);
+        if (st && (st[1] || st[3]) && (st[4] || st[6])) {
+            var s1 = (st[1] || st[3]).toUpperCase(), s2 = (st[4] || st[6]).toUpperCase(), v1 = cislo(st[2]), v2 = cislo(st[5]);
+            if (/[SW]/.test(s1)) v1 = -v1; if (/[SW]/.test(s2)) v2 = -v2;
+            if (/[EW]/.test(s1) && /[NS]/.test(s2)) { var vz = v1; v1 = v2; v2 = vz; } else if (!(/[NS]/.test(s1) && /[EW]/.test(s2))) return null;
+            return Math.abs(v1) <= 90 && Math.abs(v2) <= 180 ? { lat: v1, lng: v2, popis: 'WGS84' } : null;
+        }
+        // popisky os („Y=743012,45; X=1043120,10“)
+        var osy = /^Y\s*[=:]?\s*(-?\d[\d\s]*(?:[.,]\d+)?)\s*[,;\s]\s*X\s*[=:]?\s*(-?\d[\d\s]*(?:[.,]\d+)?)$/i.exec(s);
+        if (osy) s = osy[1].replace(/\s/g, '') + ' ' + osy[2].replace(/\s/g, '');
+        // mezery jako oddělovač tisíců („743 012,45 1 043 120,10") slít jen uvnitř celé části čísla — ne přes desetiny („-33.8688 151.2093")
+        var m = /^\s*(-?\d{1,7}(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d{1,7}(?:[.,]\d+)?)\s*$/.exec(s.replace(/(^|[^\d.,])(\d{1,3}(?:\s\d{3})+)(?!\d)/g, function (c, p, n) { return p + n.replace(/\s/g, ''); }));
         if (!m) return null;
         var x = cislo(m[1]), y = cislo(m[2]); if (x == null || y == null) return null;
         // zeměpisné: obě do 90/180; „14,4378 50,0755" (prohozené) poznat podle Evropy (lat 35–72, lng −12–45)
@@ -79,6 +94,8 @@
         // místní systém země (S-JTSK Y X, Lambert-93 X Y, UTM E N…) — pořadí os z registru
         if (Math.abs(x) > 1000 && Math.abs(y) > 1000 && window.AGSour && AGSour.zMistnich) {
             try {
+                // S-JTSK: Y je v Česku i na Slovensku vždycky menší než X → prohozené pořadí srovnat, jinak bod skončí v Německu
+                if (/^(CZ|SK)$/.test(AGSour.kod ? AGSour.kod() : '') && Math.abs(x) > Math.abs(y)) { var pr = x; x = y; y = pr; }
                 var ll = AGSour.zMistnich(x, y);   // (1. osa, 2. osa) v pořadí země: S-JTSK Y X, Lambert-93 X Y, UTM E N
                 if (ll && isFinite(ll.lat) && isFinite(ll.lng) && Math.abs(ll.lat) <= 90) { var c = AGSour.crs(); return { lat: ll.lat, lng: ll.lng, popis: (c && c.nazev) || T('místní souřadnice') }; }
             } catch (e) { swallow(e, 'zMistnich'); }
@@ -201,7 +218,7 @@
         } catch (e) { swallow(e, 'ukaz'); }
     }
     function odkaz(lat, lng, nazev) {
-        var u = location.origin + location.pathname + '?' + PARAM + '=' + f5(lat) + ',' + f5(lng) + (nazev ? ',' + encodeURIComponent(String(nazev).slice(0, 60)) : '');
+        var u = location.origin + location.pathname + '?' + PARAM + '=' + f8(lat) + ',' + f8(lng) + (nazev ? ',' + encodeURIComponent(String(nazev).slice(0, 60)) : '');
         return u;
     }
     function kopiruj(t, hlaska) {
@@ -211,7 +228,7 @@
         } catch (e) { toast(t); }
     }
     function sdilej(lat, lng, nazev) {
-        var u = odkaz(lat, lng, nazev), text = (nazev ? nazev + ' — ' : '') + f5(lat) + ', ' + f5(lng);
+        var u = odkaz(lat, lng, nazev), text = (nazev ? nazev + ' — ' : '') + f8(lat) + ', ' + f8(lng);
         if (navigator.share) { try { navigator.share({ title: 'QTRIG', text: text, url: u }).catch(function () { /* zrušeno */ }); return; } catch (e) { /* níže */ } }
         kopiruj(u, T('Odkaz na bod zkopírován — pošli ho kolegovi, appka ho k bodu dovede.'));
     }
@@ -261,8 +278,8 @@
             if (typeof URLSearchParams !== 'function' || !location.search) return null;
             var q = new URLSearchParams(location.search), out = null;
             var b = q.get(PARAM), g = q.get('geo');
-            if (b) { var p = b.split(','); var la = cislo(p[0]), lo = cislo(p[1]); if (la != null && lo != null && Math.abs(la) <= 90 && Math.abs(lo) <= 180) out = { lat: la, lng: lo, nazev: p[2] ? decodeURIComponent(p[2]).slice(0, 60) : '' }; }
-            else if (g) { var m = /geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:[;?].*?q=([^&]*))?/.exec(g); if (m) out = { lat: parseFloat(m[1]), lng: parseFloat(m[2]), nazev: m[3] ? decodeURIComponent(m[3]).replace(/\(.*\)$/, '').slice(0, 60) : '' }; }
+            if (b) { var p = b.split(','); var la = cislo(p[0]), lo = cislo(p[1]); if (la != null && lo != null && Math.abs(la) <= 90 && Math.abs(lo) <= 180) out = { lat: la, lng: lo, nazev: p.slice(2).join(',').slice(0, 60) }; }
+            else if (g) { var m = /geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)(?:[;?].*?q=([^&]*))?/.exec(g); if (m) out = { lat: parseFloat(m[1]), lng: parseFloat(m[2]), nazev: m[3] ? dekoduj(m[3]).replace(/\(.*\)$/, '').slice(0, 60) : '' }; }
             if (q.has(PARAM) || q.has('geo')) {
                 q['delete'](PARAM); q['delete']('geo');
                 var rest = q.toString();

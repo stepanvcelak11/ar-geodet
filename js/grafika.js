@@ -1225,16 +1225,16 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         let _mngWatchOnly = false;
         function _mngWatchCount() { let n = 0; for (const p of persistentCustomPoints) { if (agZHodinek(p)) n++; } return n; }
         function _mngMatch(p) {
-            const q = _mngQuery.trim().toLowerCase();
+            const q = agFold(_mngQuery.trim());      // bez háčků: „zizkov“ najde i Žižkov
             if (!q) return true;
-            return String(p.name).toLowerCase().includes(q) || (p.kod && String(p.kod).toLowerCase().includes(q));
+            return agFold(p.name).includes(q) || !!(p.kod && agFold(p.kod).includes(q));
         }
         // radky se pri hledani jen skryvaji (viz posluchac vyse) — tohle je prepocet viditelnosti
         function _mngApplyFilter() {
             const listDiv = document.getElementById('manage-list'); if (!listDiv) return;
             let shown = 0;
             listDiv.querySelectorAll('.cp-item[data-mng-text]').forEach(el => {
-                const ok = !_mngQuery.trim() || el.dataset.mngText.includes(_mngQuery.trim().toLowerCase());
+                const ok = !_mngQuery.trim() || agFold(el.dataset.mngText).includes(agFold(_mngQuery.trim()));
                 el.style.display = ok ? '' : 'none'; if (ok) shown++;
             });
             const em = document.getElementById('mng-empty'); if (em) em.style.display = shown ? 'none' : 'block';
