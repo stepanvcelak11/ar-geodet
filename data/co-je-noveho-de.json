@@ -2,6 +2,17 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "Navigation in der Tasche führt näher an den Punkt",
+     "body": [
+      "<b>Navigation in der Tasche:</b> Je genauer dein GPS, desto näher führt dich der Ton. Bei gutem Signal bis auf wenige Meter; früher endete die Führung bei 10 Metern.",
+      "Am Punkt ertönt das Signal einmal und erinnert dann nur ab und zu, kein Dauerton mehr. Auf den letzten 25 Metern kommt die Richtung öfter.",
+      "Du kannst den Umkreis weiterhin fest einstellen: 5, 10, 20 oder 30 m.",
+      "Die Tasten bei der Orts- und Punktsuche passen auch mit großer Schrift."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Zuverlässigerer Import und Fenster im Querformat",

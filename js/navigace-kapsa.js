@@ -6,7 +6,7 @@
 // SMĚR SE BERE Z CHŮZE, NE Z KOMPASU: telefon v kapse leží jakkoli, takže kompas nic neříká. Srovnává
 // se, kam jsem se za posledních pár metrů posunul, se směrem k bodu. Důsledek: když se STOJÍ, směr
 // neexistuje a telefon mlčí — říká to i úvodní okno.
-// ČTYŘI STAVY: pryc (víc než 80° vedle) · sikmo (25–80°) · primo (do 25°) · blizko (v nastaveném okruhu).
+// ČTYŘI STAVY: pryc (víc než 80° vedle) · sikmo (25–80°) · primo (do 25°) · blizko (v okruhu podle přesnosti GPS nebo v nastaveném).
 // Mezi stavy je 8° rezerva a stav musí vydržet dva kroky po sobě, ať to na hranici nepřeskakuje.
 // KANÁLY: vibrace (jen telefony, co je umí — iPhone v prohlížeči NE), pípání, hlas; hodinky Garmin
 // dostanou cíl i počty vibrací přes js/hodinky.js a vibrují samy.
@@ -37,7 +37,7 @@
             pryc: { n: 1, vib: true, zvuk: true, hlas: true }, sikmo: { n: 2, vib: true, zvuk: true, hlas: true },
             primo: { n: 3, vib: true, zvuk: true, hlas: true }, blizko: { n: 5, vib: true, zvuk: true, hlas: true }
         },
-        delka: 'stredni', interval: 5, blizko: 10, hlasitost: 80, dalka: 50, pozor: true
+        delka: 'stredni', interval: 5, blizko: 0, hlasitost: 80, dalka: 50, pozor: true, verze: 2      // blizko 0 = podle přesnosti GPS
     };
     var DELKY = { kratka: 130, stredni: 240, dlouha: 420 };
     function klon(o) { return JSON.parse(JSON.stringify(o)); }
@@ -54,7 +54,8 @@
         });
         if (DELKY[s.delka]) v.delka = s.delka;
         if ([0, 3, 5, 8, 15].indexOf(+s.interval) >= 0) v.interval = +s.interval;
-        if ([5, 10, 20, 30].indexOf(+s.blizko) >= 0) v.blizko = +s.blizko;
+        // do v455 bylo výchozích 10 m a ukládalo se s každou změnou → stará desítka není volba, platí GPS
+        if ([0, 5, 10, 20, 30].indexOf(+s.blizko) >= 0 && !(+s.blizko === 10 && !(+s.verze >= 2))) v.blizko = +s.blizko;
         if ([0, 25, 50, 100].indexOf(+s.dalka) >= 0) v.dalka = +s.dalka;
         v.hlasitost = Math.round(cislo(s.hlasitost, v.hlasitost, 10, 100));
         if (typeof s.pozor === 'boolean') v.pozor = s.pozor;
@@ -104,8 +105,13 @@
     function kratce(d) { return d >= 1000 ? desetiny(d / 1000) + ' km' : Math.round(d) + ' m'; }
     function vetaDalky(d) {
         if (d >= 1000) return T('{n} kilometrů', { n: desetiny(d / 1000) });
+        var m = Math.round(d); if (m === 1) return T('1 metr'); if (m >= 2 && m <= 4) return T('{n} metry', { n: m });
         return T('{n} metrů', { n: d >= 200 ? Math.round(d / 10) * 10 : d >= 30 ? Math.round(d / 5) * 5 : Math.round(d) });
     }
+
+    // KDY PŘESTAT VÉST (v456, uživatel: „navádět tak dlouho, jak je dobrá GPS … ať mě to nestopne na 10 m"):
+    // směr má smysl, dokud je bod dál než nepřesnost polohy. Pod 3 m už směr z chůze nejde poznat.
+    function okruhBlizko(acc, nastaveno) { return Math.max(nastaveno || 3, Math.min(20, acc || 8)); }
 
     // Jeden krok navádění. `s` = paměť (mění se), vrací null nebo { stav, odch, d, novy, dorazil, hlas }.
     function krok(s, ted, poloha, cil, n) {
@@ -114,10 +120,10 @@
         if (!posl || posl.lat !== poloha.lat || posl.lng !== poloha.lng) { s.hist.push({ t: ted, lat: poloha.lat, lng: poloha.lng }); s.zmena = ted; }
         else if (ted - posl.t > 1500) s.hist.push({ t: ted, lat: poloha.lat, lng: poloha.lng });     // stojí → ať se to z dějin pozná
         while (s.hist.length && ted - s.hist[0].t > 20000) s.hist.shift();
-        var d = vzdal(poloha, cil), acc = poloha.acc || 8, okruh = Math.max(n.blizko, Math.min(20, acc)), stav, odch = null;
+        var d = vzdal(poloha, cil), acc = poloha.acc || 8, okruh = okruhBlizko(acc, n.blizko), stav, odch = null;
         s.d = d;
         if (acc > 60) { s.cekam = 'slaba'; return null; }
-        if (d <= okruh || (s.stav === 'blizko' && d <= okruh * 1.3)) stav = 'blizko';
+        if (d <= okruh || (s.stav === 'blizko' && d <= Math.max(okruh * 1.3, okruh + 2))) stav = 'blizko';
         else {
             var k = kurzChuze(s.hist, acc);
             if (k == null) { s.cekam = 'stojis'; s.kand = null; return null; }
@@ -130,12 +136,12 @@
             if (s.kand !== stav) { s.kand = stav; return null; }
         }
         s.kand = null;
-        var novy = stav !== s.stav, po = stav === 'blizko' ? 2500 : n.interval * 1000;
+        var novy = stav !== s.stav, po = (stav === 'blizko' ? 12 : d <= 25 ? Math.min(3, n.interval) : n.interval) * 1000;      // blízko: jednou a pak jen připomenout, dřív to hučelo bez přestávky
         s.stav = stav;
         var dorazil = stav === 'blizko' && !s.dorazil && d <= Math.max(3, Math.min(5, acc * 0.6));
         if (stav !== 'blizko') s.dorazil = false;
         if (!novy && !dorazil && (!po || ted - (s.posledni || 0) < po)) return null;
-        if (!novy && s.dorazil && ted - (s.posledni || 0) < 12000) return null;      // už jsi tam → jen občas připomenout
+        var dozniva = dorazil && !novy && ted - (s.posledni || 0) < 4000;      // „blízko“ ještě zní → dojití řekne jen hlas
         s.posledni = ted;
         if (dorazil) s.dorazil = true;
         // hlas: změna směru hned, jinak jen po ujitém úseku (ať to pořád nemluví)
@@ -145,7 +151,7 @@
         else if (novy) hlas = vetaSmeru(stav, odch) + ', ' + vetaDalky(d);
         else if (n.dalka && s.hlasD != null && Math.abs(s.hlasD - d) >= n.dalka) hlas = vetaDalky(d);
         if (hlas) s.hlasD = d;
-        return { stav: stav, odch: odch, d: d, novy: novy, dorazil: dorazil, hlas: hlas };
+        return { stav: stav, odch: odch, d: d, novy: novy, dorazil: dorazil, hlas: hlas, dozniva: dozniva };
     }
 
     // vzor vibrací: n pulzů s mezerou, kterou jde v kapse rozeznat; „blízko" = dlouhé silné
@@ -223,8 +229,8 @@
     }
     function signal(stav, udalost) {
         var a = nast.stav[stav], v = vzorVibraci(stav, nast), o = udalost || {};
-        if (nast.kanal.vib && a.vib && umiVibrovat()) { try { navigator.vibrate(v); } catch (e) { swallow(e, 'vibrace'); } }
-        zazni(stav, v, o.odch == null ? 0 : Math.sin(o.odch * RAD), nast.kanal.zvuk && a.zvuk);
+        if (!o.dozniva && nast.kanal.vib && a.vib && umiVibrovat()) { try { navigator.vibrate(v); } catch (e) { swallow(e, 'vibrace'); } }
+        if (!o.dozniva) zazni(stav, v, o.odch == null ? 0 : Math.sin(o.odch * RAD), nast.kanal.zvuk && a.zvuk);
         if (nast.kanal.hlas && a.hlas && o.hlas) mluv(o.hlas, !!(o.novy || o.dorazil));
     }
 
@@ -488,7 +494,7 @@
         h += '<details data-r="dalsi"' + (rozbal ? ' open' : '') + '><summary>' + esc(T('Jak často, jak dlouho a jak nahlas')) + '</summary>'
             + '<label class="kp-l"><span>' + esc(T('Opakovat signál')) + '</span>' + vyber('interval', [[0, T('jen při změně')], [3, T('každé 3 s')], [5, T('každých 5 s')], [8, T('každých 8 s')], [15, T('každých 15 s')]]) + '</label>'
             + '<label class="kp-l"><span>' + esc(T('Délka jednoho signálu')) + '</span>' + vyber('delka', [['kratka', T('krátká')], ['stredni', T('střední')], ['dlouha', T('dlouhá')]]) + '</label>'
-            + '<label class="kp-l"><span>' + esc(T('Blízko je do')) + '</span>' + vyber('blizko', [[5, '5 m'], [10, '10 m'], [20, '20 m'], [30, '30 m']]) + '</label>'
+            + '<label class="kp-l"><span>' + esc(T('Blízko je do')) + '</span>' + vyber('blizko', [[0, T('podle přesnosti GPS')], [5, '5 m'], [10, '10 m'], [20, '20 m'], [30, '30 m']]) + '</label>'
             + '<label class="kp-l"><span>' + esc(T('Hlas říká vzdálenost')) + '</span>' + vyber('dalka', [[0, T('jen při změně směru')], [25, T('po 25 m')], [50, T('po 50 m')], [100, T('po 100 m')]]) + '</label>'
             + '<label class="kp-l"><span>' + esc(T('Hlasitost')) + '</span><input type="range" min="10" max="100" step="10" data-v="hlasitost" value="' + nast.hlasitost + '"></label>'
             + '<label class="kp-l"><span>' + esc(T('Varovat před srázem, dolem a lomem, které zná mapa')) + '</span><input type="checkbox" data-v="pozor"' + (nast.pozor ? ' checked' : '') + '></label>'
@@ -538,6 +544,6 @@
 
     window.AGKapsa = {
         otevri: okno, proBod: proBod, spustit: spustit, konec: konec, bezi: function () { return !!bezi; }, nastaveni: function () { return klon(nast); },
-        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik, zazni: zazni, uhelSipky: uhelSipky }
+        _test: { krok: krok, kurzChuze: kurzChuze, stavPodle: stavPodle, vzorVibraci: vzorVibraci, srovnej: srovnej, vzdal: vzdal, azimut: azimut, VYCHOZI: VYCHOZI, tik: tik, zazni: zazni, uhelSipky: uhelSipky, vetaDalky: vetaDalky }
     };
 })();

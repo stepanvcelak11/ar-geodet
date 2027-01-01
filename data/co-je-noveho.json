@@ -2,6 +2,17 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 456,
+   "datum": "2027-01-01",
+   "nadpis": "Navigace v kapse vede blíž k bodu",
+   "body": [
+    "<b>Navigace v kapse:</b> čím přesnější máš GPS, tím blíž tě zvuk dovede. Při dobrém signálu až na pár metrů od bodu, dřív vedení končilo na 10 metrech.",
+    "U bodu se signál ozve jednou a pak jen občas připomene, už nehučí bez přestávky. Posledních 25 metrů se směr ozývá častěji.",
+    "Okruh si můžeš dál nastavit napevno: Blízko je do 5, 10, 20 nebo 30 m.",
+    "Tlačítka v oknech Hledat místo a Hledání bodu se vejdou i s velkým písmem."
+   ]
+  },
+  {
    "v": 455,
    "datum": "2027-01-01",
    "nadpis": "Spolehlivější import a okna na šířku",

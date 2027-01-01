@@ -2,6 +2,17 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "A navegação no bolso leva-o mais perto do ponto",
+     "body": [
+      "<b>Navegação no bolso:</b> quanto mais preciso o GPS, mais perto o som o leva. Com bom sinal, até poucos metros do ponto; antes a orientação acabava aos 10 metros.",
+      "No ponto o sinal toca uma vez e depois só lembra de vez em quando, sem zumbido contínuo. Nos últimos 25 metros a direção toca mais vezes.",
+      "Pode continuar a fixar o raio: 5, 10, 20 ou 30 m.",
+      "Os botões da pesquisa de locais e de pontos cabem também com letra grande."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "Importação mais fiável e janelas na horizontal",

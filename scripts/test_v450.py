@@ -89,7 +89,7 @@ async def beh(url):
         ok('V2 stání = ticho, otočka do 6 s s hlasem „Zpátky"', s['stoji'] <= 1 and s['otocka'] is not None and s['otocka'] <= 6 and 'Zpátky' in s['zpetHlas'], s)
         ok('V3 blízko a pak jednou „Jsi u bodu."', s['blizko'] and s['uBodu'] == ['Jsi u bodu.'], s)
         q = s['srov']
-        ok('N1 počty 1/2/3 a poškozené nastavení se srovná', s['vzory'] == [1, 3, 5] and q['stav']['pryc'] == {'n': 5, 'vib': True, 'zvuk': True, 'hlas': True} and q['interval'] == 5 and q['blizko'] == 10 and q['hlasitost'] == 10 and q['delka'] == 'stredni', s)
+        ok('N1 počty 1/2/3 a poškozené nastavení se srovná', s['vzory'] == [1, 3, 5] and q['stav']['pryc'] == {'n': 5, 'vib': True, 'zvuk': True, 'hlas': True} and q['interval'] == 5 and q['blizko'] == 0 and q['hlasitost'] == 10 and q['delka'] == 'stredni', s)
 
         # ---------------- K: navigace v kapse ----------------
         await p.evaluate("([la, lo]) => { const b = { id: 'kap-1', name: 'M12', lat: la + 0.0012, lng: lo, type: 'custom', cat: 'CUSTOM', hidden: false }; arPoints.push(b); showDetails(b, 133); }", [LAT, LNG])

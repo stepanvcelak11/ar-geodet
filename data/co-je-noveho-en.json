@@ -2,6 +2,17 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 456,
+     "datum": "2027-01-01",
+     "nadpis": "Pocket navigation leads you closer to the point",
+     "body": [
+      "<b>Pocket navigation:</b> the more accurate your GPS, the closer the sound takes you. With a good signal to within a few metres of the point; guidance used to stop at 10 metres.",
+      "At the point the signal sounds once and then only reminds you now and then, no more constant droning. Over the last 25 metres the direction sounds more often.",
+      "You can still set a fixed radius: Close means within 5, 10, 20 or 30 m.",
+      "Buttons in the place search and point search windows fit even with large text."
+     ]
+    },
+    {
      "v": 455,
      "datum": "2027-01-01",
      "nadpis": "More reliable import and landscape windows",
