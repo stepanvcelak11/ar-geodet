@@ -2,6 +2,15 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 459,
+     "datum": "2027-01-01",
+     "nadpis": "I link ai punti funzionano anche con Pro",
+     "body": [
+      "<b>Link al punto:</b> con Pro il link di un collega si perdeva all’avvio e il punto non veniva salvato. Ora arriva sempre, anche se l’app si sta aggiornando mentre si apre.",
+      "Un link inviato da Pro si apre anche per un collega senza Pro."
+     ]
+    },
+    {
      "v": 458,
      "datum": "2027-01-01",
      "nadpis": "Link ai punti e ricerca migliore",

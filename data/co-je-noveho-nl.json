@@ -2,6 +2,15 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 459,
+     "datum": "2027-01-01",
+     "nadpis": "Puntlinks werken ook met Pro",
+     "body": [
+      "<b>Link naar een punt:</b> met Pro ging een link van een collega bij het starten verloren en werd het punt niet opgeslagen. Nu komt hij altijd aan, ook als de app zich bij het openen net bijwerkt.",
+      "Een link die vanuit Pro is verstuurd, opent ook bij een collega zonder Pro."
+     ]
+    },
+    {
      "v": 458,
      "datum": "2027-01-01",
      "nadpis": "Puntlinks van collega’s en beter zoeken",

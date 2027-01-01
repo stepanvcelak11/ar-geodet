@@ -2,6 +2,15 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 459,
+     "datum": "2027-01-01",
+     "nadpis": "Les liens vers un point marchent aussi avec Pro",
+     "body": [
+      "<b>Lien vers un point :</b> avec Pro, le lien d’un collègue se perdait au démarrage et le point n’était pas enregistré. Il arrive maintenant toujours, même si l’application se met à jour en s’ouvrant.",
+      "Un lien envoyé depuis Pro s’ouvre aussi chez un collègue sans Pro."
+     ]
+    },
+    {
      "v": 458,
      "datum": "2027-01-01",
      "nadpis": "Liens vers un point et meilleure recherche",

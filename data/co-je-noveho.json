@@ -2,6 +2,15 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 459,
+   "datum": "2027-01-01",
+   "nadpis": "Odkaz na bod funguje i s Pro",
+   "body": [
+    "<b>Odkaz na bod:</b> kdo má Pro, tomu se odkaz od kolegy při spuštění ztratil a bod se neuložil. Teď dorazí vždycky, i když se appka při otevírání zrovna aktualizuje.",
+    "Odkaz poslaný z Pro otevře i kolega, který Pro nemá."
+   ]
+  },
+  {
    "v": 458,
    "datum": "2027-01-01",
    "nadpis": "Odkaz na bod od kolegy a lepší hledání",

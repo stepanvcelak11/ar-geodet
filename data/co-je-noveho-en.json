@@ -2,6 +2,15 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 459,
+     "datum": "2027-01-01",
+     "nadpis": "Point links work with Pro too",
+     "body": [
+      "<b>Point link:</b> with Pro, a link from a colleague got lost at startup and the point was not saved. Now it always arrives, even if the app is just updating while it opens.",
+      "A link sent from Pro also opens for a colleague without Pro."
+     ]
+    },
+    {
      "v": 458,
      "datum": "2027-01-01",
      "nadpis": "Point links from colleagues and better search",

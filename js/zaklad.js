@@ -27,6 +27,8 @@
     'use strict';
     if (window.AGZaklad) return;
     var LS_PLNA = 'agPlnaVerze_v1';
+    // Adresa, se kterou se appka otevřela: moduly si parametry hned mažou, ale přechod na ./pro/ (js/ucty.js) je musí předat dál.
+    try { window.__agAdresa = location.search || ''; } catch (e) { window.__agAdresa = ''; }
 
     // Odložené moduly, které ZŮSTÁVAJÍ. Všechno ostatní z ag/lazy se nestáhne.
     var MODULY = [
@@ -90,7 +92,8 @@
     var mod = {};
     MODULY.forEach(function (f) { mod['js/' + f] = 1; });
     // ODKAZ NA BOD od kolegy (?bod=, geo:) musí fungovat i v Základu (v458): modul se načte, jen když s ním appka startuje
-    try { if (/[?&](bod|geo)=/.test(location.search || '')) mod['js/hledat-misto.js'] = 1; } catch (e) { /* bez odkazu */ }
+    // (agOdkazBod_v1 = odkaz už z adresy přečtený, ale ještě nevyřízený — stránka se mezitím obnovila)
+    try { if (/[?&](bod|geo)=/.test(location.search || '') || sessionStorage.getItem('agOdkazBod_v1')) mod['js/hledat-misto.js'] = 1; } catch (e) { /* bez odkazu */ }
     var nas = {};
     NASTROJE.forEach(function (k) { nas[k] = 1; });
 

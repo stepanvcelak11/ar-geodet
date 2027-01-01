@@ -1875,7 +1875,7 @@
             sessionStorage.setItem(PRECHOD_PRO, '1');
             if (vlastnik) sessionStorage.setItem(PRECHOD_VLASTNIK, String(Date.now()));
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:prechod'); }
-        try { location.replace('./pro/'); return true; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:prechod2'); }
+        try { location.replace('./pro/' + (window.__agAdresa || '')); return true;   /* i s odkazem na bod a zkratkou z plochy (v459) */ } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:prechod2'); }
         return false;
     }
     // Na ./pro/ po přechodu vlastníka: brána se nestaví, vlastník je uvnitř.
