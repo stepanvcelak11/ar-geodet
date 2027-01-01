@@ -37,6 +37,7 @@
     var _seznam = null;             // cache pro parcely()
     var _bunky = {};                // klíč buňky → 1 (stažená)
     var _fc = PRAZDNE;
+    var _vRade = 0;                 // neúspěšných dotazů za sebou
     var _busy = false, _znovu = false, _tik = null, _hookMl = null, _naposledy = false;
     var _stat = { dotazy: 0, chyby: 0, posledni: '' };
 
@@ -136,9 +137,13 @@
         ch.forEach(function (c) { i0 = Math.min(i0, c[0]); i1 = Math.max(i1, c[0]); j0 = Math.min(j0, c[1]); j1 = Math.max(j1, c[1]); });
         _busy = true;
         prekresli();   // nový kus výřezu ještě není stažený → WMS zpátky hned, ne až po dotazu
-        stahniBunky(i0, i1, j0, j1).then(function () { _stat.posledni = ''; })
-            .catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); })
-            .then(function () { _busy = false; prekresli(); if (_znovu) { _znovu = false; naplanuj(); } });
+        stahniBunky(i0, i1, j0, j1).then(function () { _stat.posledni = ''; _vRade = 0; })
+            .catch(function (e) { _stat.chyby++; _stat.posledni = (e && e.message) || String(e); swallow(e, 'stahni'); _vRade++; })
+            .then(function () {
+                _busy = false; prekresli();
+                // po výpadku to zkusit znovu samo (15 s, 30 s, 60 s), dřív se čekalo, až člověk pohne mapou
+                if (_znovu) { _znovu = false; naplanuj(); } else if (_vRade && _vRade < 4) { clearTimeout(_tik); _tik = setTimeout(nacti, 7500 << _vRade); }
+            });
     }
     function naplanuj() { clearTimeout(_tik); _tik = setTimeout(nacti, 350); }
 

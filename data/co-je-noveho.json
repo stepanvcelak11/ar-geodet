@@ -2,6 +2,16 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 460,
+   "datum": "2027-01-01",
+   "nadpis": "Parcely se najdou podle čísla a katastru",
+   "body": [
+    "<b>Můj pozemek:</b> zápis jako „123/4 Lhota“ najde správný katastr i tam, kde jich stejně začíná desítky. Dřív appka často nenašla nic.",
+    "Háčky nejsou potřeba a jde psát i „p. č. 123/4, k. ú. Lhota“ nebo „Lhota 123/4“. Když parcela neexistuje, appka to řekne.",
+    "<b>Hranice v mapě</b> se po výpadku katastru dotáhnou samy, nemusíš hýbat mapou."
+   ]
+  },
+  {
    "v": 459,
    "datum": "2027-01-01",
    "nadpis": "Odkaz na bod funguje i s Pro",

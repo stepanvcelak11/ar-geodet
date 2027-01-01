@@ -61,9 +61,12 @@ async def beh(url):
             r = await p.evaluate("qs => qs.map(q => AGHledat.souradnice(q))", ['Hlavní 12, Praha 1', '4001', '110 00 Praha', 'Brno 602 00', '602123456'])
             ok('S1c adresa a číslo bodu nejsou souřadnice', r == [None] * 5, r)
             await p.evaluate("() => { addImportedPoints(['Žižkov 12', 'zizkov 13', 'Roh'].map((n, i) => ({ name: n, lat: 50.076 + i * 1e-4, lng: 14.438 }))); openManageModal(); }")
-            o = {}
+            o, radku = {}, "document.querySelectorAll('#manage-list .cp-item[data-mng-text]').length"
+            await T.cekej(p, radku + " >= 4", 15)      # seznam se po vložení bodů staví znovu → počkat, až je celý a v klidu
+            await p.wait_for_timeout(800)
             for q in ('zizkov', 'ŽIŽ', 'roh', 'xyz'):
                 await p.locator('#mng-search').fill(q)
+                await p.wait_for_timeout(150)
                 o[q] = await p.evaluate("() => [...document.querySelectorAll('#manage-list .cp-item[data-mng-text]')].filter(e => e.style.display !== 'none').length")
             ok('L1 seznam hledá bez háčků', o == {'zizkov': 2, 'ŽIŽ': 2, 'roh': 1, 'xyz': 0}, o)
             u = await p.evaluate("([a, b]) => ['Roh, plot 5 %', 'Žluťoučký + 1 & #2'].map(n => AGHledat.odkaz(a, b, n))", [LA, LO])

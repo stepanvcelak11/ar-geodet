@@ -58,21 +58,44 @@
         var c = typeof AbortController === 'function' ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); }, 12000);
         return fetch(u, c ? { signal: c.signal } : undefined).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (d) { clearTimeout(t); return d; }, function (e) { clearTimeout(t); throw e; });
     }
-    function sql(vrstva, kde, pole, geom) {
-        var u = RUIAN + vrstva + '/query?where=' + encodeURIComponent(kde) + '&outFields=' + pole + '&returnGeometry=' + geom + '&outSR=' + (window.agSR ? agSR() : '4326') + '&resultRecordCount=20&f=json';
+    function sql(vrstva, kde, pole, geom, kolik) {
+        var u = RUIAN + vrstva + '/query?where=' + encodeURIComponent(kde) + '&outFields=' + pole + '&returnGeometry=' + geom + '&outSR=' + (window.agSR ? agSR() : '4326') + '&resultRecordCount=' + (kolik || 20) + '&f=json';
         return stahni(u).then(function (j) { if (j.error) throw new Error(j.error.message || 'RÚIAN'); if (window.AGMrizka) AGMrizka.esri(j); return j.features || []; });
     }
-    // „12/3 Lhota", „st. 45, k. ú. Lhota" = parcela; cokoli jiného je adresa
+    // „12/3 Lhota", „st. 45, k. ú. Lhota", „p. č. 12/3 Lhota" = parcela. „Lhota 12/3" může být parcela i dům
+    // → otoceno: hledá se obojí a parcela jen v katastru přesně toho jména. Cokoli jiného je adresa.
     function cisloParcely(t) {
-        var x = /^\s*(st\.?\s*)?(\d+(?:\/\d+)?)[\s,]+(?:k\.?\s*ú\.?\s*)?([^\d,]{2,})$/i.exec(t);
-        return x ? { st: !!x[1], cislo: x[2], ku: x[3].trim() } : null;
+        var x = /^\s*(?:parc\D*?|p\.?\s*č\.?\s*)?(st\.?\s*)?(\d+(?:\/\d+)?)[\s,]+(?:k\.?\s*ú\.?\s*)?([^\d,]{2,})$/i.exec(t);
+        if (x) return { st: !!x[1], cislo: x[2], ku: x[3].trim() };
+        x = /^\s*(?:k\.?\s*ú\.?\s*)?([^\d,]{2,}?)[\s,]+(?:parc\D*?|p\.?\s*č\.?\s*)?(st\.?\s*)?(\d+\/\d+)\s*$/i.exec(t);
+        return x ? { st: !!x[2], cislo: x[3], ku: x[1].trim(), otoceno: true } : null;
+    }
+    function fold(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    // ⚠ Katastrů na „Lhota…" je 52 a ČÚZK hledá včetně háčků. Dřív se bralo prvních 20 bez pořadí: samotná Lhota
+    //   mezi nimi nebyla a „zizkov" nenašel nic. Teď: první dvě písmena ve všech podobách, dál „_" místo
+    //   písmene, které může mít háček, přesný výběr až tady; stejné jméno má přednost.
+    var HACKY = { a: 'AÁ', c: 'CČ', d: 'DĎ', e: 'EÉĚ', i: 'IÍ', n: 'NŇ', o: 'OÓ', r: 'RŘ', s: 'SŠ', t: 'TŤ', u: 'UÚŮ', y: 'YÝ', z: 'ZŽ' };
+    function vzoryKu(jmeno) {
+        var f = fold(jmeno).replace(/[^a-z0-9 .\-]/g, '_'), zac = [''], zb = '';
+        f.split('').forEach(function (c, i) {
+            var v = HACKY[c];
+            if (i > 1) { zb += v ? '_' : c.toUpperCase(); return; }
+            zac = [].concat.apply([], zac.map(function (z) { return (v || c.toUpperCase()).split('').map(function (x) { return z + x; }); }));
+        });
+        return zac.map(function (z) { return "UPPER(nazev) LIKE '" + z + zb + "%'"; }).join(' OR ');
     }
     function hledejParcelu(c) {
-        return sql(7, "UPPER(nazev) LIKE '" + c.ku.toUpperCase().replace(/'/g, "''").replace(/[%_]/g, '') + "%'", 'kod,nazev', false).then(function (ku) {
-            if (!ku.length) return [];
-            var jm = {}; ku.forEach(function (k) { jm[k.attributes.kod] = k.attributes.nazev; });
-            return sql(5, "cisloparcely='" + c.cislo + "' AND katastralniuzemi IN (" + Object.keys(jm).map(Number).join(',') + ')' + (c.st ? ' AND druhcislovanikod=1' : ''), POLE, true)
-                .then(function (f) { return f.map(function (x) { var p = parcela(x); p.kuNazev = jm[p.ku]; return { nazev: T('Parcela {c}', { c: p.cislo }), popis: T('k.ú. {n}', { n: p.kuNazev || p.ku }), p: p }; }); });
+        var cil = fold(c.ku), j = ja();
+        return sql(7, vzoryKu(c.ku), 'kod,nazev', false, 1000).then(function (ku) {
+            var jm = {}, rad = {}, d = function (p) { return j && p.rings[0] ? vzd(j, p.rings[0][0]) : 0; };
+            ku.map(function (k) { var n = fold(k.attributes.nazev); return { k: k.attributes.kod, n: k.attributes.nazev, r: n === cil ? 0 : n.indexOf(cil + ' ') === 0 ? 1 : n.indexOf(cil) === 0 ? 2 : 9 }; })
+                .filter(function (x) { return c.otoceno ? x.r === 0 : x.r < 9; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 120).forEach(function (x) { jm[x.k] = x.n; rad[x.k] = x.r; });
+            if (!Object.keys(jm).length) return [];
+            return sql(5, "cisloparcely='" + c.cislo + "' AND katastralniuzemi IN (" + Object.keys(jm).map(Number).join(',') + ')' + (c.st ? ' AND druhcislovanikod=1' : ''), POLE, true, 200)
+                .then(function (f) {
+                    return f.map(parcela).sort(function (a, b) { return rad[a.ku] - rad[b.ku] || d(a) - d(b); }).slice(0, 20)
+                        .map(function (p) { p.kuNazev = jm[p.ku]; return { nazev: T('Parcela {c}', { c: p.cislo }), popis: T('k.ú. {n}', { n: p.kuNazev || p.ku }), p: p }; });
+                });
         });
     }
     function hledejAdresu(t) {
@@ -239,10 +262,15 @@
         t = String(t || '').trim(); if (!t) return;
         if (navigator.onLine === false) { rekni(T('Hledání potřebuje signál.')); return; }
         var sq = ++_seq, c = cesko() ? cisloParcely(t) : null; rekni(T('Hledám…'));
-        (c ? hledejParcelu(c).then(function (r) { return r.length ? r : hledejAdresu(t); }, function () { return hledejAdresu(t); }) : hledejAdresu(t)).then(function (r) {
+        var chyb = 0, nic = function (k) { return function (e) { chyb++; swallow(e, k); return []; }; }, bezParcely = false, pr;
+        if (c && c.otoceno) pr = Promise.all([hledejAdresu(t).catch(nic('adresa')), hledejParcelu(c).catch(nic('parcela'))]).then(function (v) { if (!v[0].length && !v[1].length && chyb) throw new Error('bez odpovědi'); return v[0].concat(v[1]); });
+        else if (c) pr = hledejParcelu(c).then(function (r) { if (r.length) return r; bezParcely = true; return hledejAdresu(t).catch(nic('adresa')); }, function (e) { swallow(e, 'parcela'); return hledejAdresu(t); });
+        else pr = hledejAdresu(t);
+        pr.then(function (r) {
             if (sq !== _seq || _stav !== 'hledat') return;
+            if (!r.length && bezParcely) { rekni(T('Parcelu {c} v katastru {k} jsem nenašel. Zkontroluj číslo, nebo klepni na pozemek v mapě.', { c: c.cislo, k: c.ku })); return; }
             if (!r.length) { rekni(T('Nic jsem nenašel. Zkus obec a číslo domu, nebo klepni na pozemek v mapě.')); return; }
-            var s = q('.s'); s.innerHTML = r.map(function (x, i) { return '<button type="button" class="v" data-i="' + i + '">' + esc(x.nazev) + '<small>' + esc(x.popis) + '</small></button>'; }).join('');
+            var s = q('.s'); s.innerHTML = (bezParcely ? '<p class="t">' + esc(T('Parcelu {c} v katastru {k} jsem nenašel. Tohle jsou adresy:', { c: c.cislo, k: c.ku })) + '</p>' : '') + r.map(function (x, i) { return '<button type="button" class="v" data-i="' + i + '">' + esc(x.nazev) + '<small>' + esc(x.popis) + '</small></button>'; }).join('');
             _ov._r = r;
         }).catch(function (e) { swallow(e, 'hledej'); if (sq === _seq) rekni(T('Hledání teď neodpovídá. Klepni na pozemek v mapě.')); });
     }
