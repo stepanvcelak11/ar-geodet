@@ -49,7 +49,7 @@ async def beh(url):
         br = await pw.chromium.launch()
 
         async def nacti(p):
-            await T.cekej(p, "document.body.classList.contains('app-started') && window.AGZaloha && window.AGLazy", 60)
+            await T.cekej(p, "document.body && document.body.classList.contains('app-started') && window.AGZaloha && window.AGLazy", 60)
             await p.evaluate("() => AGLazy.flush && AGLazy.flush()")
             await T.cekej(p, "window.AGPole && typeof agOpenMojeAktivita === 'function' && document.querySelector('#tools-modal [data-tool]')", 60)
 
