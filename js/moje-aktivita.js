@@ -605,18 +605,19 @@
             return '<div class="ag-akt-k"><span class="v">' + k[0] + '</span><span class="u">' + esc(k[1]) + '</span></div>';
         }).join('') + '</div>';
     }
+    function T(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } catch (e) { v = cs; } return v.replace(/\{(\w+)\}/g, function (x, k) { return o && o[k] != null ? o[k] : x; }); }
     function summaryText(rec, all) {
         var s = steps(rec);
         var parts = [];
-        if (rec.ms > 60000) parts.push('v appce <b>' + fmtMs(rec.ms) + '</b>');
-        if (rec.dist > 50) parts.push('ušel jsi <b>' + fmtDist(rec.dist) + '</b>' + (s.n > 100 ? ' (≈ ' + s.n + ' kroků' + (s.est ? ', odhad' : '') + ')' : ''));
-        if (rec.up > 5) parts.push('nastoupáno <b>' + num(rec.up, 0) + ' m</b>');
-        if (rec.pts.a) parts.push('<b>' + rec.pts.a + '</b> ' + (rec.pts.a === 1 ? 'nový bod' : (rec.pts.a < 5 ? 'nové body' : 'nových bodů')));
-        if (rec.pts.e) parts.push(rec.pts.e + '× úprava bodu');
-        if (rec.pts.d) parts.push(rec.pts.d + '× smazání bodu');
+        if (rec.ms > 60000) parts.push(T('v appce {n}', { n: '<b>' + fmtMs(rec.ms) + '</b>' }));
+        if (rec.dist > 50) parts.push(T('ušel jsi {n}', { n: '<b>' + fmtDist(rec.dist) + '</b>' }) + (s.n > 100 ? ' (' + T(s.est ? '≈ {n} kroků, odhad' : '≈ {n} kroků', { n: s.n }) + ')' : ''));
+        if (rec.up > 5) parts.push(T('nastoupáno {n}', { n: '<b>' + num(rec.up, 0) + ' m</b>' }));
+        if (rec.pts.a) parts.push(T(rec.pts.a === 1 ? '{n} nový bod' : (rec.pts.a < 5 ? '{n} nové body' : '{n} nových bodů'), { n: '<b>' + rec.pts.a + '</b>' }));
+        if (rec.pts.e) parts.push(T('{n}× úprava bodu', { n: rec.pts.e }));
+        if (rec.pts.d) parts.push(T('{n}× smazání bodu', { n: rec.pts.d }));
         var tk = Object.keys(rec.tools).sort(function (a, b) { return (rec.tools[b].ms || 0) - (rec.tools[a].ms || 0); });
         if (tk.length && rec.tools[tk[0]].ms > 60000) {
-            parts.push('nejvíc času u <b>' + esc(labelOf(tk[0], all)) + '</b> (' + fmtMs(rec.tools[tk[0]].ms) + ')');
+            parts.push(T('nejvíc času: {n}', { n: '<b>' + esc(labelOf(tk[0], all)) + '</b> (' + fmtMs(rec.tools[tk[0]].ms) + ')' }));
         }
         if (!parts.length) return 'Dnes zatím nic — jak začneš měřit, naskočí to sem samo.';
         return parts.join(', ') + '.';
@@ -632,7 +633,7 @@
             var k = keys[i], r = d[k] || newDay();
             var pct = Math.max(2, Math.round((r.dist || 0) / max * 100));
             var line = [(r.ms >= 60000 ? fmtMs(r.ms) : ''), fmtDist(r.dist),
-                (r.pts && r.pts.a ? r.pts.a + ' ' + plBod(r.pts.a) : ''), (r.up > 5 ? '↑ ' + num(r.up, 0) + ' m' : '')]
+                (r.pts && r.pts.a ? T('{n} ' + plBod(r.pts.a), { n: r.pts.a }) : ''), (r.up > 5 ? '↑ ' + num(r.up, 0) + ' m' : '')]
                 .filter(function (x) { return !!x; }).join(' · ');
             out += '<div class="ag-akt-r"><span class="n">' + esc(k === today ? 'dnes' : fmtDayShort(k)) + '</span>'
                 + '<span class="g"><b>' + (line || 'nic') + '</b><span class="ag-akt-bar"><i style="width:' + pct + '%"></i></span></span></div>';

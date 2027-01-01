@@ -485,6 +485,7 @@ if ('serviceWorker' in navigator) {
         }
         let _quotaWarned = false;
         function setStoredData(key, val) {
+            if (window._agObnovuje) return true;      // běží obnova zálohy (js/zaloha.js): stav z paměti je už starý
             const fk = getStoreKey(key);
             if (IDB_KEYS.indexOf(key) >= 0) {
                 if (key === BODY_KEY) {

@@ -2,6 +2,17 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "A cópia inclui agora as fotos dos pontos",
+     "body": [
+      "<b>Transferir cópia (tudo):</b> o ficheiro contém agora também as fotos do local guardadas com os pontos. Antes faltavam e perdiam-se ao restaurar noutro telemóvel. Transfira uma nova cópia.",
+      "<b>Restauro:</b> a app já não substitui os dados restaurados pelos antigos ao recarregar. Se as fotos não couberem no telemóvel, avisa.",
+      "<b>Novo trabalho:</b> a pergunta sobre as definições oferece agora «Manter as predefinidas» em vez de «Cancelar».",
+      "O resumo em A minha atividade está traduzido em todos os idiomas."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "A navegação no bolso leva-o mais perto do ponto",

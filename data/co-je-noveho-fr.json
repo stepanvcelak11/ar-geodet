@@ -2,6 +2,17 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 457,
+     "datum": "2027-01-01",
+     "nadpis": "La sauvegarde contient les photos des points",
+     "body": [
+      "<b>Télécharger la sauvegarde (tout) :</b> le fichier contient désormais aussi les photos du lieu enregistrées avec les points. Elles manquaient et disparaissaient après une restauration sur un nouveau téléphone. Téléchargez une nouvelle sauvegarde.",
+      "<b>Restauration :</b> l’application n’écrase plus les données restaurées par les anciennes au rechargement. Si les photos ne tiennent pas dans le téléphone, elle le dit.",
+      "<b>Nouveau chantier :</b> la question sur les réglages propose maintenant « Garder par défaut » au lieu de « Annuler ».",
+      "Le résumé de Mon activité est traduit dans toutes les langues."
+     ]
+    },
+    {
      "v": 456,
      "datum": "2027-01-01",
      "nadpis": "La navigation en poche vous mène plus près du point",
