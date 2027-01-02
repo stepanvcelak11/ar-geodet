@@ -151,7 +151,7 @@ async def beh(url):
         await p.locator('#ag-mz [data-a="pasmo"]').click()
         await p.wait_for_timeout(400)
         tx = await p.inner_text('#ag-mz')
-        delky = [float(x.replace(',', '.')) for x in re.findall(r'(\d+,\d\d) m', tx)]
+        delky = [float(x.replace(',', '.')) for x in re.findall(r'(\d+,\d\d)\sm', tx)]
         # z rohu jsou vidět (14; 20), (4; 20), (14; 28); zadní (4; 28) je za domem
         body = {'A': (14, 20), 'B': (4, 20), 'C': (14, 28)}
         d = {k: math.hypot(20 - v[0], 15 - v[1]) for k, v in body.items()}
@@ -228,7 +228,7 @@ async def beh(url):
         await p.locator('#ag-mz [data-a="pasmo"]').click()
         o2 = await p.inner_text('#ag-mz')
         await ctx.set_offline(False)
-        ok('O1 bez signalu z pameti', u'2 z 4 rohů' in o1 and len(re.findall(r'\d+,\d\d m', o2)) >= 2, [o1, o2])
+        ok('O1 bez signalu z pameti', u'2 z 4 rohů' in o1 and len(re.findall(r'\d+,\d\d\sm', o2)) >= 2, [o1, o2])
         await p.locator('#ag-mz [data-a="zavri"]').click()
 
         # ---- výpadek katastru: neříkat „mezník tu není" ----

@@ -34,7 +34,7 @@
     function cesko() { try { var k = window.AGSour && AGSour.kod ? AGSour.kod() : 'CZ'; return !k || k === 'CZ'; } catch (e) { return true; } }
     function pocitej(k) { try { if (window.AGHlaseni) AGHlaseni.nastroj(k); } catch (e) { swallow(e, 'pocitej'); } }
     function cislo(x, des) { try { return x.toLocaleString(document.documentElement.lang || 'cs', { minimumFractionDigits: des, maximumFractionDigits: des }); } catch (e) { return x.toFixed(des); } }
-    function delka(d) { return cislo(d, 2) + ' m'; }
+    function delka(d) { return cislo(d, 2) + '\u00a0m'; }
     function dalka(d) { return d < 1000 ? Math.round(d) + ' m' : cislo(d / 1000, 1) + ' km'; }
     function kolik(a) { return a < 0.95 ? Math.max(10, Math.round(a * 10) * 10) + ' cm' : cislo(a, 1) + ' m'; }
 
