@@ -177,16 +177,9 @@ if ('serviceWorker' in navigator) {
         // Rozhoduje se při startu (lite je uložený příznak / paměť telefonu); změna
         // režimu v Nastavení platí od dalšího spuštění.
         const _liteTiles = (window.AGLite && AGLite.lite) ? { updateWhenIdle: true, keepBuffer: 1, updateInterval: 400 } : {};
-        // KLASICKÁ MAPA OSM JE PRYČ (15. 10. 2026, uživatel: „při zapínání mi tam problikne klasická
-        // mapa… dej ji úplně pryč"). Podklad „osm" je jen prázdné místo, do kterého js/mapa-vektor.js
-        // vloží vlastní mapu, jakmile se načte; do té doby je pod body barva země vlastní mapy (CSS).
-        const osmLayer = L.layerGroup();
-        // Podklady CUZK (overeno: WMS 1.3.0, EPSG:3857). Ortofoto = base, katastr KN = pruhledny overlay nad base.
-        const ortofotoLayer = L.tileLayer.wms('https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer', Object.assign({ layers: '0', format: 'image/jpeg', version: '1.3.0', maxZoom: 22, zIndex: 1, attribution: '© ČÚZK' }, _liteTiles));
-        const katastrLayer = L.tileLayer.wms('https://services.cuzk.cz/wms/wms.asp', Object.assign({ layers: 'KN', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: 22, zIndex: 2, attribution: '© ČÚZK' }, _liteTiles));
-        const baseLayers = { osm: osmLayer, ortofoto: ortofotoLayer };
         // DLAŽDICE PO VÝPADKU (v461): Leaflet je zkusí jednou; katastr i ortofoto zůstaly prázdné, dokud člověk
         // nepohnul mapou. Nepovedené se zkoušejí znovu po 8, 16… s (nejdéle 64 s) a hned po návratu signálu.
+        // Musí stát PŘED vytvořením vrstev: platí jen pro ty, které vzniknou po něm.
         L.TileLayer.addInitHook(function () {
             const vr = this; let zle = [], t = null, n = 0;
             const znovu = () => {
@@ -198,6 +191,14 @@ if ('serviceWorker' in navigator) {
             vr.on('remove', () => { zle = []; clearTimeout(t); t = null; n = 0; });
             window.addEventListener('online', () => { if (zle.length) { clearTimeout(t); n = 0; t = setTimeout(znovu, 500); } });
         });
+        // KLASICKÁ MAPA OSM JE PRYČ (15. 10. 2026, uživatel: „při zapínání mi tam problikne klasická
+        // mapa… dej ji úplně pryč"). Podklad „osm" je jen prázdné místo, do kterého js/mapa-vektor.js
+        // vloží vlastní mapu, jakmile se načte; do té doby je pod body barva země vlastní mapy (CSS).
+        const osmLayer = L.layerGroup();
+        // Podklady CUZK (overeno: WMS 1.3.0, EPSG:3857). Ortofoto = base, katastr KN = pruhledny overlay nad base.
+        const ortofotoLayer = L.tileLayer.wms('https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer', Object.assign({ layers: '0', format: 'image/jpeg', version: '1.3.0', maxZoom: 22, zIndex: 1, attribution: '© ČÚZK' }, _liteTiles));
+        const katastrLayer = L.tileLayer.wms('https://services.cuzk.cz/wms/wms.asp', Object.assign({ layers: 'KN', format: 'image/png', transparent: true, version: '1.3.0', maxZoom: 22, zIndex: 2, attribution: '© ČÚZK' }, _liteTiles));
+        const baseLayers = { osm: osmLayer, ortofoto: ortofotoLayer };
         osmLayer.addTo(map);
         // VYCHOZI POHLED HNED PRI STARTU (oprava „bod vytvořený offline není vidět"):
         // bez setView nemá Leaflet střed/zoom a přidání značky do mapy VYHODÍ výjimku —

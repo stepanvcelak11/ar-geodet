@@ -146,6 +146,44 @@ def main():
     ok('D2 heslo přepsal správce: do firmy ano, ale token ani odpověď nenese účet člena',
        d2['status'] == 200 and p2 and p2.get('a') == '-' and d2['data'].get('ucet') is None and d2['data'].get('prostory') == [], (d2, p2))
 
+    # ---- E) v:37 (v461): odhlášení ostatních telefonů, změna hesla, zrušený chat a polohy, vstup na kód ------
+    def obsah(t):
+        t = (t or '').split('.')[0]
+        try:
+            return json.loads(base64.urlsafe_b64decode(t + '=' * (-len(t) % 4)).decode('utf-8'))
+        except Exception:
+            return None
+
+    def zapisy(zacatek):
+        return [l['args'] for l in log() if 'sql' in l and l['sql'].startswith(zacatek)]
+    AUTH = {'Authorization': 'Bearer ' + r.eval('TOKEN("u1","f1","acc1")')}
+    base()
+    e1 = call('POST', '/account/odhlasit', {}, AUTH)
+    z = zapisy('UPDATE accounts SET sess_ts=?')
+    ok('E1 odhlášení ostatních: zapíše čas k účtu a vrátí nový přístup', e1['status'] == 200 and len(z) == 1 and z[0][1] == 'acc1' and (obsah(e1['data'].get('token')) or {}).get('a') == 'acc1', (e1, z))
+    base({'sess_ts': 4102444800000})
+    e2 = call('GET', '/config', None, AUTH)
+    ok('E2 přístup vydaný před odhlášením server odmítne', e2['status'] == 401, e2)
+    base({'sess_ts': z[0][0] if z else 0})
+    novy = {'Authorization': 'Bearer ' + (e1['data'].get('token') or '')}
+    e3 = call('POST', '/account/odhlasit', {}, novy)
+    ok('E3 nový přístup telefonu, který o odhlášení požádal, platí', e3['status'] == 200, e3)
+    base()
+    e4 = call('POST', '/password', {'old': 'stare', 'password': 'noveheslo123'}, AUTH)
+    ok('E4 změna hesla mění účet, odhlásí ostatní, nevrací otisk hesla', e4['status'] == 200 and len(zapisy('UPDATE accounts SET pass_hash=?')) == 1 and len(zapisy('UPDATE accounts SET sess_ts=?')) == 1
+       and e4['data'].get('token') and 'offline' not in e4['data'], e4)
+    base({'pass_hash': 'ff' * 32})
+    e5 = call('POST', '/password', {'old': 'spatne', 'password': 'noveheslo123'}, AUTH)
+    ok('E5 špatné staré heslo 401, nic se nezmění', e5['status'] == 401 and not zapisy('UPDATE accounts SET pass_hash=?'), e5)
+    base()
+    e6 = [call(m, c, {} if m == 'POST' else None, AUTH)['status'] for m, c in (('GET', '/chat'), ('POST', '/chat'), ('GET', '/pos'), ('POST', '/pos'))]
+    ok('E6 chat a živé polohy na serveru nejsou', e6 == [404] * 4, e6)
+    base()
+    rule('/SELECT .* FROM firms WHERE code=\\?/', 'function(){ return { first: { id: "f9", code: "ABC234", name: "Geo", max_users: 5, frozen: 0 } }; }')
+    call('POST', '/spaces/join', {'code': 'ABC234'}, AUTH)
+    vloz = [l['sql'] for l in log() if 'sql' in l and l['sql'].startswith('INSERT INTO users(')]
+    ok('E7 vstup do firmy na kód čeká na povolení správce (disabled=1)', all(",?,?,?,1,?,?,0)" in q for q in vloz) and bool(vloz), vloz)
+
     n = len(vys); bad = n - sum(vys)
     print('\n%d/%d OK' % (n - bad, n))
     return 1 if bad else 0

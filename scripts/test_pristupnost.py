@@ -45,7 +45,7 @@ def ok(jmeno, podminka, detail=''):
 async def beh(url):
     async with async_playwright() as p:
         br = await p.chromium.launch()
-        ctx = await br.new_context(locale='cs-CZ', viewport={'width': 393, 'height': 852}, has_touch=True, is_mobile=True,
+        ctx = await br.new_context(bypass_csp=True, locale='cs-CZ', viewport={'width': 393, 'height': 852}, has_touch=True, is_mobile=True,
                                    geolocation={'latitude': V.LAT, 'longitude': V.LNG, 'accuracy': 4}, permissions=['geolocation'])
         page = await ctx.new_page()
         chyby = []

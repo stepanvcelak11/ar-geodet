@@ -11,6 +11,7 @@ u"""Regrese k v461 (2. 1. 2027): zabezpečení appky a opravy z terénu.
   U3  klíče Face ID jdou vypsat a zrušit
   U4  vstup do firmy na kód: appka řekne, že se čeká na správce, a firma nejde otevřít
   N1  bez signálu se ukáže upozornění a po návratu zmizí
+  D1  dlaždice katastru a ortofota se po výpadku zkusí znovu (hlídač musí vzniknout dřív než vrstvy)
   P1  strop přesnosti průměru klesá s časem, ale nikdy pod daný základ
 """
 import json
@@ -187,6 +188,17 @@ async def beh(url):
             await p.evaluate("() => window.dispatchEvent(new Event('online'))")
             pryc = await T.cekej(p, "(() => { const e = document.querySelector('#ag-bezsig'); return !e || !e.getClientRects().length; })()", 20)
             ok('N1 upozornění bez signálu', je and pryc, [je, pryc, stav0])
+            r = await p.evaluate("""async () => {
+                const out = [];
+                for (const l of [katastrLayer, baseLayers.ortofoto]) {
+                    const z = { ...l._tiles }; let n = 0; const puv = l.getTileUrl; l.getTileUrl = () => { n++; return 'data:,'; };
+                    const el = { src: '' }; l._tiles = { x: { el } }; l.fire('tileerror', { tile: el, coords: {} });
+                    dispatchEvent(new Event('online')); await new Promise(r => setTimeout(r, 900));
+                    l._tiles = z; l.getTileUrl = puv; out.push(n);
+                }
+                return out;
+            }""")
+            ok('D1 dlaždice se po výpadku zkusí znovu', r == [1, 1], r)
             r = await p.evaluate("() => [0, 10, 90, 600, 36000].map(s => GeoCore.dnoPrumeru(s))")
             ok('P1 strop přesnosti průměru', r[0] == 1 and all(a >= b for a, b in zip(r, r[1:])) and r[-1] == 0.3, r)
         except Exception as e:
