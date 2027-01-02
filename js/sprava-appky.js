@@ -390,7 +390,6 @@
         h.push('<div class="sa-grid">' +
             '<div><b>' + tis(f.jobs) + '</b>zakázek</div>' +
             '<div><b>' + tis(f.usage) + '</b>záznamů</div>' +
-            '<div><b>' + tis(f.chat) + '</b>zpráv</div>' +
             '<div><b>' + tis(f.req7) + '</b>za 7 dní</div>' +
             '</div>');
 

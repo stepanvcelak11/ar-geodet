@@ -104,7 +104,7 @@
     function zapis(s, v) {
         try {
             var body = persistentCustomPoints, p = s.id ? body.find(function (x) { return x.id === s.id; }) : null, lat = v.lat, lng = v.lng;   // eslint-disable-line no-undef
-            var z = v.alt != null && typeof getGeoidUndulation === 'function' ? Math.round((v.alt - getGeoidUndulation(lat, lng)) * 100) / 100 : null;
+            var z = v.alt != null && (!window.agGeoidHotovy || agGeoidHotovy()) && typeof getGeoidUndulation === 'function' ? Math.round((v.alt - getGeoidUndulation(lat, lng)) * 100) / 100 : null;
             if (!p) { p = { id: 'cp_' + Date.now() + '_' + Math.round(Math.random() * 1e6), name: s.jmeno, lat: lat, lng: lng, cat: 'CUSTOM', type: 'custom' }; body.push(p); s.id = p.id; }
             var pr = { lat: lat, lng: lng, acc: Math.round(v.pres * 100) / 100, mts: Date.now(), prov: { origin: 'gps-avg', ts: Date.now(), acc: Math.round(v.pres * 100) / 100, mereni: v.n, rozdil: Math.round(v.rozdil * 100) / 100 } };
             if (z != null) { pr.vyska = z; pr.prov.z = 'gps'; }

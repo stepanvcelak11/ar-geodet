@@ -597,7 +597,7 @@
             if (z.resolved) return;
             var sv = SEV[z.sev] || SEV[1];
             var mk = L.circleMarker([z.lat, z.lng], { radius: 9, color: sv.color, weight: 2.5, fillColor: sv.color, fillOpacity: 0.35 });
-            mk.bindTooltip('⚠ ' + T(catLabel(z.cat)) + (z.ptName ? ' · ' + z.ptName : ''), { direction: 'top', offset: [0, -8] });
+            mk.bindTooltip('⚠ ' + T(catLabel(z.cat)) + (z.ptName ? ' · ' + AG.esc(z.ptName) : ''), { direction: 'top', offset: [0, -8] });
             mk.on('click', function () { injectStyles(); ensureDetailModal(); openDetail(z.id); });
             mk.addTo(_mapGroup);
         });

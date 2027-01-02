@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Poprawki z terenu i bezpieczeństwo konta",
+     "body": [
+      "<b>Wschód Czech:</b> koło Hodonína, Zlína czy Ołomuńca aplikacja czasem uznawała twoje położenie za zagranicę i nie znajdowała punktów ani działek. Naprawione w całym kraju.",
+      "<b>Płynniejsza mapa i okna</b>, kamera po zamknięciu naprawdę się wyłącza, a mapa po utracie zasięgu uzupełnia się sama. Aplikacja mówi też, że nie masz zasięgu.",
+      "<b>Uczciwsza dokładność:</b> długie stanie nie obiecuje już więcej, niż umie GPS w telefonie.",
+      "<b>Nowe: zabezpieczenie konta.</b> W „O aplikacji” zmienisz hasło, wylogujesz zgubiony telefon i usuniesz logowanie twarzą.",
+      "Kto poda kod zaproszenia do firmy, czeka teraz na zgodę administratora. Aplikacja jest też lepiej chroniona przed podrobionymi plikami i linkami."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Działki po numerze i obrębie",

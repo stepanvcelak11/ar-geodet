@@ -185,6 +185,18 @@
             return 'ok';
         });
 
+        t('v461: vychod Ceska je CZ (drive SK/PL/XX) a slovenska strana zustava SK', function () {
+            assert(S.maHranice(), 'obrysy nejsou nactene');
+            S.nastav('auto');
+            var chyby = [];
+            [['CZ', 48.849, 17.132, 'Hodonin'], ['CZ', 49.226, 17.667, 'Zlin'], ['CZ', 49.594, 17.251, 'Olomouc'], ['CZ', 49.068, 17.465, 'Uherske Hradiste'],
+             ['CZ', 48.759, 16.882, 'Breclav'], ['CZ', 48.902, 17.586, 'Strani'], ['SK', 48.845, 17.226, 'Skalica'], ['SK', 48.894, 18.040, 'Trencin'], ['SK', 48.680, 17.366, 'Senica']].forEach(function (r) {
+                var k = S.urciZemi(r[1], r[2]); if (k !== r[0]) chyby.push(r[3] + ' -> ' + k);
+            });
+            assert(!chyby.length, chyby.join(', '));
+            return 'ok';
+        });
+
         t('pobrezi a ostrovy: Split, Dubrovnik HR (ne BA), Istanbul TR (ne GR), Kanary ES; Azory mimo registr', function () {
             assert(S.maHranice(), 'obrysy nejsou nactene');
             S.nastav('auto');

@@ -79,7 +79,7 @@
     // karta-volba (velke tlacitko se titulkem, podtitulkem a znackou)
     function card(title, sub, act, opts) {
         opts = opts || {};
-        return '<button class="pruv-card" onclick="__pruv.cardClick(\'' + opts.key + '\')">'
+        return '<button class="pruv-card" ' + AG.akce('__pruv.cardClick', opts.key) + '>'
             + '<div class="pruv-card-t">' + esc(title) + (opts.badge != null ? ' ' + badge(opts.badge) : '') + '</div>'
             + (sub ? '<div class="pruv-card-s">' + esc(sub) + '</div>' : '')
             + '</button>';

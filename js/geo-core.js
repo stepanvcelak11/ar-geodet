@@ -264,6 +264,13 @@
     //  b) délka měření / dekorelacní čas tau: neff = 1 + T/tau
     //     (tau ~30 s poloha, ~45-60 s výška — svislá chyba je korelovaná silněji).
     // xs/ys = rezidua vůči odhadu středu (u 1D řady dej ys = null), ts = časy [ms].
+    // DNO PŘESNOSTI PRŮMĚRU Z MOBILU (v461). Chyba mobilní GPS se drží minuty na jednom místě (odrazy, atmosféra),
+    // takže 15 s průměrování ji nesrazí. Do v460 se hlásilo pevných 30 % přesnosti čipu: po 15 s „±1,2 m",
+    // ve skutečnosti 0,7–6,5 m. Teď podíl klesá s dobou měření: 15 s 93 %, 2 min 65 %, 10 min 36 %, od 15 min 30 %.
+    function dnoPrumeru(durS, min) {
+        var d = (isFinite(durS) && durS > 0) ? durS : 0;
+        return Math.max(min == null ? 0.3 : min, 1 / Math.sqrt(1 + d / 90));
+    }
     function effectiveN(xs, ys, ts, tauSec) {
         var n = xs.length;
         if (n <= 1) return 1;
@@ -319,6 +326,21 @@
     window.AG.esc = _escHtml;
     window.AG.escAttr = _escHtml;   // tataz funkce — proto je bezpecna i v atributu
 
+    // PŘÍKAZ TLAČÍTKA S PROMĚNNOU (v461). Pravidlo zabezpečení v index.html (scripts/gen_csp.py) pustí jen příkazy,
+    // které zná předem slovo od slova. onclick="smaz('+id+')" předem znát nejde → tlačítko nese jméno funkce a
+    // hodnoty v data-ak / data-av a příkaz je vždy stejný: agAkce(this). Spustí se JEN funkce ze seznamu.
+    var AKCE = ['deleteLineFromList', 'deleteDictEntry', 'openCalcPicker', 'showCalcTool', 'sciRecall', 'sciTok', 'sciFunc', 'sciPost', 'sciDel', 'sciClear', 'viewPhotoFull', 'editPhoto',
+        'removePointPhoto', 'tachySetColor', 'tachySetWidth', 'tachySetDash', 'agSmazRadek', 'AGOkoli.prejmenuj', 'AGOkoli.smazPrekazku', '__pruv.cardClick'];
+    window.AG.akce = function (jmeno) {
+        return 'data-ak="' + _escHtml(jmeno) + '" data-av="' + _escHtml(JSON.stringify([].slice.call(arguments, 1))) + '" onclick="agAkce(this);return false;"';
+    };
+    window.agAkce = function (el) {
+        var j = el.getAttribute('data-ak'); if (AKCE.indexOf(j) < 0) return;
+        var c = j.split('.'), o = c.length > 1 ? window[c[0]] : window;
+        o[c[c.length - 1]].apply(o, JSON.parse(el.getAttribute('data-av') || '[]'));
+    };
+    window.agSmazRadek = function (id) { var e = document.getElementById(id); if (e) e.remove(); };
+
     // ---- veřejné API -----------------------------------------------------------
     window.GeoCore = {
         selfTest: selfTest,
@@ -338,6 +360,7 @@
         enuForward: enuForward,
         enuToLatLng: enuToLatLng,
         polygonAreaPerimeter: polygonAreaPerimeter,
-        effectiveN: effectiveN
+        effectiveN: effectiveN,
+        dnoPrumeru: dnoPrumeru
     };
 })();

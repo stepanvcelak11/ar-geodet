@@ -134,7 +134,7 @@ async function auth(env, req) {
     // JOIN na firmu: stav zmrazení i strop lidí přijdou TÍMŽE dotazem, aby
     // každý požadavek nestál druhý round-trip do D1.
     const u = await dbFirst(env,
-        'SELECT u.id, u.firm_id, u.name, u.role, u.disabled, u.acc_id, u.left_ts, u.own, '
+        'SELECT u.*, '
         + 'f.frozen AS frozen, f.max_users AS maxUsers '
         + 'FROM users u JOIN firms f ON f.id = u.firm_id WHERE u.id=? AND u.firm_id=?', p.u, p.f);
     if (!u || u.disabled) return null;
@@ -146,6 +146,11 @@ async function auth(env, req) {
     const accId = p.a || u.acc_id;
     u.acc = accId ? await dbFirst(env, 'SELECT * FROM accounts WHERE id=?', accId) : null;
     if (u.acc && u.acc.disabled) return null;
+    // ODHLÁŠENÍ OSTATNÍCH TELEFONŮ (v:37): čas vydání = konec platnosti − délka platnosti, takže to platí
+    // i pro tokeny vydané dřív, bez změny jejich tvaru. Hodinky mají platnost delší (WATCH_DAYS).
+    const vydan = p.exp - (p.j ? WATCH_DAYS : TOKEN_DAYS) * 864e5;
+    delete u.pass_hash; delete u.salt;
+    if (vydan < Math.max(u.sess_ts || 0, (u.acc && u.acc.sess_ts) || 0)) return null;
     u.tarif = tarifUctu(u.acc);
     u.accId = u.acc ? u.acc.id : null;
     // TOKEN HODINEK se pozna podle pole `j` (zakazka, na kterou byl sparovany).
@@ -156,6 +161,15 @@ async function auth(env, req) {
     // firme. Ted si priznak nese `me` a brana ho pousti jen na /watch/*.
     u.watchJob = (typeof p.j === 'string' && p.j) ? p.j : null;
     return u;
+}
+
+// Zneplatní všechny dosud vydané tokeny a vrátí nový pro telefon, který o to požádal.
+async function odhlasVse(env, me) {
+    await ensureUctySchema(env);
+    const ted = Date.now();
+    if (me.accId) await env.DB.prepare('UPDATE accounts SET sess_ts=? WHERE id=?').bind(ted, me.accId).run();
+    else await env.DB.prepare('UPDATE users SET sess_ts=? WHERE id=?').bind(ted, me.id).run();
+    return makeToken(env, { id: me.id, firm_id: me.firm_id }, me.accId || '-');
 }
 
 // POZN. k odpovedim /firms a /login: uz NEOBSAHUJI polozku "offline".
@@ -569,8 +583,6 @@ const TARIFY = ['zaklad', 'pro'];
 // SPOLUPRÁCE a VYKAZOVÁNÍ (rozhodnutí uživatele: pozvaný bez Pro vidí ve firmě
 // jen body a zakázky).
 const PLACENE_CESTY = [
-    '/chat',        // firemní chat
-    '/pos',         // vysílačka (kde kdo je)
     '/usage',       // užívání a docházka
     '/stats',       // přehledy firmy
     '/watch'        // hodinky (prefix — /watch/code, /watch/tiles, …)
@@ -643,7 +655,10 @@ async function ensureUctySchema(env) {
         'ALTER TABLE accounts ADD COLUMN ver_ts INTEGER',
         'ALTER TABLE accounts ADD COLUMN dev TEXT',
         // nepovinný kontakt (telefon/e-mail) pro autora appky — zadává si ho člověk sám
-        'ALTER TABLE accounts ADD COLUMN contact TEXT'
+        'ALTER TABLE accounts ADD COLUMN contact TEXT',
+        // „Odhlásit ostatní telefony" (v:37): tokeny vydané dřív než sess_ts neplatí (viz auth)
+        'ALTER TABLE accounts ADD COLUMN sess_ts INTEGER',
+        'ALTER TABLE users ADD COLUMN sess_ts INTEGER'
     ];
     for (const s of alters) { try { await env.DB.prepare(s).run(); } catch (e) {} }
     try { await env.DB.prepare('CREATE INDEX IF NOT EXISTS idx_users_acc ON users(acc_id)').run(); } catch (e) {}
@@ -1099,7 +1114,7 @@ async function vapidHlavicky(env, endpoint) {
     const k = await vapidKlice(env);
     const enc = new TextEncoder();
     const hdr = b64uEnc(enc.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-    const body = b64uEnc(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:stepan.vcelak11@gmail.com' })));
+    const body = b64uEnc(enc.encode(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.PUSH_KONTAKT || 'https://stepanvcelak11.github.io/ar-geodet/' })));
     const key = await crypto.subtle.importKey('jwk', k.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
     // WebCrypto vrací podpis jako r||s (64 B) — přesně tvar, který JWS ES256 chce
     const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc.encode(hdr + '.' + body));
@@ -1233,8 +1248,8 @@ async function founderId(env, req) {
 }
 // smazání firmy i všeho, co k ní patří (tabulky, které ještě nevznikly, se přeskočí)
 async function dropFirm(env, id) {
-    const tabs = ['users', 'usage', 'chat', 'sync_points', 'jobs', 'firm_requests',
-        'stats_firm', 'pos', 'watch_codes', 'watch_seq', 'watch_pending', 'watch_tiles', 'watch_sel', 'watch_target',
+    const tabs = ['users', 'usage', 'sync_points', 'jobs', 'firm_requests',
+        'stats_firm', 'watch_codes', 'watch_seq', 'watch_pending', 'watch_tiles', 'watch_sel', 'watch_target',
         'errors', 'vzkazy'];   // hlášení chyb a vzkazy firmy (13. 9. 2026, smazání účtu)
     for (const t of tabs) {
         try { await env.DB.prepare('DELETE FROM ' + t + ' WHERE firm_id=?').bind(id).run(); } catch (e) {}
@@ -1438,23 +1453,14 @@ async function jobAllowed(env, me, job) {
     return !row || jobVisible(row, me);
 }
 
-// ---- živá poloha lidí ve firmě (klient js/vysilacka.js) --------------------
-// ZÁMĚRNĚ NENÍ ŽURNÁL: jeden řádek na uživatele, který se přepisuje (UPSERT).
-// Kdyby se poloha psala jako zprávy do /chat, vytlačila by z historie skutečné
-// zprávy (server drží posledních ~500) a tabulka by rostla donekonečna. Takhle
-// má tabulka nejvýš tolik řádků, kolik má firma lidí, a stará poloha se sama
-// přepíše novou. Historie stopy tu ZÁMĚRNĚ není — vysílačka odpovídá na otázku
-// „kde je kolega teď", ne „kudy dneska chodil" (to je sledování zaměstnanců).
-//   st  = krátký stav („měřím", „hledám bod", …), sos = 1 při nouzi (Man Down)
-let _posReady = false;
-async function ensurePosTable(env) {
-    if (_posReady) return;
-    await env.DB.prepare('CREATE TABLE IF NOT EXISTS pos (' +
-        'firm_id TEXT NOT NULL, uid TEXT NOT NULL, uname TEXT, ' +
-        'lat REAL, lng REAL, acc REAL, st TEXT, job TEXT, ' +
-        'sos INTEGER NOT NULL DEFAULT 0, sos_ts INTEGER, ' +
-        'ts INTEGER NOT NULL, PRIMARY KEY (firm_id, uid))').run();
-    _posReady = true;
+// ---- ZRUŠENÉ FUNKCE (v:37): zprávy z firemního chatu a poslední polohy lidí ------------
+// Obojí appka přestala používat v září 2026, data ale na serveru zůstala. Co se nepoužívá, nemá
+// ležet tam, kde o to jde přijít. Běží z cronu, jednou za život izolace (pak už tabulky nejsou).
+let _zruseneHotovo = false;
+async function smazZrusene(env) {
+    if (_zruseneHotovo) return;
+    for (const t of ['chat', 'pos']) await env.DB.prepare('DROP TABLE IF EXISTS ' + t).run();
+    _zruseneHotovo = true;
 }
 
 async function lastActiveAdminGuard(env, firmId, exceptUserId) {
@@ -1742,7 +1748,8 @@ export default {
             // v:34 = /alive přijímá počty otevřených nástrojů (alive_tools) + grafy.zarizeniNastroje.
             // v:35 = /body/stav (našel / nenašel / zničený u úředních bodů, sdílené mezi uživateli).
             // v:36 = /watch/target (cíl navigace z mobilu do hodinek) + mapa světa mimo Evropu.
-            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 36, watchTarget: true, mapaSvet: true, alive: true, aliveTools: true, bodStav: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
+            // v:37 = chat a živé polohy zrušené (i data), /account/odhlasit, /password mění i účet, vstup do firmy na kód čeká na správce.
+            if (req.method === 'GET' && path === '/health') return json({ ok: true, ts: Date.now(), v: 37, odhlasit: true, watchTarget: true, mapaSvet: true, alive: true, aliveTools: true, bodStav: true, recovery: true, zaloha: true, stats: true, passkey: true, pkOwner: true, mapa: !!env.MAPA, mapaGithub: true, nacrt: true, dgps: true, vydani: true, kontakt: true, wx: true, watch: true, fb: true, owner: true, ownerKey: ownerKeyStav(env), seen: true, flags: true, errors: true, acl: true, accepted: true, ucty: true, tarify: true, prodej: true, zadosti: true });
 
             // ---------------- HLÁŠENÍ PROVOZU (v:33) — bez přihlášení ----------------
             if (req.method === 'POST' && path === '/alive') {
@@ -2244,6 +2251,7 @@ export default {
                 await env.DB.prepare('UPDATE accounts SET pass_hash=?, salt=?, iters=? WHERE id=?').bind(hash, salt, ITERS, acc.id).run();
                 // vlastní prostor má u uživatele tentýž hash (users.pass_hash) — sjednotit, ať funguje i stará cesta přihlášení
                 await dbRunSoft(env, 'UPDATE users SET pass_hash=?, salt=?, iters=? WHERE acc_id=? AND own=1', hash, salt, ITERS, acc.id);
+                await dbRunSoft(env, 'UPDATE accounts SET sess_ts=? WHERE id=?', Date.now(), acc.id);   // obnova hesla odhlásí všechny telefony
                 const novy = await recNew(env, acc.id);
                 await guardClear(env, gk); await guardClear(env, gi);
                 await guardClear(env, 'log2:' + kod);
@@ -2574,7 +2582,7 @@ export default {
                     try {
                         vyprsi = await dbAll(env, "SELECT id, code, name, tarif_do FROM accounts WHERE tarif='pro' AND tarif_do>? AND tarif_do<=? ORDER BY tarif_do LIMIT 50", ted, ted + 60 * 864e5) || [];
                     } catch (e) { vyprsi = []; }
-                    // kdo je v terénu: aktivita za 10 minut (usage) + živé polohy (pos)
+                    // kdo je v terénu: aktivita za 10 minut (usage)
                     let online = [];
                     try {
                         const rows = await dbAll(env,
@@ -2582,10 +2590,6 @@ export default {
                             + 'FROM usage u LEFT JOIN firms f ON f.id=u.firm_id WHERE u.ts>=? GROUP BY u.uid, u.firm_id ORDER BY ts DESC LIMIT 40', ted - 10 * 60e3);
                         online = (rows || []).map(r => ({ uid: r.uid, jmeno: r.uname, firma: r.firma, ts: r.ts, n: r.n }));
                     } catch (e) { online = []; }
-                    try {
-                        const rows = await dbAll(env, 'SELECT p.uid, p.uname, p.firm_id, p.ts, p.job, f.name AS firma FROM pos p LEFT JOIN firms f ON f.id=p.firm_id WHERE p.ts>=? ORDER BY p.ts DESC LIMIT 40', ted - 10 * 60e3);
-                        (rows || []).forEach(r => { if (!online.some(o => o.uid === r.uid)) online.push({ uid: r.uid, jmeno: r.uname, firma: r.firma, ts: r.ts, n: 0, job: r.job }); });
-                    } catch (e) {}
                     // kde se dnes měřilo — shluky bodů na ~2 km (0,02°), bez konkrétních souřadnic
                     const shluky = {};
                     try {
@@ -2693,7 +2697,7 @@ export default {
                     const ted = Date.now(), dnes = new Date(ted).toISOString().slice(0, 10);
                     const cnt1 = async (sql, ...args) => { try { const r = await dbFirst(env, sql, ...args); return (r && r.n) || 0; } catch (e) { return 0; } };
                     const tab = {};
-                    for (const t of ['usage', 'errors', 'sync_points', 'accounts', 'users', 'firms', 'feedback', 'owner_log', 'vzkazy', 'guard', 'pos', 'stats', 'jobs', 'orders']) tab[t] = await cnt1('SELECT COUNT(*) AS n FROM ' + t);
+                    for (const t of ['usage', 'errors', 'sync_points', 'accounts', 'users', 'firms', 'feedback', 'owner_log', 'vzkazy', 'guard', 'stats', 'jobs', 'orders']) tab[t] = await cnt1('SELECT COUNT(*) AS n FROM ' + t);
                     const dotazyDnes = await cnt1('SELECT n FROM stats WHERE day=?', dnes) || 0;
                     const dotazy30 = await cnt1('SELECT SUM(n) AS n FROM stats WHERE day>=?', new Date(ted - 30 * 864e5).toISOString().slice(0, 10));
                     const usage30 = await cnt1('SELECT COUNT(*) AS n FROM usage WHERE ts>=?', ted - 30 * 864e5);
@@ -2702,7 +2706,7 @@ export default {
                     let bajty = null;
                     try { const r = await env.DB.prepare('SELECT page_count * page_size AS b FROM pragma_page_count(), pragma_page_size()').first(); if (r && r.b) bajty = r.b; } catch (e) { bajty = null; }
                     // odhad, když D1 pragma nepustí: průměrné velikosti řádků z praxe
-                    const odhad = tab.usage * 110 + tab.errors * 420 + tab.sync_points * 600 + tab.accounts * 300 + tab.users * 200 + tab.feedback * 800 + tab.owner_log * 150 + tab.pos * 120 + tab.jobs * 300;
+                    const odhad = tab.usage * 110 + tab.errors * 420 + tab.sync_points * 600 + tab.accounts * 300 + tab.users * 200 + tab.feedback * 800 + tab.owner_log * 150 + tab.jobs * 300;
                     return json({ dnes, dotazyDnes, dotazy30, limitDen: 100000, bajty: bajty || odhad, odhad: !bajty, limitBajty: 500 * 1024 * 1024, tab, rust30: { usage: usage30, errors: errors30, body: body30 } });
                 }
 
@@ -2717,7 +2721,6 @@ export default {
                     const nahled = {
                         usage: await cnt1('SELECT COUNT(*) AS n FROM usage WHERE ts<?', hr),
                         errors: await cnt1('SELECT COUNT(*) AS n FROM errors WHERE ts<?', hr),
-                        pos: await cnt1('SELECT COUNT(*) AS n FROM pos WHERE ts<?', hr),
                         guard: await cnt1('SELECT COUNT(*) AS n FROM guard WHERE until<?', ted),
                         ucty: await cnt1('SELECT COUNT(*) AS n FROM accounts a WHERE a.created<? AND (a.last_login IS NULL OR a.last_login=0) AND NOT EXISTS (SELECT 1 FROM users u WHERE u.acc_id=a.id)', hrU)
                     };
@@ -2727,7 +2730,6 @@ export default {
                     const run = async (sql, ...args) => { try { const r = await env.DB.prepare(sql).bind(...args).run(); return (r && r.meta && r.meta.changes) || 0; } catch (e) { return 0; } };
                     if (co.indexOf('usage') >= 0) hotovo.usage = await run('DELETE FROM usage WHERE ts<?', hr);
                     if (co.indexOf('errors') >= 0) hotovo.errors = await run('DELETE FROM errors WHERE ts<?', hr);
-                    if (co.indexOf('pos') >= 0) hotovo.pos = await run('DELETE FROM pos WHERE ts<?', hr);
                     if (co.indexOf('guard') >= 0) hotovo.guard = await run('DELETE FROM guard WHERE until<?', ted);
                     if (co.indexOf('ucty') >= 0) hotovo.ucty = await run('DELETE FROM accounts WHERE created<? AND (last_login IS NULL OR last_login=0) AND NOT EXISTS (SELECT 1 FROM users u WHERE u.acc_id=accounts.id)', hrU);
                     await ownerLog(env, 'uklid', null, Object.keys(hotovo).map(k => k + ' ' + hotovo[k]).join(', ') + ' (starší než ' + dniU + ' dní)');
@@ -2897,7 +2899,7 @@ export default {
                     const byId = {};
                     firms.forEach(f => {
                         byId[f.id] = f;
-                        f.users = 0; f.off = 0; f.usage = 0; f.last = 0; f.chat = 0;
+                        f.users = 0; f.off = 0; f.usage = 0; f.last = 0;
                         f.pts = 0; f.jobs = 0; f.reqToday = 0; f.req7 = 0; f.pending = 0;
                     });
                     // tabulka nemusí existovat (starší nasazení) → chyba se tichá přejde
@@ -2914,7 +2916,6 @@ export default {
                         (f, r) => { f.users = r.n || 0; f.off = r.d || 0; });
                     await fold('SELECT firm_id, COUNT(*) AS n, MAX(ts) AS t FROM usage GROUP BY firm_id', [],
                         (f, r) => { f.usage = r.n || 0; f.last = r.t || 0; });
-                    await fold('SELECT firm_id, COUNT(*) AS n FROM chat GROUP BY firm_id', [], (f, r) => { f.chat = r.n || 0; });
                     await fold('SELECT firm_id, COUNT(*) AS n FROM sync_points GROUP BY firm_id', [], (f, r) => { f.pts = r.n || 0; });
                     await fold('SELECT firm_id, COUNT(*) AS n FROM jobs GROUP BY firm_id', [], (f, r) => { f.jobs = r.n || 0; });
                     await fold('SELECT firm_id, n FROM stats_firm WHERE day=?', [dToday], (f, r) => { f.reqToday = r.n || 0; });
@@ -3651,13 +3652,17 @@ export default {
                         'SELECT COUNT(*) AS n FROM users WHERE firm_id=? AND id<>? AND (left_ts IS NULL OR left_ts=0)', p.firmId, p.uid);
                     if (p.vlastni || !dalsi || !dalsi.n) { await dropFirm(env, p.firmId); continue; }
                     await smaz('DELETE FROM usage WHERE firm_id=? AND uid=?', p.firmId, p.uid);
-                    await smaz('DELETE FROM pos WHERE firm_id=? AND uid=?', p.firmId, p.uid);
                     await smaz('DELETE FROM errors WHERE firm_id=? AND uname=?', p.firmId, me.acc.name);
+                    await smaz('DELETE FROM watch_codes WHERE firm_id=? AND user_id=?', p.firmId, p.uid);
+                    await smaz('DELETE FROM watch_pending WHERE firm_id=? AND user_id=?', p.firmId, p.uid);
+                    // body a zakázky patří firmě, jméno u nich ale ne — zůstane „bývalý člen"
+                    await smaz('UPDATE sync_points SET uname=? WHERE firm_id=? AND uname=?', '(smazaný účet)', p.firmId, me.acc.name);
                     await smaz('DELETE FROM users WHERE id=?', p.uid);
                 }
                 await smaz('DELETE FROM vzkazy WHERE acc_id=?', me.accId);
                 await smaz('DELETE FROM zalohy WHERE acc_id=?', me.accId);   // záloha do účtu (b1)
                 await smaz('DELETE FROM passkeys WHERE acc_id=?', me.accId);   // přístupové klíče (f1)
+                await smaz('UPDATE alive SET ucet=NULL WHERE ucet=?', me.acc.code);   // anonymní hlášení provozu: zruší se vazba na účet
                 await smaz('UPDATE orders SET acc_id=? WHERE acc_id=?', 'smazano', me.accId);
                 await smaz('DELETE FROM accounts WHERE id=?', me.accId);
                 await guardClear(env, 'del:' + ip);
@@ -3690,20 +3695,22 @@ export default {
                     // NÁVRAT DO FIRMY, ZE KTERÉ ODEŠEL: členství se oživí, takže
                     // se mu vrátí i to, co tam kdysi naměřil. Zakládat druhé
                     // členství by ta data nechalo viset u toho archivovaného.
-                    await env.DB.prepare('UPDATE users SET left_ts=NULL, disabled=0 WHERE id=?').bind(uz.id).run();
-                    return json({ ok: true, firmId: firm.id, prostory: await prostoryUctu(env, me.accId) });
+                    // v:37: vrací se ZABLOKOVANÝ — kód firmy zná každý, kdo v ní kdy byl, a bez schválení
+                    // by se bývalý člověk sám pustil zpátky k datům. Odblokuje ho správce v seznamu lidí.
+                    await env.DB.prepare('UPDATE users SET left_ts=NULL, disabled=1 WHERE id=?').bind(uz.id).run();
+                    return json({ ok: true, ceka: true, firmId: firm.id, prostory: await prostoryUctu(env, me.accId) });
                 }
                 const acc = await dbFirst(env, 'SELECT * FROM accounts WHERE id=?', me.accId);
                 const uid = crypto.randomUUID();
                 try {
                     await env.DB.prepare(
                         'INSERT INTO users(id,firm_id,name,role,pass_hash,salt,iters,disabled,created,acc_id,own) '
-                        + "VALUES(?,?,?,'zamestnanec',?,?,?,0,?,?,0)")
+                        + "VALUES(?,?,?,'zamestnanec',?,?,?,1,?,?,0)")
                         .bind(uid, firm.id, acc.name, acc.pass_hash, acc.salt, acc.iters, Date.now(), me.accId).run();
                 } catch (e) {
                     return err(409, 'Ve firmě už je někdo se stejným jménem — ať ti admin založí místo ručně.');
                 }
-                return json({ ok: true, firmId: firm.id, prostory: await prostoryUctu(env, me.accId) });
+                return json({ ok: true, ceka: true, firmId: firm.id, prostory: await prostoryUctu(env, me.accId) });   // čeká na odblokování správcem
             }
 
             // Odchod z firmy. NEMAŽE ČLENSTVÍ — vyplní `left_ts` a prostor
@@ -3808,6 +3815,7 @@ export default {
                     const salt = randHex(16);
                     const hash = await pbkdf2(String(b.password), salt, ITERS);
                     await env.DB.prepare('UPDATE users SET pass_hash=?, salt=?, iters=? WHERE id=?').bind(hash, salt, ITERS, uid).run();
+                    if (uid !== me.id) { await ensureUctySchema(env); await dbRunSoft(env, 'UPDATE users SET sess_ts=? WHERE id=?', Date.now(), uid); }   // nové heslo = staré telefony ven
                 }
                 return json(await configPayload(env, me.firm_id));
             }
@@ -3840,101 +3848,33 @@ export default {
                 const b = await req.json().catch(() => null);
                 if (!b || b.old == null || !b.password) return err(400, 'Chybí old / password.');
                 if (String(b.password).length < 8) return err(400, 'Heslo musí mít aspoň 8 znaků.');
-                const u = await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(me.id).first();
+                const ip = req.headers.get('CF-Connecting-IP') || '0';
+                if (!await guardHit(env, 'heslo:' + me.id + ':' + ip, 10, 15 * 60e3)) return err(429, 'Příliš mnoho pokusů. Zkus to za 15 minut.');
+                // Účet má heslo v `accounts` (tím se přihlašuje kódem účtu). Do v:36 tahle cesta měnila jen
+                // `users`, takže by se staré heslo u účtu dál přijímalo.
+                const u = me.acc || await env.DB.prepare('SELECT * FROM users WHERE id=?').bind(me.id).first();
                 const oldHash = await pbkdf2(String(b.old), u.salt, u.iters);
                 if (!timingSafeEq(oldHash, u.pass_hash)) return err(401, 'Staré heslo nesouhlasí.');
                 const salt = randHex(16);
                 const hash = await pbkdf2(String(b.password), salt, ITERS);
-                await env.DB.prepare('UPDATE users SET pass_hash=?, salt=?, iters=? WHERE id=?').bind(hash, salt, ITERS, me.id).run();
-                return json({ ok: true, offline: { salt: salt, iters: ITERS, hash: hash } });
-            }
-
-            // ---------------- firemní chat ------------------------------------
-            if (req.method === 'POST' && path === '/chat') {
-                const b = await req.json().catch(() => null);
-                const txt = b && typeof b.txt === 'string' ? b.txt.trim().slice(0, 500) : '';
-                if (!txt) return err(400, 'Prázdná zpráva.');
-                // příjemce: null = všem ve firmě; jinak id uživatele TÉŽE firmy
-                let to = null;
-                if (b.to) {
-                    const t = await env.DB.prepare('SELECT id FROM users WHERE id=? AND firm_id=?').bind(String(b.to), me.firm_id).first();
-                    if (!t) return err(400, 'Adresát není ve firmě.');
-                    to = t.id;
-                }
-                await env.DB.prepare('INSERT INTO chat(firm_id,uid,uname,ts,txt,to_uid) VALUES(?,?,?,?,?,?)')
-                    .bind(me.firm_id, me.id, me.name, Date.now(), txt, to).run();
-                // občasný úklid: server drží posledních ~500 zpráv na firmu
-                if (Math.random() < 0.05) {
-                    await env.DB.prepare(
-                        'DELETE FROM chat WHERE firm_id=? AND id NOT IN (SELECT id FROM chat WHERE firm_id=? ORDER BY id DESC LIMIT 500)')
-                        .bind(me.firm_id, me.firm_id).run();
-                }
-                return json({ ok: true, ts: Date.now() });
-            }
-
-            if (req.method === 'GET' && path === '/chat') {
-                const after = parseInt(url.searchParams.get('after'), 10) || 0;
-                // vidím: zprávy všem (to_uid IS NULL), zprávy mně, a své vlastní
-                const vis = ' AND (to_uid IS NULL OR to_uid=? OR uid=?)';
-                let rows;
-                if (after > 0) {
-                    rows = (await env.DB.prepare(
-                        'SELECT id, uid, uname AS u, ts, txt, to_uid FROM chat WHERE firm_id=? AND id>?' + vis + ' ORDER BY id LIMIT 200')
-                        .bind(me.firm_id, after, me.id, me.id).all()).results;
+                if (me.acc) {
+                    await env.DB.prepare('UPDATE accounts SET pass_hash=?, salt=?, iters=? WHERE id=?').bind(hash, salt, ITERS, me.accId).run();
+                    // členství, která heslo účtu jen opisovala (vlastní prostor, vstup na pozvací kód) — ne ta, kde heslo nastavil správce firmy
+                    await dbRunSoft(env, 'UPDATE users SET pass_hash=?, salt=?, iters=? WHERE acc_id=? AND salt=?', hash, salt, ITERS, me.accId, u.salt);
                 } else {
-                    // první načtení: posledních 100 zpráv (vzestupně)
-                    rows = (await env.DB.prepare(
-                        'SELECT id, uid, uname AS u, ts, txt, to_uid FROM chat WHERE firm_id=?' + vis + ' ORDER BY id DESC LIMIT 100')
-                        .bind(me.firm_id, me.id, me.id).all()).results.reverse();
+                    await env.DB.prepare('UPDATE users SET pass_hash=?, salt=?, iters=? WHERE id=?').bind(hash, salt, ITERS, me.id).run();
                 }
-                // ke jménům adresátů (pro popisek „jen pro Petra")
-                const names = {};
-                (await env.DB.prepare('SELECT id, name FROM users WHERE firm_id=?').bind(me.firm_id).all())
-                    .results.forEach(r2 => { names[r2.id] = r2.name; });
-                rows.forEach(r3 => { if (r3.to_uid) r3.toName = names[r3.to_uid] || '?'; });
-                return json({ messages: rows, serverTime: Date.now(), me: { id: me.id, name: me.name } });
+                await guardClear(env, 'heslo:' + me.id + ':' + ip);
+                // kdo heslo mění, ten čeká, že starý přístup skončí → ostatní telefony a hodinky se odhlásí
+                return json({ ok: true, token: await odhlasVse(env, me) });
             }
 
-            // ---------------- živá poloha (vysílačka) --------------------------
-            // Ohlášení vlastní polohy. Klient posílá řídce (viz js/vysilacka.js) —
-            // server nic nevynucuje, jen přepíše poslední známý stav.
-            if (req.method === 'POST' && path === '/pos') {
-                await ensurePosTable(env);
-                const b = await req.json().catch(() => null);
-                if (!b) return err(400, 'Chybí tělo.');
-                const num = (v, min, max) => {
-                    const n = Number(v);
-                    return (isFinite(n) && n >= min && n <= max) ? n : null;
-                };
-                const lat = num(b.lat, -90, 90), lng = num(b.lng, -180, 180);
-                const acc = num(b.acc, 0, 100000);
-                const st = b.st ? String(b.st).slice(0, 40) : null;
-                const job = b.job ? String(b.job).slice(0, 80) : null;
-                const sos = b.sos ? 1 : 0;
-                const now = Date.now();
-                // sos_ts se drží od PRVNÍHO nouzového hlášení — ať je v seznamu vidět,
-                // jak dlouho už poplach trvá, i když poloha mezitím doběhla novější
-                const old = await env.DB.prepare('SELECT sos, sos_ts FROM pos WHERE firm_id=? AND uid=?')
-                    .bind(me.firm_id, me.id).first();
-                const sosTs = sos ? ((old && old.sos && old.sos_ts) ? old.sos_ts : now) : null;
-                await env.DB.prepare(
-                    'INSERT OR REPLACE INTO pos(firm_id,uid,uname,lat,lng,acc,st,job,sos,sos_ts,ts) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
-                    .bind(me.firm_id, me.id, me.name, lat, lng, acc, st, job, sos, sosTs, now).run();
-                return json({ ok: true, ts: now });
-            }
+            // „Odhlásit ostatní telefony" (v:37): token platí 60 dní a je bez stavu, takže ztracený telefon
+            // nešel odstřihnout. Účet si pamatuje čas, před kterým vydané tokeny neplatí; tenhle telefon dostane nový.
+            if (req.method === 'POST' && path === '/account/odhlasit') return json({ ok: true, token: await odhlasVse(env, me) });
 
-            // Kdo je kde. Vrací jen čerstvé záznamy — stará poloha je horší než žádná,
-            // protože podle ní by se kolega hledal na místě, kde dávno není. Nouze
-            // (sos) drží delší okno, aby poplach nezmizel dřív, než se k němu někdo dostane.
-            if (req.method === 'GET' && path === '/pos') {
-                await ensurePosTable(env);
-                const now = Date.now();
-                const rows = (await env.DB.prepare(
-                    'SELECT uid, uname AS u, lat, lng, acc, st, job, sos, sos_ts AS sosTs, ts FROM pos ' +
-                    'WHERE firm_id=? AND (ts>? OR (sos=1 AND ts>?)) ORDER BY sos DESC, ts DESC LIMIT 60')
-                    .bind(me.firm_id, now - 30 * 60000, now - 6 * 3600000).all()).results;
-                return json({ people: rows, serverTime: now, me: { id: me.id, name: me.name } });
-            }
+            // Firemní chat (/chat) a živá poloha lidí (/pos) ZRUŠENY ve v:37 (2. 1. 2027): appka je od září 2026
+            // nevolala a data na serveru jen ležela. Tabulky maže smazZrusene().
 
             // ---------------- vytížení serveru (admin) -------------------------
             if (req.method === 'GET' && path === '/stats') {
@@ -3950,9 +3890,7 @@ export default {
                     days: days,   // [{day:'YYYY-MM-DD', n}] — požadavky CELÉHO API (všechny firmy)
                     rows: {
                         users: await cnt('SELECT COUNT(*) AS n FROM users WHERE firm_id=?', me.firm_id),
-                        usage: await cnt('SELECT COUNT(*) AS n FROM usage WHERE firm_id=?', me.firm_id),
-                        chat: await cnt('SELECT COUNT(*) AS n FROM chat WHERE firm_id=?', me.firm_id),
-                        firms: await cnt('SELECT COUNT(*) AS n FROM firms')
+                        usage: await cnt('SELECT COUNT(*) AS n FROM usage WHERE firm_id=?', me.firm_id)
                     }
                 });
             }
@@ -3967,14 +3905,12 @@ export default {
                 // stejně neexistuje, hesla se při zakládání nastavují nová.
                 const users = (await env.DB.prepare('SELECT id, name, role, disabled, created FROM users WHERE firm_id=?').bind(me.firm_id).all()).results;
                 const usage = (await env.DB.prepare('SELECT uid, uname, ts, t, k, proj, dev FROM usage WHERE firm_id=? ORDER BY ts DESC LIMIT 20000').bind(me.firm_id).all()).results;
-                const chatRows = (await env.DB.prepare('SELECT id, uid, uname, ts, txt FROM chat WHERE firm_id=? ORDER BY id DESC LIMIT 500').bind(me.firm_id).all()).results;
                 let perms; try { perms = JSON.parse(firm.perms); } catch (e) { perms = {}; }
                 return json({
                     format: 'argeodet-firm-backup', v: 1, exportedTs: Date.now(),
                     firm: { code: firm.code, name: firm.name, autoLockMin: firm.auto_lock, perms: perms, created: firm.created },
                     users: users,
                     usage: usage.reverse(),
-                    chat: chatRows.reverse(),
                     note: 'Hesla v záloze nejsou vůbec — ani jako otisky. Slouží jako pojistka/archiv.'
                 });
             }
@@ -4027,13 +3963,20 @@ export default {
                 if (!b || !Array.isArray(b.events)) return err(400, 'Chybí events[].');
                 const evs = b.events.slice(0, 200);
                 if (!evs.length) return json({ ok: true, saved: 0 });
-                // uid/uname bere z události (na sdíleném zařízení mohl být offline
-                // přihlášen jiný kolega, než komu patří token) — token určuje firmu
+                // uid z události platí JEN pro kolegu z téže firmy (na sdíleném zařízení mohl být offline
+                // přihlášen jiný, než komu patří token) a jméno se bere ze serveru — do v:36 šlo zapsat
+                // událost pod libovolným jménem.
+                const lide = {};
+                if (evs.some(ev => ev && ev.uid != null && String(ev.uid) !== me.id)) {
+                    const ru = await env.DB.prepare('SELECT id, name FROM users WHERE firm_id=?').bind(me.firm_id).all();
+                    ((ru && ru.results) || []).forEach(x => { lide[x.id] = x.name; });
+                }
+                lide[me.id] = me.name;
                 const stmt = env.DB.prepare('INSERT INTO usage(firm_id,uid,uname,ts,t,k,proj,dev) VALUES(?,?,?,?,?,?,?,?)');
                 await env.DB.batch(evs.map(ev => stmt.bind(
                     me.firm_id,
-                    ev.uid != null ? String(ev.uid).slice(0, 40) : me.id,
-                    ev.u != null ? String(ev.u).slice(0, 40) : me.name,
+                    lide[ev.uid] ? String(ev.uid) : me.id,
+                    lide[ev.uid] || me.name,
                     Math.min(Math.max(0, +ev.ts || Date.now()), Date.now() + 864e5),
                     String(ev.t || '?').slice(0, 12),
                     // 500: klíč směny nese i detail (stavba/parta/činnost, URI-encoded JSON)
@@ -4515,5 +4458,6 @@ export default {
     async scheduled(event, env, ctx) {
         try { await fioZkontroluj(env, 'cron'); } catch (e) {}
         try { await pushVlnaChyb(env); } catch (e) {}
+        try { await smazZrusene(env); } catch (e) {}
     }
 };

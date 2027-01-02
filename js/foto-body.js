@@ -235,7 +235,7 @@
         if (_worker) return _worker;
         _worker = (typeof ensureTesseract === 'function' ? ensureTesseract() : Promise.reject(new Error('OCR není k dispozici')))
             .then(function () {
-                return Tesseract.createWorker('eng', 1, { logger: function (m) { if (m.status === 'recognizing text' && typeof updateOfflineProgress === 'function') updateOfflineProgress(Math.round((m.progress || 0) * 100), 100); } });
+                return Tesseract.createWorker('eng', 1, { ...AG.ocrCesty(), logger: function (m) { if (m.status === 'recognizing text' && typeof updateOfflineProgress === 'function') updateOfflineProgress(Math.round((m.progress || 0) * 100), 100); } });
             })
             .then(function (w) {
                 try { localStorage.setItem(OCR_LS, String(Date.now())); } catch (e) { self.AG && AG.swallow(e, 'foto-body:241'); }   // stažené = příště i offline
@@ -370,18 +370,18 @@
     }
 
     // ---- ČTENÍ BEZ SIGNÁLU (24. 9. 2026, b2 ze 6. kola) ------------------------------------
-    // OCR knihovna (~12 MB: tesseract.js + jádro WASM z jsdelivr → SW LIB_CACHE, jazyková data eng
+    // OCR knihovna (~12 MB: tesseract.js + jádro WASM z js/lib → SW LIB_CACHE, jazyková data eng
     // → IndexedDB samotného Tesseractu) se dřív stáhla až při prvním čtení. Kdo to poprvé zkusil
     // v terénu bez signálu, dostal chybu. Teď se dá připravit předem: tlačítkem v nabídce, nebo
     // samo na Wi-Fi (Android hlásí typ připojení; iPhone ne → tam jen tlačítkem, ať appka
     // nestahuje 12 MB přes mobilní data bez ptaní).
-    var OCR_LS = 'agOcrOffline_v1';
+    var OCR_LS = 'agOcrOffline_v2';   // v2: knihovna se od v461 stahuje z appky → připravit znovu
     function ocrPripraveno() { try { return !!localStorage.getItem(OCR_LS); } catch (e) { return false; } }
     var _priprava = null;
     function pripravOffline() {
         if (_priprava) return _priprava;
         _priprava = (typeof ensureTesseract === 'function' ? ensureTesseract() : Promise.reject(new Error('OCR není k dispozici')))
-            .then(function () { return Tesseract.createWorker('eng', 1); })
+            .then(function () { return Tesseract.createWorker('eng', 1, AG.ocrCesty()); })
             .then(function (w) { return w.terminate(); })
             .then(function () { try { localStorage.setItem(OCR_LS, String(Date.now())); } catch (e) { swallow(e, 'ocr-ls'); } return true; })
             .catch(function (e) { _priprava = null; throw e; });
@@ -501,15 +501,15 @@
     // netřeba číst OCR (odhad) — vezme se textová vrstva 1:1, včetně 3 desetinných míst. Stránka se
     // vykreslí jako „fotka“, takže přehled s rámečky řádků funguje stejně. PDF bez textu (sken) →
     // stránky se přečtou OCR jako fotky. pdf.js (~1 MB) se stáhne až při prvním PDF, SW ho pak drží
-    // v LIB_CACHE (cdn.jsdelivr.net) → příště i bez signálu.
-    var PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+    // v LIB_CACHE → příště i bez signálu. Leží v appce (js/lib), ne na cizím serveru.
+    var PDFJS = 'js/lib/pdf-3.11.174.js', PDFJS_W = 'js/lib/pdf-worker-3.11.174.js';
     var MAX_STRAN = 20;
     var _pdfP = null;
     function ensurePdf() {
         if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
         if (!_pdfP) _pdfP = new Promise(function (res, rej) {
-            var sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
-            sc.onload = function () { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); } catch (e) { _pdfP = null; rej(e); } };
+            var sc = document.createElement('script'); sc.src = PDFJS;
+            sc.onload = function () { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_W; res(window.pdfjsLib); } catch (e) { _pdfP = null; rej(e); } };
             sc.onerror = function () { _pdfP = null; rej(new Error(t('Čtečku PDF se nepodařilo stáhnout — první použití potřebuje internet.'))); };
             document.head.appendChild(sc);
         });

@@ -886,7 +886,6 @@
             var radek = function (id, lab, pocet, pozn) { return '<label class="agvp-sw"><input type="checkbox" data-co="' + id + '"' + (pocet ? '' : ' disabled') + '><span><b>' + lab + '</b> — ' + pocet + ' řádků' + (pozn ? '<br><small style="color:var(--text-muted,#9aa1ac)">' + pozn + '</small>' : '') + '</span></label>'; };
             h.push(radek('usage', 'Užívání (klepnutí, přihlášení)', n.usage || 0, 'nejrychleji rostoucí tabulka; grafy za starší období přestanou existovat'));
             h.push(radek('errors', 'Chyby z terénu', n.errors || 0, ''));
-            h.push(radek('pos', 'Živé polohy (vysílačka — zrušená)', n.pos || 0, ''));
             h.push(radek('guard', 'Vypršelé zámky brzdy', n.guard || 0, 'neškodné, jen zabírají místo'));
             h.push(radek('ucty', 'Účty bez jediného přihlášení (půl roku, bez členství)', n.ucty || 0, 'nepřihlásil se nikdo, nikde nejsou'));
             h.push('<button type="button" class="btn btn-primary" id="agvp-ukl-go" style="width:100%;margin-top:14px;" disabled>Smazat vybrané</button>');

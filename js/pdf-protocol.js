@@ -25,13 +25,10 @@
 (function () {
     'use strict';
 
-    // --- CDN zdroje --------------------------------------------------------------
-    var JSPDF_URL = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js';
-    // Unicode TTF fonty (regular). Bereme první, který se podaří stáhnout.
+    // --- knihovna a písmo (od v461 přímo v appce, ne z cizího serveru) -----------
+    var JSPDF_URL = 'js/lib/jspdf-4.2.1.js';
     var FONT_CANDIDATES = [
-        { url: 'https://cdn.jsdelivr.net/npm/dejavu-fonts-ttf@2.37.3/ttf/DejaVuSans.ttf', vfs: 'DejaVuSans.ttf', name: 'DejaVuSans' },
-        { url: 'https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.0.8/files/roboto-latin-ext-400-normal.woff', vfs: 'Roboto.ttf', name: 'Roboto' },
-        { url: 'https://cdn.jsdelivr.net/gh/google/fonts@main/apache/roboto/static/Roboto-Regular.ttf', vfs: 'Roboto.ttf', name: 'Roboto' }
+        { url: 'fonts/DejaVuSans-2.37.ttf', vfs: 'DejaVuSans.ttf', name: 'DejaVuSans' }
     ];
 
     // --- pomocné: alert v UI appky (vzor kml-export.js) --------------------------

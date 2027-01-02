@@ -191,6 +191,30 @@
         if (_tilesCached) return { c: 'yellow', t: 'Offline ✓', d: 'Bez internetu, ale offline mapa je uložená.', a: 'Vše důležité funguje. Katastr online se nedotáhne.' };
         return { c: 'red', t: 'Offline!', d: 'Bez internetu a bez uložené offline mapy.', a: 'Body a měření fungují dál, ale mapa bude prázdná. Příště: Nastavení → Zakázka a data → „Uložit pro offline".' };
     }
+    // BEZ SIGNÁLU NAHLAS (v461): černá mapa bez jediného slova vypadala jako rozbitá appka. Řádek pod bublinou
+    // řekne, co se děje a co funguje; po návratu signálu zmizí sám, křížkem do dalšího výpadku.
+    var _bezOd = 0, _bezZavreno = false;
+    function bezSignalu() {
+        var je = false;
+        try { je = document.body.classList.contains('app-started') && (navigator.onLine === false || AGSpojeni.stav().k === 'slaby'); } catch (e) { je = false; }
+        var el = document.getElementById('ag-bezsig');
+        if (!je) { _bezOd = 0; _bezZavreno = false; if (el) el.remove(); return; }
+        if (!_bezOd) _bezOd = Date.now();
+        if (el || _bezZavreno || Date.now() - _bezOd < 4000) return;
+        if (!document.getElementById('ag-bezsig-css')) {
+            var s = document.createElement('style'); s.id = 'ag-bezsig-css';
+            s.textContent = '#ag-bezsig{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 50px);z-index:935;display:flex;align-items:center;gap:6px;width:max-content;max-width:min(430px,calc(100vw - 24px));'
+                + 'padding:8px 4px 8px 14px;border-radius:14px;border:1px solid var(--warning,#fbbf24);background:var(--glass-bg,rgba(24,28,33,.94));color:var(--text-color,#eceef2);font:400 calc(14px * var(--ag-font-scale,1))/1.35 var(--font-ui,system-ui);}'
+                + '#ag-bezsig button{flex:0 0 auto;min-width:44px;min-height:44px;border:0;background:none;color:inherit;font-size:20px;}';
+            document.head.appendChild(s);
+        }
+        el = document.createElement('div'); el.id = 'ag-bezsig'; el.setAttribute('role', 'status');
+        el.innerHTML = '<span>' + esc(T('Bez signálu. Tvoje body i měření fungují, mapa a úřední body se doplní samy.')) + '</span><button type="button" aria-label="' + esc(T('Zavřít')) + '">×</button>';
+        el.querySelector('button').onclick = function () { _bezZavreno = true; el.remove(); };
+        document.body.appendChild(el);
+    }
+    setInterval(bezSignalu, 3000);
+    window.addEventListener('online', function () { SPOJ.fails.length = 0; setTimeout(bezSignalu, 200); });
     function batState() {
         if (!_bat) return null;
         var p = Math.round(_bat.level * 100);

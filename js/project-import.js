@@ -272,7 +272,7 @@
         _design.points.forEach(function (q) {
             if (!layerOn(q.layer)) return;
             L.circleMarker([q.lat, q.lng], { radius: 5, color: '#fff', weight: 1.5, fillColor: barvaVrstvy(q.layer, null) === COLORS.line ? COLORS.point : barvaVrstvy(q.layer, null), fillOpacity: 1, interactive: true })
-                .bindTooltip('#' + q.name, { direction: 'top' }).addTo(g);
+                .bindTooltip('#' + AG.esc(q.name), { direction: 'top' }).addTo(g);
         });
         _design.texts.forEach(function (t) {
             if (!layerOn(t.layer) || !t.text) return;
@@ -452,7 +452,7 @@
             + '    <div style="position:relative;"><canvas id="agpi-ras-canvas" style="width:100%;border-radius:10px;touch-action:none;background:#111;"></canvas></div>'
             + '    <div id="agpi-ras-step" style="font-size:calc(13px * var(--ag-font-scale, 1));margin:8px 0;"></div>'
             + '    <div class="st-slider"><div class="st-slider-head"><span>Průhlednost</span><span><span id="agpi-ras-op">60</span>%</span></div>'
-            + '      <input type="range" id="agpi-ras-opacity" min="10" max="100" step="5" value="60"></div>'
+            + '      <input type="range" id="agpi-ras-opacity" aria-label="Průhlednost" min="10" max="100" step="5" value="60"></div>'
             + '    <label class="agpi-sw"><input type="checkbox" id="agpi-ras-on" checked> Zobrazit podklad na mapě</label>'
             + '    <button class="btn btn-danger" id="agpi-ras-clear" style="margin-top:10px;"><svg class="icon"><use href="#i-trash"/></svg> Odebrat podklad</button>'
             + '  </div>'

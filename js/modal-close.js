@@ -132,8 +132,10 @@
             // takže modulům, které si okno překreslují, se nic nemění. U obsahu delšího než displej to nic nedělá.
             // ⚠ .modal-content bývá u nástrojů display:block (rolování) — margin-top:auto pak nic nedělá; proto
             //   jen TAKOVÁ okna přepnout na flex sloupec, děti bez smršťování (dlouhý obsah dál roluje, nic se nemačká).
-            '.modal-overlay .modal-content:has(> .btn:not(.btn-secondary) + .btn.btn-secondary:last-child){display:flex !important;flex-direction:column;}',
-            '.modal-overlay .modal-content:has(> .btn:not(.btn-secondary) + .btn.btn-secondary:last-child) > *:not(.modal-body){flex-shrink:0;}',   /* .modal-body se smí zmenšit a rolovat */
+            '.modal-overlay .modal-content:has(> .btn:not(.btn-secondary) + .btn.btn-secondary:last-child){display:flex !important;flex-direction:column;--ag-fs:0;}',
+            // ⚠ NIKDY :has() + potomek (v461): `…:has(…) > *` nutilo prohlížeč počítat styl celé stránky při každé změně
+            //   textu — kamera běžela na 20 snímků/s místo 60. Okno si proto jen nastaví proměnnou a děti ji čtou.
+            ':where(.modal-overlay .modal-content > *:not(.modal-body)){flex-shrink:var(--ag-fs,1);}',   /* .modal-body se smí zmenšit a rolovat */
             '.modal-overlay .modal-content > .btn:not(.btn-secondary):has(+ .btn.btn-secondary:last-child){margin-top:auto !important;}',
             // okna s vlastním pravidlem podle id (#tachy-x, .wx-x, #ag-zb-head button…) by desku přebila
             '.agmc-x.agmc-in,#tachy-x.agmc-x,#ag-wx-close.agmc-x,#ag-zb-head .agmc-x,#ag-pm-head .agmc-x{background:#1b2028 !important;',

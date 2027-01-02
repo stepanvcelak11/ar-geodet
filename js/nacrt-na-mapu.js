@@ -472,7 +472,7 @@
         var rms = (S.T && S.T.rms != null) ? ' · ' + tr('body se pobíjejí o {d} m', { d: fmt(S.T.rms, 1) }) : '';
         b.innerHTML = '<div class="ag-nm-row"><span style="flex:1;min-width:0;">Náčrt bodu <b>' + esc(S.pt.name || '') + '</b> leží na mapě<small>1 px = ' + fmt(S.T.scale, 2) + ' m · ' + zd + rms + '</small></span>'
             + '<button type="button" id="ag-nm-hide" title="' + esc(tr('Schovat tento pruh (náčrt zůstane)')) + '">✕</button></div>'
-            + '<div class="ag-nm-row"><span>Průhlednost</span><input type="range" id="ag-nm-op" min="10" max="100" value="' + Math.round(S.op * 100) + '">'
+            + '<div class="ag-nm-row"><span>Průhlednost</span><input type="range" id="ag-nm-op" aria-label="Průhlednost" min="10" max="100" value="' + Math.round(S.op * 100) + '">'
             + '<button type="button" id="ag-nm-ar" class="' + (S.ar ? 'on' : '') + '">V AR</button></div>'
             + '<div class="ag-nm-row"><button type="button" id="ag-nm-more">Zpřesnit dalším rohem</button><button type="button" id="ag-nm-off" class="x">Sundat</button></div>';
         document.body.appendChild(b);

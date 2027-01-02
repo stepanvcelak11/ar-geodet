@@ -26,7 +26,7 @@
 // nedá zapnout (slabší telefon = AGLite, bez signálu, data pro zemi nejsou), zůstává pod
 // kartou rastr OSM a při startu se nic nehlásí (jen tichý toast); ruční zapnutí hlásí dál.
 // V režimu slabší telefon se nenabízí — MapLibre je 1 MB knihovny a WebGL.
-// Knihovny (js/lib/maplibre-gl-5.24.0.js + css, pmtiles-4.5.0.js, maplibre-gl-leaflet)
+// Knihovny (js/lib/maplibre-gl-5.24.2.js + css, pmtiles-4.5.0.js, maplibre-gl-leaflet)
 // se stahují AŽ při zapnutí, ne při startu.
 //
 // STYL: 'auto' = podle motivu appky (tmavý i modrotisk → noc, jinak den), nebo napevno
@@ -48,8 +48,8 @@
     var swallow = function (e, kde) { try { window.AG && AG.swallow && AG.swallow(e, 'mapa-vektor:' + kde); } catch (e2) { /* nic */ } };
 
     var KEY = 'agMapaVektor_v1';
-    var LIBS = ['js/lib/maplibre-gl-5.24.0.js', 'js/lib/pmtiles-4.5.0.js', 'js/lib/maplibre-gl-leaflet-0.1.4.js'];
-    var CSS = 'js/lib/maplibre-gl-5.24.0.css';
+    var LIBS = ['js/lib/maplibre-gl-5.24.2.js', 'js/lib/pmtiles-4.5.0.js', 'js/lib/maplibre-gl-leaflet-0.1.4.js'];
+    var CSS = 'js/lib/maplibre-gl-5.24.2.css';
     // Data PO ZEMÍCH (17. 9. 2026): worker /mapa/<kód>.pmtiles — cz.pmtiles = celé Česko (asset
     // vydání GitHubu „mapa-data", 1,7 GB), další země přibudou stejně (do 2 GB na soubor); až bude
     // R2 s celou Evropou, worker sáhne tam. Země = registr (AGSour), ruční adresa má přednost.

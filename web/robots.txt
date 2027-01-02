@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://qtrig.pages.dev/sitemap.xml

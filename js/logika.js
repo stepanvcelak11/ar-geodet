@@ -177,6 +177,20 @@ if ('serviceWorker' in navigator) {
         // Rozhoduje se při startu (lite je uložený příznak / paměť telefonu); změna
         // režimu v Nastavení platí od dalšího spuštění.
         const _liteTiles = (window.AGLite && AGLite.lite) ? { updateWhenIdle: true, keepBuffer: 1, updateInterval: 400 } : {};
+        // DLAŽDICE PO VÝPADKU (v461): Leaflet je zkusí jednou; katastr i ortofoto zůstaly prázdné, dokud člověk
+        // nepohnul mapou. Nepovedené se zkoušejí znovu po 8, 16… s (nejdéle 64 s) a hned po návratu signálu.
+        // Musí stát PŘED vytvořením vrstev: platí jen pro ty, které vzniknou po něm.
+        L.TileLayer.addInitHook(function () {
+            const vr = this; let zle = [], t = null, n = 0;
+            const znovu = () => {
+                t = null; const k = zle; zle = [];
+                k.forEach(e => { const d = vr._tiles && Object.keys(vr._tiles).some(x => vr._tiles[x].el === e.tile); if (d) try { e.tile.src = vr.getTileUrl(e.coords); } catch (x) { /* vrstva mezitím zmizela */ } });
+            };
+            vr.on('tileerror', e => { zle.push(e); if (zle.length > 200) zle.shift(); if (!t) t = setTimeout(znovu, Math.min(64000, 8000 * Math.pow(2, n++))); });
+            vr.on('tileload', () => { n = 0; });
+            vr.on('remove', () => { zle = []; clearTimeout(t); t = null; n = 0; });
+            window.addEventListener('online', () => { if (zle.length) { clearTimeout(t); n = 0; t = setTimeout(znovu, 500); } });
+        });
         // KLASICKÁ MAPA OSM JE PRYČ (15. 10. 2026, uživatel: „při zapínání mi tam problikne klasická
         // mapa… dej ji úplně pryč"). Podklad „osm" je jen prázdné místo, do kterého js/mapa-vektor.js
         // vloží vlastní mapu, jakmile se načte; do té doby je pod body barva země vlastní mapy (CSS).
@@ -1277,7 +1291,7 @@ if ('serviceWorker' in navigator) {
             // VYSKA: prumerovana elipsoidicka vyska -> Bpv (odecet undulace geoidu). Chybi-li (desktop), Z necham.
             let bpv = null;
             const _z = document.getElementById('custom-z');
-            if (r.alt != null) { bpv = r.alt - getGeoidUndulation(r.lat, r.lng); if (_z) _z.value = bpv.toFixed(2); }
+            if (r.alt != null && agGeoidHotovy()) { bpv = r.alt - getGeoidUndulation(r.lat, r.lng); if (_z) _z.value = bpv.toFixed(2); }
             else if (_z) _z.value = '';
             const note = document.getElementById('custom-acc-note');
             if (note) {
@@ -1565,6 +1579,14 @@ if ('serviceWorker' in navigator) {
         // UNDULACE GEOIDU: vzorec (±1–2 m) zpřesněný nejbližším bodem ČÚZK určeným
         // v ETRS89 (HEL − Bpv, viz agGeoidLocal) — přenáší se rozdíl vůči vzorci,
         // takže sklon geoidu mezi bodem a místem drží vzorec a hodnotu bod.
+        // VÝŠKA SMÍ DO BODU, AŽ KDYŽ JE ČÍM JI POČÍTAT (v461). Mimo Česko platí světový geoid; než se první
+        // vteřiny stáhne, počítal se český vzorec a výška byla o 3–7 m vedle (Košice 7,4 m) — napořád.
+        window.agGeoidHotovy = function () {
+            try { if (window.AGSour && AGSour.kod() !== 'CZ' && window.AGGeoid && !AGGeoid.nacteno()) { AGGeoid.tahni(); return false; } } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:agGeoidHotovy'); }
+            return true;
+        };
+        // změna geoidu během průměrování: staré vzorky výšky jsou z jiného vzorce (iPhone ji z něj přepočítává)
+        ['ag:geoid', 'ag:zeme'].forEach(u => document.addEventListener(u, () => { try { gpsSamples.forEach(s => { s.alt = null; }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:vyskyZnovu'); } }));
         function getGeoidUndulation(lat, lng) {
             const vz = (typeof GeoCore !== 'undefined' && GeoCore.geoidUndulation) ? GeoCore.geoidUndulation(lat, lng) : (45.5 + 0.55 * (lng - 15.5) - 0.4 * (lat - 49.8));
             try {
@@ -1759,10 +1781,11 @@ if ('serviceWorker' in navigator) {
             const neff = GeoCore.effectiveN(_resX, _resY, used.map(p => p.s.t || 0), 30);
             // POZOR na falesnou presnost: sterr je jen VNITRNI rozptyl prumeru. Mobilni GNSS bez
             // RTK ma ale dominantni SYSTEMATICKOU slozku (multipath/troposfera/konstelace), kterou
-            // prumerovani NEodstrani. Proto sterr zdola omezime realnou mezi ~0.3x nejlepsi hlasena
-            // presnost (min 0.2 m), at panel nehlasi centimetry tam, kde je realna chyba metr.
+            // prumerovani NEodstrani. Proto sterr zdola omezime podilem nejlepsi hlasene presnosti
+            // podle DOBY mereni (GeoCore.dnoPrumeru), at panel po 15 s nehlasi metr tam, kde je jich pet.
             const bestAcc = used.reduce((m, p) => Math.min(m, (p.s.acc || 99)), 99);
-            const sterrFloor = Math.max(0.3 * bestAcc, 0.2);
+            const _dnoK = GeoCore.dnoPrumeru((used.reduce((m, p) => Math.max(m, p.s.t || 0), 0) - _t0s) / 1000);
+            const sterrFloor = Math.max(_dnoK * bestAcc, 0.2);
             const sterr = Math.max(sigma / Math.sqrt(neff), sterrFloor);
             const meanAcc = used.reduce((a, p) => a + (p.s.acc || 0), 0) / used.length;
             // --- VYSKA (Z): robustni prumer ELIPSOIDICKE vysky z dobrych (polohove inlier) fixu.
@@ -1788,7 +1811,7 @@ if ('serviceWorker' in navigator) {
                     // svisla chyba je korelovana jeste silneji nez poloha (ionosfera) -> tau 45 s
                     const neffV = GeoCore.effectiveN(_resZ, null, aS.map(s => s.t || 0), 45);
                     const bestAltAcc = aS.reduce((mn, s) => Math.min(mn, (s.altAcc || 99)), 99);
-                    altSterr = Math.max(asig / Math.sqrt(neffV), Math.max(0.5 * bestAltAcc, 0.4));
+                    altSterr = Math.max(asig / Math.sqrt(neffV), Math.max(Math.max(0.5, _dnoK) * bestAltAcc, 0.4));
                     altN = aS.length;
                 }
             }
@@ -2141,13 +2164,30 @@ if ('serviceWorker' in navigator) {
                     if (info && _agStahuje) info.innerHTML = (sp && sp.k === 'chodi') ? _lgT('Stahuji data… (ČÚZK odpovídá pomalu)') : _lgT('Body z ČÚZK nedošly, signál je slabý. Zkouším dál.');
                 } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'logika:initFetch'); }
             }, 15000);
-            try { await fetchGeodata(lat, lng, mapRadius, false); } finally { _agStahuje = false; clearTimeout(_agSlaby); }
+            try {
+                // STAHOVÁNÍ JDE PO JEDNOM (v461): start a načtení zakázky se při druhém spuštění trefily do sebe,
+                // každé si postavilo vlastní rejstřík a všechny úřední body byly dvakrát (Brno 110 místo 55).
+                const _r = (window._agRadaBodu || Promise.resolve()).catch(() => {}).then(() => fetchGeodata(lat, lng, mapRadius, false));
+                window._agRadaBodu = _r; await _r;
+                _persistOfficialPoints();   // bez signálu musí být vidět, co už tu člověk jednou měl
+            } finally { _agStahuje = false; clearTimeout(_agSlaby); }
             const officialCount = arPoints.filter(p => p.cat !== 'CUSTOM').length;
             if ((lastFetchNetworkError || lastFetchServerError) && officialCount === 0) {
                 const why = lastFetchNetworkError ? _lgT('nedostupné nebo jsi offline') : _lgT('teď neodpovídá');
                 document.getElementById('info').innerHTML = `<div class="rdt"><span class="rdt-l">ČÚZK</span> <span class="rdt-v" style="color:var(--danger);">${why}</span></div>`;
             } else if (typeof updateInfoPanel === 'function') { updateInfoPanel(); }
+            // VÝPADEK SIGNÁLU (v461): do v460 se stahovalo jednou a dost — body se vrátily, až když člověk ušel 110 m.
+            clearTimeout(window._agZnovuT);
+            if (lastFetchNetworkError || lastFetchServerError) {
+                window._agZnovuN = (window._agZnovuN || 0) + 1;
+                window._agZnovuT = setTimeout(() => { if (userLat && userLng && !document.hidden) initFetch(userLat, userLng); }, Math.min(120000, 15000 * window._agZnovuN));
+            } else window._agZnovuN = 0;
         }
+        function _agZkusHned() { if (window._agZnovuN && userLat && userLng) { clearTimeout(window._agZnovuT); window._agZnovuN = 0; initFetch(userLat, userLng); } }
+        window.addEventListener('online', () => setTimeout(_agZkusHned, 800));
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) _agZkusHned(); });
+        // jiná země = jiný zdroj bodů (Hodonín po přesném obrysu: z „Slovenska" zpátky na ČÚZK)
+        document.addEventListener('ag:zeme', () => { if (userLat && userLng && appStarted) { lastFetchLat = userLat; lastFetchLng = userLng; initFetch(userLat, userLng); } });
 
 
         // TRVALÉ ÚLOŽIŠTĚ: na iOS hrozí smazání dat (localStorage i IndexedDB) po ~7 dnech
@@ -2381,14 +2421,16 @@ if ('serviceWorker' in navigator) {
 
         // ===== OCR: precteni cisla bodu a souradnic S-JTSK z fotky =====
         // Tesseract.js se nacita az pri prvnim pouziti (velka knihovna + jazykova data) -> prvni
-        // pouziti vyzaduje internet, pak uz drzi v cache (SW caching CDN).
+        // pouziti vyzaduje internet, pak uz drzi v cache (sw.js LIB_CACHE).
         let _tessLoadPromise = null;
+        // Jádro, pomocné vlákno i jazyková data leží v appce (v461) — dřív je knihovna brala z cizího serveru.
+        AG.ocrCesty = function () { const u = p => new URL('js/lib/ocr-5.1.1/' + p, document.baseURI).href; return { workerPath: u('worker.min.js'), corePath: u('').replace(/\/$/, ''), langPath: u('').replace(/\/$/, '') }; };
         function ensureTesseract() {
             if (window.Tesseract) return Promise.resolve();
             if (!_tessLoadPromise) {
                 _tessLoadPromise = new Promise((resolve, reject) => {
                     const sc = document.createElement('script');
-                    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+                    sc.src = 'js/lib/tesseract-5.1.1.js';
                     sc.onload = () => resolve();
                     sc.onerror = () => { _tessLoadPromise = null; reject(new Error('Nepodařilo se stáhnout OCR knihovnu — první použití vyžaduje internet.')); };
                     document.head.appendChild(sc);
@@ -2468,7 +2510,7 @@ if ('serviceWorker' in navigator) {
             try {
                 await ensureTesseract();
                 const img = await _loadImageFromFile(file);
-                worker = await Tesseract.createWorker('eng', 1, { logger: m => { if (m.status === 'recognizing text') updateOfflineProgress(Math.round((m.progress || 0) * 100), 100); } });
+                worker = await Tesseract.createWorker('eng', 1, { ...AG.ocrCesty(), logger: m => { if (m.status === 'recognizing text') updateOfflineProgress(Math.round((m.progress || 0) * 100), 100); } });
                 await worker.setParameters({
                     tessedit_char_whitelist: '0123456789.,;:=-/YXZyxz ',
                     preserve_interword_spaces: '1',

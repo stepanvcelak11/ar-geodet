@@ -134,7 +134,7 @@
         a.forEach(function (m) {
             L.circle([m.lat, m.lng], { radius: Math.max(1.5, m.d), color: barva(m.d), weight: 2, fillColor: barva(m.d), fillOpacity: 0.25 }).addTo(_vrstva);
             L.circleMarker([m.lat, m.lng], { radius: 5, color: '#fff', weight: 1.5, fillColor: barva(m.d), fillOpacity: 1 })
-                .bindTooltip('±' + cz(m.d) + ' m · ' + new Date(m.ts).toLocaleDateString((window.AGJazyk && AGJazyk.locale) ? AGJazyk.locale() : 'cs-CZ') + (m.jm ? ' · ' + m.jm : ''), { direction: 'top' }).addTo(_vrstva);
+                .bindTooltip('±' + cz(m.d) + ' m · ' + new Date(m.ts).toLocaleDateString((window.AGJazyk && AGJazyk.locale) ? AGJazyk.locale() : 'cs-CZ') + (m.jm ? ' · ' + AG.esc(m.jm) : ''), { direction: 'top' }).addTo(_vrstva);
         });
         _vrstva.addTo(M);
         try { M.fitBounds(L.latLngBounds(a.map(function (m) { return [m.lat, m.lng]; })).pad(0.3), { maxZoom: 18 }); } catch (e) { swallow(e, 'fit'); }

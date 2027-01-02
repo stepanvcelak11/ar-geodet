@@ -160,12 +160,12 @@
         // TEĎ: mez se s délkou měření a s otočeními POVOLUJE, protože se systematika
         // opravdu částečně vyruší — mění se konstelace družic (multipath se dekoreluje) a
         // otočení o 90° v každé čtvrtině průměruje vyzařovací charakteristiku antény.
-        // Koeficient jde z 0,30 (do 2 min) na 0,15 (od 15 min) a po všech třech otočeních
-        // se ještě sníží o 15 %. Absolutní dno je 0,12 m — pod to nemá holý mobil nárok
+        // Koeficient klesá s dobou (GeoCore.dnoPrumeru: 2 min 0,65, 10 min 0,36, 30 min 0,22)
+        // a po všech třech otočeních se ještě sníží o 15 %. Absolutní dno je 0,12 m — pod to nemá holý mobil nárok
         // a hlásit to by byla lež (na to je rover, DGPS základna nebo kalibrace na bod).
         var bestAcc = pts.reduce(function (mn, p) { return Math.min(mn, (p.s.acc || 99)); }, 99);
         var durS = Math.max(0, ((pts[pts.length - 1].s.t || 0) - (pts[0].s.t || 0)) / 1000);
-        var kDur = 0.30 - 0.15 * Math.min(1, Math.max(0, (durS - 120) / (900 - 120)));
+        var kDur = GeoCore.dnoPrumeru(durS, 0.2);
         var kRot = (_rotStep >= 3) ? 0.85 : 1;
         var sterrFloor = Math.max(kDur * kRot * bestAcc, 0.12);
         var sterr = Math.max(sigma / Math.sqrt(neff), sterrFloor);

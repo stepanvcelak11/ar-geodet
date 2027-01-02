@@ -2,6 +2,18 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Arreglos de campo y seguridad de la cuenta",
+     "body": [
+      "<b>Este de Chequia:</b> cerca de Hodonín, Zlín u Olomouc la app a veces creía que estabas en el extranjero y no encontraba puntos ni parcelas. Arreglado en todo el país.",
+      "<b>Mapa y ventanas más fluidos</b>, la cámara se apaga de verdad al cerrarla y el mapa se completa solo tras perder la cobertura. La app ahora también avisa si no hay señal.",
+      "<b>Precisión más honesta:</b> quedarse parado mucho tiempo ya no promete más de lo que puede el GPS del móvil.",
+      "<b>Nuevo: seguridad de la cuenta.</b> En «Acerca de» cambias la contraseña, cierras la sesión de un móvil perdido y quitas el acceso con la cara.",
+      "Quien introduce el código de una empresa espera ahora el permiso del administrador. La app también está mejor protegida contra archivos y enlaces falsos."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Parcelas por número y zona catastral",

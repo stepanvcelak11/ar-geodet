@@ -213,11 +213,18 @@
     // vybírá NEJMENŠÍ box, který bod obsahuje (Lichtenštejnsko před Švýcarskem).
     function urciZemi(lat, lng) {
         if (lat == null || lng == null || !isFinite(lat) || !isFinite(lng)) return null;
+        if (_hranice && _hranice.CZ) {
+            // ČESKO MÁ PŘESNÝ OBRYS (v461, RÚIAN ČÚZK, ~70 m), ostatní země ~1 km. Do v460 o Hodonínu a dvanácti
+            // vsích u hranice rozhodl hrubý obrys Slovenska: bez úředních bodů, bez katastru, 0,8 m vedle.
+            // Uvnitř = vždy Česko. Venku drží Česko jen 300 m (kolísání GPS přímo na čáře).
+            var uvnitr = _hranice.CZ.some(function (rg) { return vPolygonu(rg, lat, lng); });
+            if (uvnitr || (_st.posledni === 'CZ' && vzdalOdObrysu(_hranice.CZ, lat, lng) < 300)) return 'CZ';
+        }
         if (_hranice) {
             // SETRVAČNOST U HRANICE: obrysy jsou zjednodušené na ~1 km a hraniční města (Český
             // Těšín, Görlitz, Komárno) leží přímo na nich. Kdo byl dosud v zemi X a je do 2,5 km
             // od jejího obrysu, zůstává v X — přepne se, až když je v sousední zemi hlouběji.
-            var pr = _hranice[_st.posledni];
+            var pr = _st.posledni === 'CZ' ? null : _hranice[_st.posledni];
             if (pr) {
                 for (var q = 0; q < pr.length; q++) if (vPolygonu(pr[q], lat, lng)) return _st.posledni;
                 if (vzdalOdObrysu(pr, lat, lng) < 2500) return _st.posledni;
@@ -234,12 +241,17 @@
         if (_hranice) {
             var nej = null, nejD = 40000;
             Object.keys(_hranice).forEach(function (k) {
+                if (k === 'CZ') return;   // o Česku už rozhodl přesný obrys
                 var z = ZEME[k]; if (z && z.bbox && !(lat >= z.bbox[0] - 0.5 && lat <= z.bbox[2] + 0.5 && lng >= z.bbox[1] - 0.7 && lng <= z.bbox[3] + 0.7)) return;
                 var d = vzdalOdObrysu(_hranice[k], lat, lng);
                 if (d < nejD) { nejD = d; nej = k; }
             });
             if (nej) return nej;
         }
+        // OBRYSY JEŠTĚ NEDORAZILY: drží se poslední země, pokud v jejím obdélníku jsem. Nejmenší obdélník do v460
+        // dával na začátku KAŽDÉHO spuštění Slovensko pro 741 českých obcí (Olomouc, Zlín, Přerov…) — body se
+        // proto vůbec nestáhly a výška byla první vteřiny o metry vedle.
+        if (!_hranice && ZEME[_st.posledni] && vBoxu(ZEME[_st.posledni], lat, lng)) return _st.posledni;
         var best = null, bestA = Infinity;
         Object.keys(ZEME).forEach(function (k) {
             var z = ZEME[k]; if (!vBoxu(z, lat, lng)) return;

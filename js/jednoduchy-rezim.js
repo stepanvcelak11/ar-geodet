@@ -1685,7 +1685,7 @@
         rozptyl = rozptyl / n;
         // výška: elipsoidická z GPS → Bpv (stejný převod jako karta bodu)
         var vyska = null;
-        if (nAlt) {
+        if (nAlt && (!window.agGeoidHotovy || agGeoidHotovy())) {
             var und = 0;
             try { if (typeof getGeoidUndulation === 'function') und = getGeoidUndulation(lat, lng) || 0; } catch (e) { swallow(e, 'dokonciMereni'); }
             vyska = (sAlt / nAlt) - und;

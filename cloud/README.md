@@ -97,15 +97,13 @@ bude nastavený `PRODEJ_IBAN` (viz níž).
 - `POST /password` `{old, password}` — změna vlastního hesla
 - `POST /usage` `{events:[{ts,t,k,proj,dev}]}` · `GET /usage?from=ts`
   (admin / vedení s oprávněním) · `DELETE /usage` (admin)
-- `POST /chat` `{txt, to?}` (max 500 znaků; `to` = id uživatele → soukromá
-  zpráva, bez `to` = všem ve firmě) · `GET /chat?after=id` — vrací veřejné
-  zprávy + soukromé pro mě/ode mě; server drží posledních ~500 zpráv na firmu
-  (vyžaduje sloupec `chat.to_uid` — u starší DB `ALTER TABLE chat ADD COLUMN to_uid TEXT;`)
+- `POST /account/odhlasit` — zneplatní všechny dosud vydané tokeny účtu, vrátí nový (v:37)
+- chat (`/chat`) a živé polohy (`/pos`) jsou od v:37 zrušené, tabulky maže cron
 - `GET /stats` (admin) — vytížení: denní počty požadavků (celé API, posledních
   14 dní, tabulka `stats`) + počty záznamů firmy; klient z toho kreslí ukazatel
   proti limitu free plánu
 - `GET /backup` (admin) — kompletní záloha firmy (účty **bez hesel**,
-  oprávnění, užívání max 20 000 záznamů, chat) jako JSON.
+  oprávnění, užívání max 20 000 záznamů) jako JSON.
   ⚠ 5. 9. 2026: otisky hesel v záloze **nejsou vůbec** — dřív si je admin stáhl
   jako obyčejný soubor a mohl je hádat mimo server, kde na něj žádná brzda
   nedosáhne. Po obnově ze zálohy si tedy lidé nastaví heslo znovu.
@@ -115,10 +113,6 @@ bude nastavený `PRODEJ_IBAN` (viz níž).
   podrobně viz `README-sync.md`
 - retence: server si při ~2 % požadavků na pozadí maže užívání starší ~12
   měsíců a denní čítače starší 60 dní
-
-**Po přidání chatu/statistik (větev feat/auth-first-firmy-grafy) je potřeba
-znovu aplikovat `schema.sql` (nové tabulky `chat` a `stats`) a znovu nasadit
-`worker.js`** — jinak appka funguje po staru a chat/vytížení ohlásí chybu.
 
 ## Prodej Pro — zapnutí krok za krokem (11. 9. 2026)
 

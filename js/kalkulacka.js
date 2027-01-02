@@ -38,7 +38,7 @@ function _cv(id) { const el = document.getElementById(id); if (!el) return null;
 function _cs(id) { const el = document.getElementById(id); return el ? el.value.trim() : ''; }
 function _fld(id, label, ph) { return `<label style="margin-top:8px;">${label}</label><input type="text" inputmode="decimal" autocomplete="off" id="${id}" placeholder="${ph || ''}">`; }
 function _ptFld(idp, label) {
-    return `<label style="margin-top:8px;">${label} <a href="#" onclick="openCalcPicker('${idp}'); return false;" style="color:var(--accent); font-size:calc(12px * var(--ag-font-scale, 1)); font-weight:600; float:right;">vybrat z bodů ▾</a></label>
+    return `<label style="margin-top:8px;">${label} <a href="#" ${AG.akce('openCalcPicker', idp)} style="color:var(--accent); font-size:calc(12px * var(--ag-font-scale, 1)); font-weight:600; float:right;">vybrat z bodů ▾</a></label>
     <div style="display:flex; gap:8px;"><input type="text" inputmode="decimal" autocomplete="off" id="${idp}-y" placeholder="Y" style="flex:1;"><input type="text" inputmode="decimal" autocomplete="off" id="${idp}-x" placeholder="X" style="flex:1;"></div>`;
 }
 function _getPt(idp, label) {
@@ -50,7 +50,9 @@ function _req(id, label) { const v = _cv(id); if (v == null) throw _kT('Vyplň: 
 function _resBox(html, col) { return `<div class="geo-highlight" style="border-left-color:${col || 'var(--accent)'}; margin-top:14px;">${html}</div>`; }
 function _row(l, v) { return `<div class="geo-data-row" style="border:none; padding:3px 0;"><span class="geo-label">${_kT(l)}</span><span class="geo-value">${v}</span></div>`; }
 function _calcErr(e) { const out = document.getElementById('calc-result'); if (out) out.innerHTML = _resBox(`<span style="color:var(--danger);">${e}</span>`, 'var(--danger)'); }
-function _saveBtnHtml(call) { return `<button class="btn btn-primary" style="margin-top:10px;" onclick="${call}"><svg class="icon"><use href="#i-plus"/></svg> Uložit jako vlastní bod</button>`; }
+let _kUloz = null;   // výsledek, který tlačítko uloží (v kalkulačce je vždy jen jeden na obrazovce)
+function _kUlozBod(el) { const r = _kUloz; if (!r) return; calcSavePoint(r.name, r.y, r.x); el.innerText = _kT('Uloženo ✓'); el.disabled = true; }
+function _saveBtnHtml(vysledek) { _kUloz = vysledek; return `<button class="btn btn-primary" style="margin-top:10px;" onclick="_kUlozBod(this)"><svg class="icon"><use href="#i-plus"/></svg> Uložit jako vlastní bod</button>`; }
 function fmtGon(g) { return gonNorm(g).toFixed(4); }
 
 // ---------- „UKAŽ POSTUP" (13. 9. 2026, hodnocení pro studenty) ----------
@@ -180,7 +182,7 @@ function showCalcHome() {
     document.getElementById('calc-back').style.display = 'none';
     document.getElementById('calc-title').innerHTML = '<svg class="icon"><use href="#i-calc"/></svg> Geodetická kalkulačka';
     const body = document.getElementById('calc-body');
-    const tile = t => `<div class="cluster-list-item" onclick="showCalcTool('${t.id}')"><div><div class="cluster-item-title">${t.name}</div><div class="cluster-item-subtitle">${t.desc}</div></div><div style="opacity:0.5;">›</div></div>`;
+    const tile = t => `<div class="cluster-list-item" ${AG.akce('showCalcTool', t.id)}><div><div class="cluster-item-title">${t.name}</div><div class="cluster-item-subtitle">${t.desc}</div></div><div style="opacity:0.5;">›</div></div>`;
     let html = '<p style="margin:0 0 10px; font-size:calc(12.5px * var(--ag-font-scale, 1)); opacity:0.75;">Výpočty v rovině S-JTSK, úhly v gonech, plně offline. Výsledky lze uložit jako vlastní body.</p>'
         + '<label class="filter-row" style="margin:0 0 6px;"><input type="checkbox" id="calc-postup-sw"' + (_postupOn() ? ' checked' : '') + ' onchange="calcPostupToggle(this.checked)"> Ukazovat postup výpočtu <small style="opacity:.7;">(vzorce a mezivýsledky pod výsledkem)</small></label>';
     CALC_GROUPS.forEach(gr => {
@@ -252,7 +254,7 @@ function calcRajon() {
                 _krok(_kT('Polární výpočet: Y<sub>P</sub> = Y<sub>S</sub> + s · sin σ, X<sub>P</sub> = X<sub>S</sub> + s · cos σ'),
                     'Y<sub>P</sub> = ' + _f2(ST.y) + ' ' + _sg(d * Math.sin(sm * GON)) + ' = ' + _f2(P.y) + '<br>X<sub>P</sub> = ' + _f2(ST.x) + ' ' + _sg(d * Math.cos(sm * GON)) + ' = ' + _f2(P.x))
             ]), _kT('Kontrola: změř délku i na orientaci a porovnej s délkou ze souřadnic (pole „Kontrolní délka").'))
-            + _saveBtnHtml("calcSavePoint(_rajonRes.name, _rajonRes.y, _rajonRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;");
+            + _saveBtnHtml(_rajonRes);
     } catch (e) { _calcErr(e); }
 }
 
@@ -282,7 +284,7 @@ function calcOrto() {
                 _krok(_kT('Kolmice k: směrník kolmice = σ<sub>AB</sub> + 100 gon (vpravo +, vlevo −)'), 'σ<sub>k</sub> = ' + fmtGon(sm + 100) + ' gon, k = ' + _sg(k) + ' m'),
                 _krok('Y<sub>P</sub> = Y<sub>1</sub> + k · sin σ<sub>k</sub>, X<sub>P</sub> = X<sub>1</sub> + k · cos σ<sub>k</sub>', 'Y<sub>P</sub> = ' + _f2(P.y) + ' · X<sub>P</sub> = ' + _f2(P.x))
             ]))
-            + _saveBtnHtml("calcSavePoint(_ortoRes.name, _ortoRes.y, _ortoRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;");
+            + _saveBtnHtml(_ortoRes);
     } catch (e) { _calcErr(e); }
 }
 
@@ -320,7 +322,7 @@ function calcProtUhel() {
                 _krok(_kT('Délka z A na P (sinová věta): s<sub>AP</sub> = s<sub>AB</sub> · sin β / sin γ'), 's<sub>AP</sub> = ' + _f3(t) + ' m'),
                 _krok(_kT('Polární výpočet z A: Y<sub>P</sub> = Y<sub>A</sub> + s<sub>AP</sub> · sin σ<sub>AP</sub>, X<sub>P</sub> = X<sub>A</sub> + s<sub>AP</sub> · cos σ<sub>AP</sub>'), 'Y<sub>P</sub> = ' + _f2(P.y) + ' · X<sub>P</sub> = ' + _f2(P.x))
             ]), _kT('Kontrola: spočítej P i z B (polárně přes σ<sub>BP</sub>) — musí vyjít totéž.'))
-            + _saveBtnHtml("calcSavePoint(_puRes.name, _puRes.y, _puRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;");
+            + _saveBtnHtml(_puRes);
     } catch (e) { _calcErr(e); }
 }
 
@@ -361,7 +363,7 @@ function calcProtDelka() {
                 _krok(_kT('Výška trojúhelníku h = √(s<sub>A</sub>² − a²)'), 'h = ' + _f3(h) + ' m'),
                 _krok(_kT(side === 'R' ? 'Pata P<sub>0</sub> polárně po σ<sub>AB</sub> o a, pak kolmice h vpravo (σ + 100)' : 'Pata P<sub>0</sub> polárně po σ<sub>AB</sub> o a, pak kolmice h vlevo (σ − 100)'), 'Y<sub>P</sub> = ' + _f2(P.y) + ' · X<sub>P</sub> = ' + _f2(P.x))
             ]))
-            + _saveBtnHtml("calcSavePoint(_pdRes.name, _pdRes.y, _pdRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;");
+            + _saveBtnHtml(_pdRes);
     } catch (e) { _calcErr(e); }
 }
 
@@ -381,7 +383,7 @@ function addVsRow() {
     const i = _vsRows++;
     const div = document.createElement('div');
     div.className = 'geo-highlight'; div.style.cssText = 'margin:8px 0; padding:10px;'; div.id = 'vs-row-' + i;
-    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Záměra {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" onclick="document.getElementById('vs-row-${i}').remove()"><svg class="icon"><use href="#i-trash"/></svg></button></div>`
+    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Záměra {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" ${AG.akce('agSmazRadek', 'vs-row-' + i)}><svg class="icon"><use href="#i-trash"/></svg></button></div>`
         + _ptFld('vs-p' + i, 'Známý bod')
         + `<div style="display:flex; gap:8px;"><div style="flex:1;">${_fld('vs-psi' + i, 'Směr [gon]', '')}</div><div style="flex:1;">${_fld('vs-d' + i, 'Vod. délka [m]', '')}</div></div>`;
     document.getElementById('vs-rows').appendChild(div);
@@ -421,7 +423,7 @@ function calcVolne() {
             + _row('Orientační posun', _kT('{g} gon (směrník = posun + čtení)', { g: fmtGon(oposun) }))
             + (m0 != null ? _row('Stř. chyba vyrovnání m₀', '±' + (m0 * 100).toFixed(1) + ' cm') : _row('Nadbytečná měření', 'žádná (2 záměry = bez kontroly)'))
             + resRows)
-            + _saveBtnHtml("calcSavePoint(_vsRes.name, _vsRes.y, _vsRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;");
+            + _saveBtnHtml(_vsRes);
     } catch (e) { _calcErr(e); }
 }
 
@@ -450,7 +452,7 @@ function addPgRow() {
     const i = _pgRows++;
     const div = document.createElement('div');
     div.className = 'geo-highlight'; div.style.cssText = 'margin:8px 0; padding:10px;'; div.id = 'pg-row-' + i;
-    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Mezilehlý bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" onclick="document.getElementById('pg-row-${i}').remove()"><svg class="icon"><use href="#i-trash"/></svg></button></div>
+    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Mezilehlý bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" ${AG.akce('agSmazRadek', 'pg-row-' + i)}><svg class="icon"><use href="#i-trash"/></svg></button></div>
         <div style="display:flex; gap:8px;"><div style="flex:1;">${_fld('pg-rd' + i, 'Délka předchozí strany [m]', '')}</div><div style="flex:1;">${_fld('pg-rw' + i, 'Vrcholový úhel [gon]', '')}</div></div>`
         + _fld('pg-rn' + i, 'Název bodu', 'PB' + (i + 1));
     document.getElementById('pg-rows').appendChild(div);
@@ -538,7 +540,7 @@ function addTcRow() {
     const i = _tcRows++;
     const div = document.createElement('div');
     div.className = 'geo-highlight'; div.style.cssText = 'margin:8px 0; padding:10px;'; div.id = 'tc-row-' + i;
-    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" onclick="document.getElementById('tc-row-${i}').remove()"><svg class="icon"><use href="#i-trash"/></svg></button></div>`
+    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" ${AG.akce('agSmazRadek', 'tc-row-' + i)}><svg class="icon"><use href="#i-trash"/></svg></button></div>`
         + _fld('tc-n' + i, 'Název', 'b' + (i + 1))
         + `<div style="display:flex; gap:8px;"><div style="flex:1;">${_fld('tc-psi' + i, 'Směr [gon]', '')}</div><div style="flex:1;">${_fld('tc-dd' + i, 'Délka [m]', '')}</div></div>
         <div style="display:flex; gap:8px;"><div style="flex:1;">${_fld('tc-zen' + i, 'Zenitový úhel [gon]', '100')}</div><div style="flex:1;">${_fld('tc-vc' + i, 'Výška cíle [m]', '')}</div></div>`;
@@ -602,7 +604,7 @@ function addNvRow() {
     const i = _nvRows++;
     const div = document.createElement('div');
     div.className = 'geo-highlight'; div.style.cssText = 'margin:8px 0; padding:10px;'; div.id = 'nv-row-' + i;
-    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Sestava {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" onclick="document.getElementById('nv-row-${i}').remove()"><svg class="icon"><use href="#i-trash"/></svg></button></div>
+    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Sestava {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" ${AG.akce('agSmazRadek', 'nv-row-' + i)}><svg class="icon"><use href="#i-trash"/></svg></button></div>
         <div style="display:flex; gap:8px;"><div style="flex:1;">${_fld('nv-b' + i, 'Čtení zpět [m]', '')}</div><div style="flex:1;">${_fld('nv-f' + i, 'Čtení vpřed [m]', '')}</div></div>`;
     document.getElementById('nv-rows').appendChild(div);
 }
@@ -670,7 +672,7 @@ function addHmRow() {
     const i = _hmRows++;
     const div = document.createElement('div');
     div.className = 'geo-highlight'; div.style.cssText = 'margin:8px 0; padding:10px;'; div.id = 'hm-row-' + i;
-    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Identický bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" onclick="document.getElementById('hm-row-${i}').remove()">✕</button></div>
+    div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;"><b style="font-size:calc(13px * var(--ag-font-scale, 1));">${_kT('Identický bod {n}', { n: i + 1 })}</b><button class="cp-btn cp-btn-delete" ${AG.akce('agSmazRadek', 'hm-row-' + i)}>✕</button></div>
         <label style="margin-top:6px;">Místní y, x</label>
         <div style="display:flex; gap:8px;"><input type="text" inputmode="decimal" autocomplete="off" id="hm-l${i}-y" placeholder="y" style="flex:1;"><input type="text" inputmode="decimal" autocomplete="off" id="hm-l${i}-x" placeholder="x" style="flex:1;"></div>`
         + _ptFld('hm-g' + i, 'S-JTSK Y, X');
@@ -725,7 +727,7 @@ function calcHelmert() {
             + (m0 != null ? _row('Stř. chyba transformace m₀', '±' + (m0 * 100).toFixed(1) + ' cm') : _row('Nadbytečná měření', 'žádná (2 body = bez kontroly)'))
             + resRows + (out ? '<hr style="border-color:rgba(255,255,255,0.12); margin:8px 0;">' + out : ''))
             + _postupHtml(kroky, _kT('Měřítko q blízké 1 a malé opravy = identické body sedí. Velká oprava na jednom bodě = špatně určený nebo přehozený bod.'))
-            + (_hmRes ? _saveBtnHtml("calcSavePoint(_hmRes.name, _hmRes.y, _hmRes.x); this.innerText=_kT('Uloženo ✓'); this.disabled=true;") : '');
+            + (_hmRes ? _saveBtnHtml(_hmRes) : '');
     } catch (e) { _calcErr(e); }
 }
 
@@ -740,7 +742,8 @@ let _sciHist = [];
 
 function renderCalc_sci(body) {
     _sciTokens = []; _sciJustEval = false; _sciError = false;
-    const k = (call, label, cls) => `<button class="sci-key${cls ? ' ' + cls : ''}" onclick="${call}">${label}</button>`;
+    const kPrikaz = call => { const m = /^(\w+)\((?:'(.*)')?\)$/.exec(call); return m[2] == null ? AG.akce(m[1]) : AG.akce(m[1], m[2]); };
+    const k = (call, label, cls) => `<button class="sci-key${cls ? ' ' + cls : ''}" ${kPrikaz(call)}>${label}</button>`;
     body.innerHTML = `
         <div class="sci-angle" id="sci-angle">
             <button data-m="deg" onclick="sciSetAngle('deg')">stupně °</button>
@@ -893,7 +896,7 @@ function _sciHistRender() {
     const el = document.getElementById('sci-hist'); if (!el) return;
     if (!_sciHist.length) { el.innerHTML = ''; el.style.display = 'none'; return; }
     el.style.display = 'flex';
-    el.innerHTML = _sciHist.map(v => `<button class="sci-hchip" onclick="sciRecall('${v}')">${v}</button>`).join('');
+    el.innerHTML = _sciHist.map(v => `<button class="sci-hchip" ${AG.akce('sciRecall', v)}>${v}</button>`).join('');
 }
 function sciRecall(v) {
     _sciAfterEval(false);
@@ -1048,9 +1051,9 @@ function renderPointDoc(id) {
         if (photos.length) {
             h += '<div class="pd-thumbs">';
             photos.forEach((src, i) => {
-                h += `<div class="pd-thumb"><img src="${src}" onclick="viewPhotoFull('${id}',${i})">`
-                    + `<button class="pd-th-edit" onclick="editPhoto('${id}',${i})" title="Šipka"><svg class="icon"><use href="#i-edit"/></svg></button>`
-                    + `<button class="pd-th-del" onclick="removePointPhoto('${id}',${i})" title="Odebrat">✕</button></div>`;
+                h += `<div class="pd-thumb"><img src="${src}" ${AG.akce('viewPhotoFull', id, i)}>`
+                    + `<button class="pd-th-edit" ${AG.akce('editPhoto', id, i)} title="Šipka"><svg class="icon"><use href="#i-edit"/></svg></button>`
+                    + `<button class="pd-th-del" ${AG.akce('removePointPhoto', id, i)} title="Odebrat">✕</button></div>`;
             });
             h += '</div>';
         }

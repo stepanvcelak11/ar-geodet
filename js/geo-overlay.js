@@ -344,7 +344,7 @@
             + '<button class="btn btn-secondary" id="aggo-add"><svg class="icon"><use href="#i-plus"/></svg> Přidat vlícovací bod (z obrázku)</button>'
             + '<div id="aggo-worlded" style="display:none;"></div>'
             + '<div style="display:flex;align-items:center;gap:10px;margin-top:14px;"><span style="font-size:calc(13px * var(--ag-font-scale, 1));">Průhlednost</span>'
-            + '<input type="range" id="aggo-op" min="10" max="100" step="5" value="70" style="flex:1;"></div>'
+            + '<input type="range" id="aggo-op" aria-label="Průhlednost" min="10" max="100" step="5" value="70" style="flex:1;"></div>'
             + '<label class="filter-row" style="margin-top:8px;"><input type="checkbox" id="aggo-vis" checked> Zobrazit podklad na mapě</label>'
             + '<div style="display:flex;gap:8px;margin-top:8px;">'
             + '<button class="btn btn-secondary" id="aggo-fit" style="flex:1;margin:0;">Přizpůsobit pohled</button>'

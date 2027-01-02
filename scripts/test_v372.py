@@ -140,8 +140,8 @@ async def beh(url):
         ok('T2 detail GPS: tip vede do Nastavení → Zakázka a data', any('Nastavení → Zakázka a data' in t for t in vis) or not any('Uložit pro offline' in t for t in vis), [t for t in vis if 'offline' in t][:3])
         await page.evaluate("() => window.AGStatusBar && AGStatusBar.close()")
         # úspěšná cizí odpověď → chodi
-        await page.route('https://spojeni.test/**', lambda route, req: asyncio.ensure_future(route.fulfill(status=200, content_type='text/plain', body='ok', headers={'Access-Control-Allow-Origin': '*'})))
-        await page.evaluate("() => fetch('https://spojeni.test/ping').then(r => r.text()).catch(() => null)")
+        await page.route('https://photon.komoot.io/**', lambda route, req: asyncio.ensure_future(route.fulfill(status=200, content_type='text/plain', body='ok', headers={'Access-Control-Allow-Origin': '*'})))
+        await page.evaluate("() => fetch('https://photon.komoot.io/ping').then(r => r.text()).catch(() => null)")
         await page.wait_for_timeout(600)
         sp2 = await page.evaluate("() => window.AGSpojeni ? AGSpojeni.stav() : null")
         ok('T5 AGSpojeni: po úspěšné odpovědi „chodi“', sp2 and sp2['k'] == 'chodi', sp2)

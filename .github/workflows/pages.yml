@@ -116,6 +116,7 @@ jobs:
           npm run build -- --apply
           python scripts/gen_sw_assets.py
           python scripts/vydani.py --pro --po
+          python scripts/gen_csp.py
           node scripts/minify-lazy.mjs
           node scripts/obfuscate.mjs
 
@@ -156,6 +157,7 @@ jobs:
           npm run build -- --apply
           python scripts/gen_sw_assets.py
           python scripts/vydani.py --zaklad --po
+          python scripts/gen_csp.py
           node scripts/minify-lazy.mjs
           node scripts/obfuscate.mjs
 

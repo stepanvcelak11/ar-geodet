@@ -180,6 +180,24 @@ def dp(points, tol):
     return [points[0], points[-1]]
 
 
+def obrys_cz():
+    """Česko přesně (v461): RÚIAN ČÚZK, vrstva Stát, zjednodušené na ~70 m. js/sour-zeme.js na tu přesnost
+    spoléhá (uvnitř = vždy Česko) — s Natural Earth (~1 km) vycházel Hodonín na Slovensko."""
+    import urllib.request
+    u = ('https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/19/query?where=1%3D1&returnGeometry=true'
+         '&outSR=4326&geometryPrecision=5&maxAllowableOffset=0.0008&f=json')
+    d = json.load(urllib.request.urlopen(u, timeout=90))
+    out = []
+    for ring in d['features'][0]['geometry']['rings']:
+        r = []
+        for x, y in ring:
+            p = [round(x, 4), round(y, 4)]
+            if not r or r[-1] != p:
+                r.append(p)
+        out.append(r)
+    return out
+
+
 def hranice():
     d = json.load(open(os.path.join(SRC, 'ne50.json'), encoding='utf-8'))
     out = {}
@@ -210,6 +228,9 @@ def hranice():
             rings.append([[q[0], q[1]] for q in ring])
         if rings:
             out[iso] = rings
+    cz = obrys_cz()
+    if cz:
+        out['CZ'] = cz
     chybi = [z for z in ZEME if z not in out]
     path = os.path.join(ROOT, 'data', 'zeme-hranice.json')
     s = json.dumps(out, separators=(',', ':'))

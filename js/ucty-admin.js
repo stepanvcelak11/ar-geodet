@@ -551,7 +551,7 @@
                         // TÝŽ VZOR jako u seznamů (CLOUD_TXT): 401 není „nefunguje server",
                         // ale „tenhle telefon nemá přístup" — a musí k tomu být tlačítko.
                         el.innerHTML = r.status === 404
-                            ? '<span style="color:#d4a02c;">⚠ Server běží na <b>staré verzi</b> — vytížení, chat i záloha začnou fungovat až po nasazení nového <b>cloud/worker.js</b> (Cloudflare dashboard → ar-geodet-api → Edit code; návod v cloud/README.md).</span>'
+                            ? '<span style="color:#d4a02c;">⚠ Server běží na <b>staré verzi</b> — vytížení i záloha začnou fungovat až po nasazení nového <b>cloud/worker.js</b> (Cloudflare dashboard → ar-geodet-api → Edit code; návod v cloud/README.md).</span>'
                             : (cloudNoteHtml(cloudDuvod(r)) || T('Vytížení se nepodařilo načíst (chyba {s}).', { s: r.status }));
                         wireCloudNote(el, function () { renderPrehled(body); });
                         return;
@@ -936,6 +936,8 @@
             var odesel = !!us.odesel;
             // ⚠ „nikdy nepřihlášen" se pozná jen v cloudu a jen když server časy zná
             var ceka = cloud && casy && !us.lastLogin && !blocked;
+            // přihlásil se pozvacím kódem a čeká, až ho správce pustí (server v:37 vpouští až po povolení)
+            var zada = cloud && casy && !us.lastLogin && blocked;
             var kdy = (cloud && casy && us.lastLogin) ? ' · ' + relTxt(us.lastLogin) : '';
             return '<div class="agfa-urow' + (odesel ? ' blocked' : (blocked ? ' blocked' : (ceka ? ' wait' : ''))) + '" data-id="' + esc(us.id) + '">' +
                 '<div class="agfa-uid">' +
@@ -945,9 +947,9 @@
                 '    <span class="agfa-usub">' + roleTxt(us.role) + (!cloud && us.noPin ? ' · ' + T('bez PINu') : '') +
                 (me && me.id === us.id ? ' · ' + T('to jsi ty') : '') +
                 (odesel ? ' · ' + T('odešel {kdy}, zůstal mu archiv jen ke čtení', { kdy: relTxt(us.odesel) })
-                    : (blocked ? ' · ' + T('nemůže se přihlásit') : (ceka ? ' · ' + T('účet čeká, nikdo se s ním nepřihlásil') : kdy))) + '</span></span>' +
+                    : (blocked ? ' · ' + (zada ? T('chce do firmy, pustíš ho tlačítkem Povolit') : T('nemůže se přihlásit')) : (ceka ? ' · ' + T('účet čeká, nikdo se s ním nepřihlásil') : kdy))) + '</span></span>' +
                 (odesel ? '<span class="agfa-chip c-block">Odešel</span>'
-                    : (blocked ? '<span class="agfa-chip c-block">Zablokován</span>'
+                    : (blocked ? (zada ? '<span class="agfa-chip c-wait">Čeká na povolení</span>' : '<span class="agfa-chip c-block">Zablokován</span>')
                         : (ceka ? '<span class="agfa-chip c-wait">Nepřevzato</span>'
                             : '<span class="agfa-chip' + chipCls + '">' + roleTxt(us.role) + '</span>'))) +
                 '</div>' +
@@ -1230,20 +1232,14 @@
         return r.join('\n');
     }
     // návrh hesla pro nový účet — vyslovitelné, ale ne uhádnutelné
-    var INV_SLAB = ['bo', 'da', 'ka', 'le', 'mi', 'ne', 'pa', 'ro', 'se', 'ta', 'vi', 'zu'];
+    // v461: 12 slabik × 3 + dvě číslice bylo jen 155 520 možností; teď přes 10^13 (slabika = souhláska + samohláska)
+    var INV_SOUHL = 'bdhjkmnprstvz', INV_SAMO = 'aeiou', INV_CIS = '23456789';
     function suggestPass() {
-        var out = '', i, n;
-        for (i = 0; i < 3; i++) {
-            n = Math.floor(Math.random() * INV_SLAB.length);
-            try {
-                if (window.crypto && crypto.getRandomValues) {
-                    var a = new Uint32Array(1); crypto.getRandomValues(a);
-                    n = a[0] % INV_SLAB.length;
-                }
-            } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty-admin:suggestPass'); }
-            out += INV_SLAB[n];
-        }
-        return out + String(10 + Math.floor(Math.random() * 90));
+        var a = new Uint32Array(18), k = 0, out = '', i;
+        crypto.getRandomValues(a);
+        var z = function (s) { return s.charAt(a[k++] % s.length); };
+        for (i = 0; i < 6; i++) out += (i === 3 ? '-' : '') + z(INV_SOUHL) + z(INV_SAMO);
+        return out + '-' + z(INV_CIS) + z(INV_CIS) + z(INV_CIS);
     }
 
     function showInvite(body, us, f, u, pass) {
@@ -2149,9 +2145,7 @@
                 (cols.length > 1 ? '<div class="agc-wrap">' + svgCols(cols, { h: 90 }) + '</div>' : '') +
                 'Počítají se všechny požadavky na API (všechny firmy na serveru) včetně technických preflightů prohlížeče. ' +
                 'Přes ~80 % denně = čas zvážit placený plán.' +
-                '<br>Uloženo pro tuto firmu: užívání <b>' + (rows.usage != null ? rows.usage.toLocaleString('cs-CZ') : '?') + '</b> záznamů · chat <b>' +
-                (rows.chat != null ? rows.chat : '?') + '</b> zpráv · uživatelů <b>' + (rows.users != null ? rows.users : '?') + '</b>' +
-                (rows.firms != null ? ' · firem na serveru celkem <b>' + rows.firms + '</b>' : '');
+                '<br>Uloženo pro tuto firmu: užívání <b>' + (rows.usage != null ? rows.usage.toLocaleString('cs-CZ') : '?') + '</b> záznamů · uživatelů <b>' + (rows.users != null ? rows.users : '?') + '</b>';
         });
 
         var nameInp = body.querySelector('#agfa-f-name');

@@ -147,10 +147,10 @@ class Server:
                              {'id': 'a4', 'name': 'Jana V.', 'code': 'J1', 'created': NOW - 12 * DEN, 'ver': 'v303', 'bod': NOW - 12 * DEN, 'den3': False, 'hodnoceni': 0}]}
         elif path == '/owner/kapacita':
             data = {'dnes': den(0), 'dotazyDnes': 2340, 'dotazy30': 60000, 'limitDen': 100000, 'bajty': 38 * 1048576, 'odhad': True, 'limitBajty': 500 * 1048576,
-                    'tab': {'usage': 240000, 'errors': 3000, 'sync_points': 12000, 'accounts': 40, 'users': 60, 'firms': 8, 'feedback': 30, 'owner_log': 200, 'vzkazy': 10, 'guard': 5, 'pos': 100, 'stats': 90, 'jobs': 50, 'orders': 3},
+                    'tab': {'usage': 240000, 'errors': 3000, 'sync_points': 12000, 'accounts': 40, 'users': 60, 'firms': 8, 'feedback': 30, 'owner_log': 200, 'vzkazy': 10, 'guard': 5, 'stats': 90, 'jobs': 50, 'orders': 3},
                     'rust30': {'usage': 30000, 'errors': 400, 'body': 1200}}
         elif path == '/owner/uklid' and req.method == 'GET':
-            data = {'dni': 90, 'nahled': {'usage': 777, 'errors': 12, 'pos': 100, 'guard': 5, 'ucty': 0}}
+            data = {'dni': 90, 'nahled': {'usage': 777, 'errors': 12, 'guard': 5, 'ucty': 0}}
         elif path == '/owner/uklid' and req.method == 'POST':
             b = json.loads(req.post_data or '{}')
             data = {'ok': True, 'hotovo': dict((k, 777 if k == 'usage' else 1) for k in b.get('co', [])), 'dni': b.get('dni')}
