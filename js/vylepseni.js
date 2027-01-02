@@ -694,7 +694,6 @@
             '<button class="prn" onclick="window.print()">' + T('Tisk / Uložit PDF') + '</button>' +
             '<div class="note">' + T('Orientační pomůcka, ne měřicí přístroj. Zaznamenaná „přesnost" je odhad z GPS telefonu — ten má systematickou chybu ~5–15 m, kterou průměrování neodstraní. Body v terénu ověřte.') + '</div>' +
             cards +
-            '<script>window.onload=function(){setTimeout(function(){try{window.print()}catch (e) {}},500)}<\/script>' +
             '</body></html>';
     }
 
@@ -716,6 +715,7 @@
             if (!w) { agAlert({ title: 'Okno blokováno', message: 'Povol vyskakovací okna a zkus to znovu — protokol se otevře jako tisknutelná stránka.' }); return; }
             const html = buildProtocolHtml(proj, rows);
             w.document.open(); w.document.write(html); w.document.close();
+            setTimeout(function () { try { w.print(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'vylepseni:tisk'); } }, 600);   // tiskne appka, ne skript uvnitř okna (v461)
         });
     };
 

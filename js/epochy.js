@@ -484,7 +484,7 @@
         ensureTesseract()
             .then(function () { return _loadImageFromFile(file); })
             .then(function (img) {
-                return Tesseract.createWorker('eng', 1).then(function (w) {
+                return Tesseract.createWorker('eng', 1, AG.ocrCesty()).then(function (w) {
                     worker = w;
                     return worker.setParameters({ tessedit_char_whitelist: '0123456789.,;:=-/YXZyxz ', preserve_interword_spaces: '1', tessedit_pageseg_mode: '6' })
                         .then(function () { return worker.recognize(_prepForOcr(img, 2000, false)); })

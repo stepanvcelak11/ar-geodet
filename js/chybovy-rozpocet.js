@@ -189,7 +189,7 @@
         var r = rozpocet(_stav.gps, _stav.kompas, _stav.d);
         var z = _stav.zdroj;
         var gpsZdroj = z.prumer ? t('stř. chyba průměru z Přesné GPS') : (z.gps ? t('přesnost z GPS čipu (68 %)') : t('GPS zatím nemá fix — odhad'));
-        var dZdroj = z.dNazev ? (t('nejbližší bod') + ' ' + z.dNazev) : t('žádný bod v okolí — zvol vzdálenost');
+        var dZdroj = z.dNazev ? (t('nejbližší bod') + ' ' + AG.esc(z.dNazev)) : t('žádný bod v okolí — zvol vzdálenost');
         var tip;
         if (r.napric > r.gps) tip = t('Největší kus chyby dělá kompas. Srovnej sever podle známého bodu (±1°) — na') + ' ' + num(r.d, 0) + ' m ' + t('to sníží chybu napříč na') + ' ±' + num(r.d * Math.sin(1 * DEG)) + ' m.';
         else if (r.gps > 2) tip = t('Největší kus chyby dělá GPS. Zapni Přesnou GPS (průměrování s otočením) a počkej na volnou oblohu — nebo se k bodu přibliž a najdi ho očima.');

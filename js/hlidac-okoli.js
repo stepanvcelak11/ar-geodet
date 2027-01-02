@@ -69,8 +69,8 @@
             var r = L.polygon(prekazkaRings(p)[0].map(function (q) { return [q.lat, q.lng]; }), { color: d.col, weight: 3, dashArray: '8,5', fillColor: d.col, fillOpacity: 0.28, interactive: true, bubblingMouseEvents: false });
             r.bindTooltip('<i style="background:' + d.col + '">' + d.zn + '</i>' + esc(nazevT(p.nazev)), { permanent: true, direction: 'center', className: 'ag-prek-tip' });
             r.bindPopup('<b>' + esc(nazevT(p.nazev)) + '</b><br><small>' + T(d.n) + ' · ' + sir.toFixed(0) + ' × ' + vys.toFixed(0) + ' m · ' + T('ruční překážka: trasa terénem ji obchází, hlídač před ní varuje, stíní GPS jako 3 m') + '</small><br>'
-                + '<button type="button" class="btn btn-secondary" style="margin-top:6px" onclick="AGOkoli.prejmenuj(' + i + ')">' + T('Přejmenovat') + '</button> '
-                + '<button type="button" class="btn btn-secondary" style="margin-top:6px" onclick="AGOkoli.smazPrekazku(' + i + ')">' + T('Smazat') + '</button>');
+                + '<button type="button" class="btn btn-secondary" style="margin-top:6px" ' + AG.akce('AGOkoli.prejmenuj', i) + '>' + T('Přejmenovat') + '</button> '
+                + '<button type="button" class="btn btn-secondary" style="margin-top:6px" ' + AG.akce('AGOkoli.smazPrekazku', i) + '>' + T('Smazat') + '</button>');
             r.addTo(_grp);
         });
     }

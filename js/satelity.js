@@ -22,6 +22,7 @@ let tleFetchedAt = null;     // ms epoch
 let satObs = [];             // posledni spocitane { name, short, sys, col, az, el, rising }
 let satARenabled = false;
 let satTimeOffsetMin = 0;
+function satPosunCasu(v) { satTimeOffsetMin = parseInt(v) || 0; document.getElementById('sat-time-val').innerText = satTimeOffsetMin ? ('za ' + satTimeOffsetMin + ' min') : 'nyní'; updateSatObs(); renderSatModalStats(); }
 let _satTimer = null;
 let _satElems = {};          // name -> DOM element v AR overlayi
 
@@ -212,7 +213,7 @@ function ensureSatModal() {
             <div class="modal-body">
                 <label class="filter-row" style="font-size:calc(14px * var(--ag-font-scale, 1));"><input type="checkbox" id="sat-ar-toggle" onchange="satARenabled = this.checked; if(satARenabled) _ensureSatTimer(); else hideSatAR();"> Zobrazit satelity v AR kameře</label>
                 <label style="margin-top:12px;">Předpověď: <span id="sat-time-val" style="color:var(--accent);">nyní</span></label>
-                <input type="range" id="sat-time" min="0" max="180" step="5" value="0" oninput="satTimeOffsetMin = parseInt(this.value); document.getElementById('sat-time-val').innerText = satTimeOffsetMin ? ('za ' + satTimeOffsetMin + ' min') : 'nyní'; updateSatObs(); renderSatModalStats();">
+                <input type="range" id="sat-time" min="0" max="180" step="5" value="0" oninput="satPosunCasu(this.value)">
                 <div id="sat-stats" style="margin-top:10px;"></div>
                 <button class="btn btn-blue" style="margin-top:12px;" onclick="findBestSatTime()"><svg class="icon"><use href="#i-crosshair"/></svg> Najít nejlepší konstelaci (3 h)</button>
                 <div id="sat-best" style="font-size:calc(13px * var(--ag-font-scale, 1)); margin-top:8px;"></div>

@@ -2392,7 +2392,7 @@
             enterApp();
             // nabídka Face ID: jen když chce zůstat přihlášený, telefon to umí,
             // ještě to nemá zapnuté a neodmítl to nedávno
-            if (kind !== 'bio' && keepOn() && bioAskDue(u.id)) setTimeout(function () { offerBio(u); }, 700);
+            if (kind !== 'bio' && !u.noPin && keepOn() && bioAskDue(u.id)) setTimeout(function () { offerBio(u); }, 700);
         }
         // odpočet zámku: dokud běží, je pole i tlačítko vypnuté a v chybové řádce
         // tiká, za jak dlouho to půjde zkusit znovu
@@ -2701,7 +2701,9 @@
         ov.querySelector('#agg-forgot').onclick = function () { showObnova(ov.querySelector('#agg-code').value || ''); };
 
         var errEl = ov.querySelector('#agg-err');
-        var gateApi = DEFAULT_API;   // QR od admina může nést i vlastní adresu API
+        // ⚠ ADRESA SERVERU SE Z QR NEBERE (v461). Podvržený QR „od admina“ nesl cizí adresu, appka ji mlčky vzala
+        //   a jméno s heslem odešlo tam. Server je jeden a je napsaný tady v kódu.
+        var gateApi = DEFAULT_API;
         ov.addEventListener('click', function (e) {
             var pb = e.target.closest ? e.target.closest('.agg-prof') : null;
             if (pb) { switchProfile(pb.getAttribute('data-key')); return; }
@@ -2737,7 +2739,6 @@
                 ov.querySelector('#agg-code').value = d.code;
                 ov.querySelector('#agg-name').value = d.name;
                 srovnejPole();       // QR nese kód FIRMY → jméno se musí odkrýt
-                if (d.api) gateApi = d.api;
                 errEl.textContent = '';
                 setTimeout(function () { try { ov.querySelector('#agg-pass').focus(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:onclick'); } }, 50);
             });

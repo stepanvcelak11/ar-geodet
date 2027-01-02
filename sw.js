@@ -381,16 +381,14 @@ function isDict(url) { return isLangData(url) || url.includes('/data/egm2008') |
 // kopie do DICT_CACHE (GitHub Pages vrací 304, když se soubor nezměnil). Projeví se od dalšího startu.
 function isLangData(url) { return /\/data\/(jazyky|navody|predpisy|ulohy|co-je-noveho|zpravodaj)-[a-z]{2}\.json/.test(url); }
 
-// Knihovny z CDN. Zamerne se matchuje CELA DOMENA, ne jen *.js: z jsdelivr se
-// tahaji i pisma pro jspdf a wasm/jazykova data pro tesseract — kdyby spadly do
-// SHELL_CACHE, prvni bump verze by je smazal a PDF protokol by v terenu skoncil
-// na pulce.
-function isLib(url) { return url.includes('cdn.jsdelivr.net') || url.includes('protomaps.github.io/basemaps-assets'); }   // + písma vektorové mapy (glyfy)
+// Od v461 se zadna knihovna netaha z ciziho serveru (cdn.jsdelivr.net): PDF, cteni fotek i jejich
+// data lezi v js/lib a fonts. Kdo by ovladl cizi server, dostal by jinak svuj kod primo do appky.
+function isLib(url) { return url.includes('protomaps.github.io/basemaps-assets'); }   // + písma vektorové mapy (glyfy)
 // VLASTNÍ KNIHOVNY S VERZÍ V NÁZVU (14. 10. 2026, hlášení z terénu: „nelze načíst js/lib/maplibre-gl-5.24.0.js"):
 // MapLibre (~1 MB) a spol. se stahují až při zapnutí vektorové mapy, v předcache nejsou — a běhová větev
 // je ukládala do VERZOVANÉ SHELL_CACHE, kterou každá aktualizace smaže. Po aktualizaci bez signálu pak
 // vektorová mapa nešla. Verze je v názvu souboru, obsah pod týmž jménem se nemění → stabilní LIB_CACHE.
-function isOwnLib(url) { return url.includes('/js/lib/') && /-\d+\.\d+[\d.]*(\.min)?\.(js|css)(\?|$)/.test(url); }
+function isOwnLib(url) { return (url.includes('/js/lib/') && /-\d+\.\d+[\d.]*(\.min)?\.(js|css)(\?|$)/.test(url)) || url.includes('/js/lib/ocr-') || url.includes('/fonts/DejaVuSans-'); }
 
 // Mapove dlazdice (OSM, CUZK WMS) ukladame do TILE_CACHE, aby prezily update kodu.
 function isTile(url) {

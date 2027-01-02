@@ -183,7 +183,7 @@
                                 if (code.data.indexOf('AGF1\n') === 0) {
                                     var c = code.data.split('\n')[1].split('\t');
                                     stop();
-                                    done({ code: (c[0] || '').toUpperCase(), name: c[1] || '', api: c[2] || '' });
+                                    done({ code: (c[0] || '').toUpperCase(), name: c[1] || '' });   // třetí pole (adresa) se schválně nečte
                                     return;
                                 }
                                 st.textContent = 'Tohle není přihlašovací QR QTRIG.';

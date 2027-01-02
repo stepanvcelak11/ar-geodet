@@ -272,7 +272,7 @@
         _design.points.forEach(function (q) {
             if (!layerOn(q.layer)) return;
             L.circleMarker([q.lat, q.lng], { radius: 5, color: '#fff', weight: 1.5, fillColor: barvaVrstvy(q.layer, null) === COLORS.line ? COLORS.point : barvaVrstvy(q.layer, null), fillOpacity: 1, interactive: true })
-                .bindTooltip('#' + q.name, { direction: 'top' }).addTo(g);
+                .bindTooltip('#' + AG.esc(q.name), { direction: 'top' }).addTo(g);
         });
         _design.texts.forEach(function (t) {
             if (!layerOn(t.layer) || !t.text) return;

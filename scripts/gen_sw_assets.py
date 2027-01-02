@@ -30,6 +30,9 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gen_csp
+
 ROOT = Path(__file__).resolve().parent.parent
 SW_PATH = ROOT / 'sw.js'
 INDEX_PATH = ROOT / 'index.html'
@@ -446,7 +449,7 @@ def run_check():
         return 1
     print('OK: sw.js ASSETS_TO_CACHE (%d polozek) i verze v%d jsou konzistentni.'
           % (len(current), version))
-    return 0
+    return gen_csp.hlavni(check=True)
 
 
 # ---------------------------------------------------------------------------
@@ -478,7 +481,7 @@ def run_write(bump):
     write_text(INDEX_PATH, html_text, html_eol)
     print('Zapsano: sw.js (%d polozek, v%d) + index.html (?v=%d).'
           % (len(assets), version, version))
-    return 0
+    return gen_csp.hlavni()   # pravidlo zabezpeceni (adresy a prikazy tlacitek) se sbira ze stejnych souboru
 
 
 def main():

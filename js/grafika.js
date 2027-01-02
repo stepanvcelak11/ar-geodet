@@ -540,7 +540,14 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         // `ideal` (ne `exact`) = kdyz kamera takovy rezim nema, vybere nejblizsi a NEselze.
         // Kdyby nekdo chtel puvodni chovani, staci CAM_VIDEO vyprazdnit na {}.
         const CAM_VIDEO = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } };
-        function startCameraAndCompass(forceRestart = false) { startCompass(); if (cameraStarted && !forceRestart) return; cameraStarted = true; if (currentVideoStream) { currentVideoStream.getTracks().forEach(track => track.stop()); } const camId = document.getElementById('s-camera-select') ? document.getElementById('s-camera-select').value : null; const videoConstraints = Object.assign({}, (window.AGLite && AGLite.lite && AGLite.camVideo) ? AGLite.camVideo : CAM_VIDEO, camId ? { deviceId: { exact: camId } } : { facingMode: "environment" }); /* SLABŠÍ TELEFON: 480p @ 15–20 fps */ navigator.mediaDevices.getUserMedia({ video: videoConstraints }).then(stream => { currentVideoStream = stream; const videoElement = document.getElementById('camera-feed'); videoElement.srcObject = stream; videoElement.style.display = "block"; }).catch(err => { handleCameraError(err); }); }
+        function startCameraAndCompass(forceRestart = false) { startCompass(); if (cameraStarted && !forceRestart) return; cameraStarted = true; const _cislo = window._agKamCislo = (window._agKamCislo || 0) + 1; if (currentVideoStream) { currentVideoStream.getTracks().forEach(track => track.stop()); } const camId = document.getElementById('s-camera-select') ? document.getElementById('s-camera-select').value : null; const videoConstraints = Object.assign({}, (window.AGLite && AGLite.lite && AGLite.camVideo) ? AGLite.camVideo : CAM_VIDEO, camId ? { deviceId: { exact: camId } } : { facingMode: "environment" }); /* SLABŠÍ TELEFON: 480p @ 15–20 fps */ navigator.mediaDevices.getUserMedia({ video: videoConstraints }).then(stream => {
+            // POZDNÍ OBRAZ SE ZAHODÍ (v461): kamera se rozbíhá i vteřinu. Kdo mezitím přepnul na mapu, nechal ji
+            // běžet na pozadí, dokud appku nezavřel; rychlé přepnutí tam a zpátky spustilo kamery dvě.
+            if (_cislo !== window._agKamCislo || viewMode === 'map') { stream.getTracks().forEach(t => t.stop()); return; }
+            currentVideoStream = stream; const videoElement = document.getElementById('camera-feed'); videoElement.srcObject = stream; videoElement.style.display = "block";
+            const tr = stream.getVideoTracks()[0];   // obraz ukončil systém (jiná appka, přehřátí) → zkusit znovu
+            if (tr) tr.addEventListener('ended', () => { setTimeout(() => { if (currentVideoStream === stream && !document.hidden) ensureCameraAlive(false); }, 1500); });
+        }).catch(err => { handleCameraError(err); }); }
         // Kamera selhala (typicky omylem zamítnuté oprávnění): místo surového alertu s technickou
         // hláškou řekni co dělat a přepni do Mapy, ať se dá pracovat dál (AR bez kamery = černá obrazovka).
         function handleCameraError(err) {
@@ -572,7 +579,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             else agInfo(msg.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''));
         }
         // Uspani kamery (uspora baterie / rezim mapy): zastavi stopu a vynuluje stav, aby sla znovu nahodit.
-        function stopCameraStream() { try { if (currentVideoStream) { currentVideoStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } }); } } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } currentVideoStream = null; cameraStarted = false; const v = document.getElementById('camera-feed'); if (v) { try { v.srcObject = null; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } } }
+        function stopCameraStream() { window._agKamCislo = (window._agKamCislo || 0) + 1; try { if (currentVideoStream) { currentVideoStream.getTracks().forEach(t => { try { t.stop(); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } }); } } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } currentVideoStream = null; cameraStarted = false; const v = document.getElementById('camera-feed'); if (v) { try { v.srcObject = null; } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:stopCameraStream'); } } }
 
         // Po navratu do appky (napr. z otevreneho Katastru) prohlizec casto ukonci kamerovy
         // stream -> cerna obrazovka. Pokud je track mrtvy, kameru automaticky restartujeme.
@@ -1869,7 +1876,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 const d = getDistance(A.lat, A.lng, B.lat, B.lng);
                 const an = _escHtml(lineEndName(ln.aId, ln.aName)), bn = _escHtml(lineEndName(ln.bId, ln.bName));
                 const item = document.createElement('div'); item.className = 'cp-item';
-                item.innerHTML = `<div class="cp-title" style="color:var(--warning,#fbbf24);">#${an} \u2194 #${bn}</div><div class="cp-coords">${TT('Délka: {d} m', { d: d.toFixed(1).replace('.', ',') })}</div><div class="cp-actions"><button class="cp-btn cp-btn-delete" onclick="deleteLineFromList('${ln.id}')"><svg class="icon"><use href="#i-trash"/></svg></button></div>`;
+                item.innerHTML = `<div class="cp-title" style="color:var(--warning,#fbbf24);">#${an} \u2194 #${bn}</div><div class="cp-coords">${TT('Délka: {d} m', { d: d.toFixed(1).replace('.', ',') })}</div><div class="cp-actions"><button class="cp-btn cp-btn-delete" ${AG.akce('deleteLineFromList', String(ln.id))}><svg class="icon"><use href="#i-trash"/></svg></button></div>`;
                 box.appendChild(item);
             });
             det.appendChild(box);
@@ -3150,7 +3157,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
             const q = (document.getElementById('dict-search').value || '').trim().toLowerCase();
             const match = (e) => !q || e.t.toLowerCase().includes(q) || e.d.toLowerCase().includes(q);
             let html = '';
-            getCustomDict().forEach((e, i) => { if (!match(e)) return; html += '<div class="dict-item custom"><div><div class="dict-term">' + _escHtml(e.t) + '</div><div class="dict-def">' + _escHtml(e.d) + '</div></div><button class="dict-del" onclick="deleteDictEntry(' + i + ')" aria-label="Smazat pojem"><svg class="icon"><use href="#i-trash"/></svg></button></div>'; });
+            getCustomDict().forEach((e, i) => { if (!match(e)) return; html += '<div class="dict-item custom"><div><div class="dict-term">' + _escHtml(e.t) + '</div><div class="dict-def">' + _escHtml(e.d) + '</div></div><button class="dict-del" ' + AG.akce('deleteDictEntry', i) + ' aria-label="Smazat pojem"><svg class="icon"><use href="#i-trash"/></svg></button></div>'; });
             GEO_DICT.forEach(e => { if (!match(e)) return; html += '<div class="dict-item"><div class="dict-term">' + _escHtml(e.t) + '</div><div class="dict-def">' + _escHtml(e.d) + '</div></div>'; });
             listDiv.innerHTML = html || '<p style="text-align:center; opacity:0.7;">Nic nenalezeno.</p>';
         }

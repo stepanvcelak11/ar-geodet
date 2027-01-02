@@ -137,8 +137,8 @@
         if (_vrstvy.prvky) m.removeLayer(_vrstvy.prvky);
         var g = L.layerGroup().addTo(m); _vrstvy.prvky = g;
         // bod náčrtu + ostatní body appky
-        try { (typeof arPoints !== 'undefined' ? arPoints : []).forEach(function (p) { if (!p || p.hidden || p.id === pt.id || typeof p.lat !== 'number' || dist(p, pt) > R_DATA) return; L.circleMarker([p.lat, p.lng], { radius: 4, color: '#555', fillColor: '#fff', fillOpacity: 1, weight: 1.5, interactive: false }).bindTooltip(String(p.name), { permanent: true, direction: 'right', offset: [4, 0], className: 'agn-tip agn-tip-jiny' }).addTo(g); }); } catch (e) { self.AG && AG.swallow(e, 'mistopisny-nacrt:140'); }
-        L.circleMarker([pt.lat, pt.lng], { radius: 7, color: '#b71c1c', fillColor: '#ff5252', fillOpacity: 1, weight: 2, interactive: false }).bindTooltip(String(pt.name), { permanent: true, direction: 'right', offset: [6, 0], className: 'agn-tip agn-tip-bod' }).addTo(g);
+        try { (typeof arPoints !== 'undefined' ? arPoints : []).forEach(function (p) { if (!p || p.hidden || p.id === pt.id || typeof p.lat !== 'number' || dist(p, pt) > R_DATA) return; L.circleMarker([p.lat, p.lng], { radius: 4, color: '#555', fillColor: '#fff', fillOpacity: 1, weight: 1.5, interactive: false }).bindTooltip(AG.esc(p.name), { permanent: true, direction: 'right', offset: [4, 0], className: 'agn-tip agn-tip-jiny' }).addTo(g); }); } catch (e) { self.AG && AG.swallow(e, 'mistopisny-nacrt:140'); }
+        L.circleMarker([pt.lat, pt.lng], { radius: 7, color: '#b71c1c', fillColor: '#ff5252', fillOpacity: 1, weight: 2, interactive: false }).bindTooltip(AG.esc(pt.name), { permanent: true, direction: 'right', offset: [6, 0], className: 'agn-tip agn-tip-bod' }).addTo(g);
         (_prvky || []).forEach(function (x, i) {
             if (x.t === 'dim') {
                 var d = x.v != null ? x.v : dist(x.a, x.b);
