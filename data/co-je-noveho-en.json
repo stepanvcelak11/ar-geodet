@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Boundary markers and finding them with a tape",
+     "body": [
+      "<b>Boundary markers from the cadastre (Czechia).</b> Turn on Cadastre, zoom in and see which corners should be marked. Tap one and the app takes you there.",
+      "<b>Find a corner with a tape.</b> My land → tap a corner number → Find it with a tape. You get two lengths from house corners, so you hit the spot better than with GPS. Works without signal once your land is saved.",
+      "<b>Boundary accuracy in words:</b> see if a boundary was surveyed to decimetres or taken from an old map.",
+      "The parcel card now shows a recorded easement, such as a path or utility line.",
+      "<b>Fixed:</b> My land and Show target now fit the whole screen."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Field fixes and account security",

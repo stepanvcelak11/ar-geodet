@@ -387,7 +387,7 @@
         try {
             var lls = state.verts.map(function (v) { return [v.lat, v.lng]; });
             if (lls.length === 1) map.setView(lls[0], Math.max(map.getZoom(), 18));
-            else map.fitBounds(L.latLngBounds(lls).pad(0.25));
+            else agDoObrazu(lls, 50, 21);
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'parcela:zoomToPolygon'); }
     }
 

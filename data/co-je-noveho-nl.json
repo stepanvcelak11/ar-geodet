@@ -2,6 +2,18 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Grensstenen en zoeken met het meetlint",
+     "body": [
+      "<b>Grensstenen uit het kadaster (Tsjechië).</b> Zet Kadaster aan, zoom in en zie welke hoeken gemarkeerd horen te zijn. Tik erop en de app brengt je erheen.",
+      "<b>Vind een hoek met het meetlint.</b> Mijn perceel → tik op een hoeknummer → Zoeken met het meetlint. Je krijgt twee lengtes vanaf huishoeken en zit nauwkeuriger dan met gps. Werkt zonder bereik als je perceel is opgeslagen.",
+      "<b>Nauwkeurigheid in woorden:</b> je ziet of de grens op decimeters is ingemeten of van een oude kaart komt.",
+      "De perceelkaart toont nu een ingetekende erfdienstbaarheid, zoals een weg of leiding.",
+      "<b>Opgelost:</b> Mijn perceel en Doel tonen passen nu helemaal op het scherm."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Verbeteringen uit het veld en accountbeveiliging",

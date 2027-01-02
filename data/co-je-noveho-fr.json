@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Bornes et recherche au mètre ruban",
+     "body": [
+      "<b>Bornes du cadastre (Tchéquie).</b> Active Cadastre, zoome et vois quels angles devraient être bornés. Touche une borne et l’app t’y mène.",
+      "<b>Trouve un angle au mètre ruban.</b> Mon terrain → touche un numéro → La trouver au mètre ruban. Tu reçois deux longueurs depuis des angles de maisons, plus juste que le GPS. Marche sans réseau si ton terrain est enregistré.",
+      "<b>Précision en mots :</b> tu vois si la limite est mesurée au décimètre ou reprise d’une vieille carte.",
+      "La fiche de la parcelle indique maintenant une servitude inscrite, comme un chemin ou un réseau.",
+      "<b>Corrigé :</b> Mon terrain et Montrer la cible tiennent maintenant entiers à l’écran."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Corrections de terrain et sécurité du compte",

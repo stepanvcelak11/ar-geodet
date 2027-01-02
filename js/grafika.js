@@ -1045,6 +1045,24 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 return map.containerPointToLatLng(L.point(P.x + lx, P.y + ly));
             } catch (e) { return null; }
         };
+        // VEJÍT BODY NA DISPLEJ (v462). map.fitBounds to neumí: #map je kvůli otáčení 1,5× větší než displej
+        // (1266 × 1266 proti 390 × 844) a otočený, takže „vešlo se" znamenalo i metry za okrajem.
+        // body = [[lat, lng], …]; o = okraje v px (číslo, nebo { t, r, b, l }). Volající drží mapu přes _mapHold.
+        window.agDoObrazu = function (body, o, maxZoom) {
+            const ram = document.getElementById('map-container'), obal = document.getElementById('map-wrapper'), el = map.getContainer();
+            const k = typeof o === 'number' ? { t: o, r: o, b: o, l: o } : o, cw = ram ? ram.clientWidth : 0, ch = ram ? ram.clientHeight : 0;
+            if (!body.length) return;
+            if (!cw || !obal || el.parentNode !== obal) { map.fitBounds(body, { paddingTopLeft: [k.l, k.t], paddingBottomRight: [k.r, k.b], maxZoom: maxZoom, animate: false }); return; }
+            const s = map.getSize(), z0 = map.getZoom(), a = -mapRotation * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), or = (obal.style.transformOrigin || '').match(/-?[\d.]+(?=px)/g);
+            const O = mapRotation && or && or.length > 1 ? L.point(+or[0], +or[1]) : s.divideBy(2);
+            const q = body.map(v => { const p = map.project(v, z0); return L.point(p.x * cos - p.y * sin, p.x * sin + p.y * cos); }), b = L.bounds(q), d = b.getSize();
+            const W = Math.max(40, cw - k.l - k.r), H = Math.max(40, ch - k.t - k.b), m = Math.min(W / Math.max(d.x, 0.01), H / Math.max(d.y, 0.01));
+            const z = Math.max(map.getMinZoom(), Math.min(maxZoom || 20, map.getScaleZoom(m, z0))), n = map.getZoomScale(z, z0), c = b.getCenter().multiplyBy(n);
+            // kam na displeji má přijít střed → totéž místo v neotočené mapě
+            const x = k.l + W / 2 - (cw - s.x) / 2 - O.x, y = k.t + H / 2 - (ch - s.y) / 2 - O.y;
+            const cil = L.point(O.x + x * cos + y * sin, O.y - x * sin + y * cos), svet = L.point(c.x * cos + c.y * sin, -c.x * sin + c.y * cos);
+            map.setView(map.unproject(svet.subtract(cil).add(s.divideBy(2)), z), z, { animate: false });
+        };
         map.on('click', (e) => {
             if (!appStarted) return; const clickLatLng = getMapClickLatLng(e);
             if (mapAddMode) { mapAddMode = false; const _h = document.getElementById('map-pick-hint'); if (_h) _h.style.display = 'none'; openNewPointFromMap(clickLatLng.lat, clickLatLng.lng); return; }
@@ -3071,7 +3089,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                     areaMode = true; areaVertices = st.verts.slice();
                     const p = document.getElementById('area-panel'); if (p) p.style.display = 'flex';
                     redrawAreaPolygon(); updateAreaPanel();
-                    try { map.fitBounds(areaVertices.map(v => [v.lat, v.lng]), { padding: [40, 40], maxZoom: 19 }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:open'); }
+                    try { agDoObrazu(areaVertices.map(v => [v.lat, v.lng]), 50, 19); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:open'); }
                 }
             });
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'grafika:open'); }
