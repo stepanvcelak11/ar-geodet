@@ -2,6 +2,18 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Grenzsteine und Suche mit dem Maßband",
+     "body": [
+      "<b>Grenzsteine aus dem Kataster (Tschechien).</b> Schalte Kataster ein, zoom heran und sieh, welche Ecken markiert sein sollen. Tipp darauf und die App führt dich hin.",
+      "<b>Ecke mit dem Maßband finden.</b> Mein Grundstück → Eckennummer antippen → Mit dem Maßband finden. Du bekommst zwei Längen von Hausecken und triffst genauer als mit GPS. Geht auch ohne Empfang, wenn dein Grundstück gespeichert ist.",
+      "<b>Genauigkeit in Worten:</b> Du siehst, ob die Grenze auf Dezimeter vermessen oder aus einer alten Karte übernommen ist.",
+      "Die Flurstückskarte zeigt jetzt eine eingezeichnete Dienstbarkeit, etwa Weg oder Leitung.",
+      "<b>Behoben:</b> Mein Grundstück und Ziel zeigen passen jetzt ganz auf den Bildschirm."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Korrekturen aus dem Gelände und Kontosicherheit",

@@ -284,7 +284,7 @@
         if (uLat == null) { try { m.setView([pt.lat, pt.lng], 19, { animate: true }); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cil-navigace:fitTarget'); } return; }
         try {
             window._mapHold = true;
-            m.fitBounds(L.latLngBounds([[uLat, uLng], [pt.lat, pt.lng]]), { padding: [90, 90], maxZoom: 19, animate: true });
+            agDoObrazu([[uLat, uLng], [pt.lat, pt.lng]], { t: 80, r: 90, b: 80, l: 60 }, 19);
             clearTimeout(_holdT);
             _holdT = setTimeout(function () { window._mapHold = false; }, 6000);
         } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'cil-navigace:fitTarget'); }

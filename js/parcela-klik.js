@@ -335,9 +335,10 @@
             var roz = p.vymeraGraf - p.vymera, pct = Math.abs(roz) / p.vymera * 100;
             h += radek('Výměra z grafiky', num(p.vymeraGraf) + ' m² <small>(' + (roz >= 0 ? '+' : '−') + num(Math.abs(roz)) + ' m², ' + pct.toFixed(1).replace('.', ',') + ' %)</small>');
         }
+        h += '<div id="agpk-mez"></div>';   // přesnost slovy, mezníky, břemena (js/mezniky.js)
         h += radek('Číslování', p.stavebni ? 'stavební parcela' : 'pozemková parcela');
         // zdroj geometrie TÉTO parcely rozhoduje, jak věřit hranici (DKM ±0,14 m; UKM = přepočtená analogová mapa, metry)
-        h += radek('Hranice', p.zdroj === 1 ? 'DKM — digitální, na cm až dm' : (p.zdroj === 2 ? 'UKM — z analogové mapy, na metry' : (p.dkm ? 'digitální (DKM/KMD)' : 'v k.ú. ještě není digitální mapa')));
+        h += radek('Hranice', p.zdroj === 1 ? 'DKM — digitální' : (p.zdroj === 2 ? 'UKM — z analogové mapy, na metry' : (p.dkm ? 'digitální (DKM/KMD)' : 'v k.ú. ještě není digitální mapa')));
         if (p.platiod) { try { var dt = new Date(+p.platiod); if (!isNaN(dt)) h += radek('Platí od', dt.toLocaleDateString('cs-CZ')); } catch (e) { self.AG && AG.swallow(e, 'parcela-klik:340'); } }
         if (p.adresa && p.adresa.adresa) h += radek(p.adresa.d > 5 ? T('Adresa ({d} m)', { d: Math.round(p.adresa.d) }) : 'Adresa', esc(p.adresa.adresa));
         if (p.teren != null) { var ti = (typeof window.terrainElevInfo === 'function') ? window.terrainElevInfo() : { zdroj: 'DMR 5G', system: 'Bpv' }; h += radek(T('Terén ({z})', { z: ti.zdroj }), p.teren.toFixed(1).replace('.', ',') + ' m ' + ti.system); }
@@ -373,11 +374,19 @@
             });
         }
         h += '<div class="agpk-lbl">Vlastník a list vlastnictví</div>';
-        h += '<div class="agpk-note">' + T('Vlastníka, LV, věcná břemena a řízení dává jen') + ' <b>' + T('Nahlížení do KN') + '</b> ' + T('(ČÚZK) — tlačítko dole otevře rovnou tuhle parcelu; ČÚZK před vlastníky chce opsat kód z obrázku. Údaje výše jsou z RÚIAN © ČÚZK, poloha klepnutí {lat}, {lng}.', { lat: p.lat.toFixed(6), lng: p.lng.toFixed(6) }) + '</div>';
+        h += '<div class="agpk-note">' + T('Vlastníka, LV a řízení dává jen') + ' <b>' + T('Nahlížení do KN') + '</b> ' + T('(ČÚZK) — tlačítko dole otevře rovnou tuhle parcelu; ČÚZK před vlastníky chce opsat kód z obrázku. Údaje výše jsou z RÚIAN © ČÚZK, poloha klepnutí {lat}, {lng}.', { lat: p.lat.toFixed(6), lng: p.lng.toFixed(6) }) + '</div>';
         body.innerHTML = h;
         var uNahl = nahlizeniUrl(p.lat, p.lng);
         acts.innerHTML = (window.AGPozemek ? '<button type="button" class="btn btn-primary" data-act="moje">Tohle je můj pozemek</button>' : '') + (uNahl ? '<button type="button" class="btn btn-secondary" data-act="vlastnik">Vlastník a LV — Nahlížení do KN ↗</button>' : '')
             + '<button type="button" class="btn btn-secondary" data-act="kopie">Zkopírovat číslo parcely</button>';
+        if (window.AGMezniky && p.id && p.rings.length) {
+            var sq = _seq;
+            AGMezniky.oParcele(p.id, p.rings).then(function (m) {
+                var e = _ov.querySelector('#agpk-mez'); if (!m || !e || sq !== _seq) return;
+                e.innerHTML = [p.zdroj === 2 ? '' : m.hranice, m.mezniky == null ? '' : m.mezniky ? T('Mezníky v katastru: {n} z {c} lomů hranice.', { n: m.mezniky, c: m.rohu }) : T('Mezníky tu katastr u žádného rohu nevede.'), m.bremena]
+                    .filter(Boolean).map(function (x) { return '<div class="agpk-note">' + esc(x) + '</div>'; }).join('');
+            }).catch(function (e) { swallow(e, 'mezniky'); });
+        }
     }
 
     // ---- vstup ---------------------------------------------------------------------------

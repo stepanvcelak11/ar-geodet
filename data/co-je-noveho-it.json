@@ -2,6 +2,18 @@
   "_": "Note di versione di QTRIG in italiano — caricate al posto di co-je-noveho.json quando l'app gira in italiano. Stessa struttura (v, datum, nadpis, body); v deve corrispondere a SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Termini di confine e ricerca con il metro",
+     "body": [
+      "<b>Termini dal catasto (Cechia).</b> Attiva Catasto, ingrandisci la mappa e vedi quali angoli dovrebbero essere segnati. Toccane uno e l’app ti porta lì.",
+      "<b>Trova un angolo con il metro.</b> Il mio terreno → tocca il numero → Trovarlo con il metro. Ricevi due misure da angoli di case e sei più preciso che con il GPS. Funziona anche senza segnale se il terreno è salvato.",
+      "<b>Precisione a parole:</b> vedi se il confine è rilevato al decimetro o preso da una vecchia mappa.",
+      "La scheda della particella mostra ora una servitù registrata, come una strada o una condotta.",
+      "<b>Corretto:</b> Il mio terreno e Mostra destinazione ora stanno interi sullo schermo."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Correzioni dal campo e sicurezza dell’account",

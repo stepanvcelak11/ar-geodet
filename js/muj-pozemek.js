@@ -19,7 +19,7 @@
     var KLIC = 'agMujPozemek_v1', LS_CIP = 'agPozemekCip_v1', BARVA = '#f59e0b';
     var POLE = 'id,cisloparcely,druhcislovanikod,vymeraparcely,katastralniuzemi,zdroj';
     var RUIAN = 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/Prohlizeci_sluzba_nad_daty_RUIAN/MapServer/';
-    var _p = [], _ov = null, _vrstva = null, _seq = 0, _stav = '', _cip = null, _zak = null, _kat = false;
+    var _p = [], _ov = null, _vrstva = null, _seq = 0, _stav = '', _cip = null, _zak = null, _kat = false, _mz = null;
 
     function swallow(e, k) { try { window.AG && AG.swallow && AG.swallow(e, 'muj-pozemek:' + k); } catch (x) { /* nic */ } }
     function T(s, o) { var v = s; try { v = window.AGJazyk ? AGJazyk.t(s) : s; } catch (e) { v = s; } return o ? v.replace(/\{(\w+)\}/g, function (m, k) { return o[k] != null ? o[k] : m; }) : v; }
@@ -121,11 +121,21 @@
         obvod().forEach(function (e) { [[e[0], e[1]], [e[1], e[0]]].forEach(function (x) { var k = kl(x[0]); (u[k] = u[k] || { v: x[0], s: [] }).s.push(GeoCore.getBearing(x[0].lat, x[0].lng, x[1].lat, x[1].lng)); }); });
         Object.keys(u).forEach(function (k) {   // zlom pod 8° není roh, jen lom přímé hranice
             var s = u[k].s, d = s.length === 2 ? Math.abs(((s[0] - s[1]) % 360 + 540) % 360 - 180) : 0;
-            if (d < 172) out.push({ lat: u[k].v.lat, lng: u[k].v.lng });
+            var v = { lat: u[k].v.lat, lng: u[k].v.lng }; v.mez = _mz ? AGMezniky.jeZnak(_mz, v) : null;
+            if (d < 172 || v.mez) { v.acc = _mz ? AGMezniky.presnost(_mz, v) : null; out.push(v); }   // mezník v přímce je taky cíl
         });
         return out.map(function (r, i) { r.c = i + 1; return r; });
     }
-    function nejblizsi() { var j = ja(); if (!j) return null; return rohy().map(function (r) { r.d = vzd(j, r); return r; }).sort(function (a, b) { return a.d - b.d; })[0] || null; }
+    function nejblizsi(jenMez) { var j = ja(); if (!j) return null; return rohy().filter(function (r) { return !jenMez || r.mez; }).map(function (r) { r.d = vzd(j, r); return r; }).sort(function (a, b) { return a.d - b.d; })[0] || null; }
+    // mezníky, přesnost rohů, budovy a břemena (js/mezniky.js); co chybí, dotáhne se a karta se překreslí
+    function meze() {
+        _mz = window.AGMezniky ? AGMezniky.proPozemek(_p, function (d) { _mz = d; kresli(); if (jeOtevreno() && _stav === 'pozemek') vykresli('pozemek'); }) : null;
+    }
+    function nazevRohu(r) { return T('Roh {n}', { n: r.c }) + ' (' + _p.map(function (p) { return p.cislo; }).slice(0, 2).join(', ') + ')'; }
+    function kartaRohu(r) {
+        if (!window.AGMezniky || !cesko()) { doved(r); return; }
+        zavri(); AGMezniky.karta({ lat: r.lat, lng: r.lng, nazev: nazevRohu(r), zpet: function () { otevri('pozemek'); } });
+    }
 
     // ---- mapa a kamera -------------------------------------------------------------------
     function kresli() {
@@ -137,9 +147,10 @@
         _p.forEach(function (p) { L.polygon(p.rings.map(function (r) { return r.map(function (v) { return [v.lat, v.lng]; }); }), { stroke: false, fillColor: BARVA, fillOpacity: 0.16, interactive: false }).addTo(_vrstva); });
         obvod().forEach(function (e) { L.polyline([[e[0].lat, e[0].lng], [e[1].lat, e[1].lng]], { color: BARVA, weight: 4, interactive: false }).addTo(_vrstva); });
         if (!jeOtevreno()) return;
+        ((_mz && _mz.bre) || []).forEach(function (b) { b.r.forEach(function (x) { L.polygon(x, { color: '#a78bfa', weight: 2, dashArray: '5 5', fillOpacity: 0.12, interactive: false }).addTo(_vrstva); }); });
         rohy().slice(0, 60).forEach(function (r) {
-            L.marker([r.lat, r.lng], { icon: L.divIcon({ className: 'ag-mp-roh', html: '<i>' + r.c + '</i>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1200 })
-                .on('click', function (ev) { L.DomEvent.stopPropagation(ev); doved(r); }).addTo(_vrstva);
+            L.marker([r.lat, r.lng], { icon: L.divIcon({ className: 'ag-mp-roh' + (r.mez ? ' mez' : ''), html: '<i>' + r.c + '</i>', iconSize: [44, 44], iconAnchor: [22, 22] }), zIndexOffset: 1200 })
+                .on('click', function (ev) { L.DomEvent.stopPropagation(ev); kartaRohu(r); }).addTo(_vrstva);
         });
     }
     function ukazVse() {
@@ -147,7 +158,7 @@
         if (!mp || !b.length) return;
         try { window._mapHold = true; } catch (e) { swallow(e, 'hold'); }
         if (typeof viewMode !== 'undefined' && viewMode === 'ar') rezim('map');
-        mp.fitBounds(b, { paddingTopLeft: [30, 70], paddingBottomRight: [90, Math.round(window.innerHeight * 0.5)], maxZoom: 20, animate: false });
+        agDoObrazu(b, { t: 60, r: 30, b: Math.round(window.innerHeight * 0.52) + 16, l: 30 }, 20);
     }
     function uloz() { try { setStoredData(KLIC, _p.length ? JSON.stringify(_p) : ''); } catch (e) { swallow(e, 'uloz'); } }
     // Karta se smí zavřít jen při skutečném přepnutí zakázky. Dřív to hlídal až dvousekundový takt
@@ -157,18 +168,25 @@
         if (z === _zak) return;
         var poprve = _zak === null; _zak = z; if (!poprve && jeOtevreno()) zavri(); nacti();
     }
-    function nacti() { try { _p = JSON.parse(getStoredData(KLIC) || '[]') || []; } catch (e) { _p = []; } kresli(); }
+    function nacti() { try { _p = JSON.parse(getStoredData(KLIC) || '[]') || []; } catch (e) { _p = []; } meze(); kresli(); }
 
     function doved(r) {
-        var jm = T('Roh {n}', { n: r.c }) + ' (' + _p.map(function (p) { return p.cislo; }).slice(0, 2).join(', ') + ')', najdi = function () {
-            return arPoints.filter(function (p) { return p.cat === 'CUSTOM' && p.name === jm && Math.abs(p.lat - r.lat) < 2e-6 && Math.abs(p.lng - r.lng) < 3e-6; })[0];
+        zavri(); cil(nazevRohu(r), r.lat, r.lng);
+    }
+    // založí bod z katastru a nastaví ho jako cíl (podruhé se nezdvojí); volá i js/mezniky.js
+    function cil(jm, lat, lng) {
+        var r = { lat: lat, lng: lng }, zaklad = jm, nas = arPoints.filter(function (p) { return p.cat === 'CUSTOM' && typeof p.name === 'string' && (p.name === zaklad || p.name.indexOf(zaklad + ' · ') === 0); });
+        var blizko = function (p) { return Math.abs(p.lat - lat) < 2e-6 && Math.abs(p.lng - lng) < 3e-6; }, mam = nas.filter(blizko)[0];
+        if (mam) jm = mam.name; else if (nas.length) jm += ' · ' + (nas.length + 1);   // druhý mezník téže parcely
+        var najdi = function () {
+            return arPoints.filter(function (p) { return p.cat === 'CUSTOM' && p.name === jm && blizko(p); })[0];
         };
         try {
             if (!najdi()) addImportedPoints([{ name: jm, lat: r.lat, lng: r.lng, origin: 'katastr' }]);
             var pt = najdi(); if (!pt) return;
             if (highlightedPointId !== pt.id) highlightPoint(pt);
         } catch (e) { swallow(e, 'doved'); return; }
-        zavri(); pocitej('z:pozemek-roh');
+        pocitej('z:pozemek-roh');
         try { window._mapHold = false; } catch (e) { swallow(e, 'hold'); }
         var j = ja(), d = j ? vzd(j, r) : null;
         toast(d == null ? T('Cíl: {b}. Čekám na polohu.', { b: jm }) : T('{b}: {d}. Jdi podle šipky.', { b: jm, d: m(d) }));
@@ -198,6 +216,7 @@
 
     // ---- karta dole -----------------------------------------------------------------------
     function styl() {
+        if (document.getElementById('ag-mp-css')) return;
         var f = function (n) { return 'calc(' + n + 'px * var(--ag-font-scale,1))'; }, s = document.createElement('style'); s.id = 'ag-mp-css';
         s.textContent = '#ag-mp{position:fixed;left:0;right:0;bottom:0;z-index:9600;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;'
             + 'background:var(--panel-solid,var(--bg-color,#12161c));border-top:1px solid var(--glass-border,rgba(255,255,255,.14));box-shadow:0 -8px 30px rgba(0,0,0,.4);color:var(--text-color,#eceef2);font:400 ' + f(14) + '/1.45 var(--font-ui,system-ui);max-width:560px;margin:0 auto;}'
@@ -207,7 +226,7 @@
             + '#ag-mp form{display:flex;gap:8px;margin-top:10px;}#ag-mp input{flex:1;min-width:0;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--surface-2,rgba(127,127,127,.12));color:var(--text-color);font-size:' + f(16) + ';}#ag-mp form .btn{width:auto;margin:0;min-height:48px;padding:0 18px;}'
             + '#ag-mp .v{display:block;width:100%;min-height:48px;padding:10px 2px;border:0;border-bottom:1px solid var(--glass-border,rgba(255,255,255,.12));background:none;color:inherit;text-align:left;font:600 ' + f(16) + '/1.3 var(--font-ui,system-ui);cursor:pointer;}#ag-mp .v small{display:block;font-weight:400;font-size:' + f(14) + ';color:var(--text-muted,#9aa1ac);}'
             + '#ag-mp .z{padding:12px 14px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.12));white-space:pre-line;}'
-            + '.ag-mp-roh i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:9px;border-radius:50%;background:#fff;border:2px solid ' + BARVA + ';color:#1a1206;font:700 13px/1 var(--font-ui,system-ui);box-shadow:0 1px 4px rgba(0,0,0,.5);}'
+            + '.ag-mp-roh i{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin:9px;border-radius:50%;background:#fff;border:2px solid ' + BARVA + ';color:#1a1206;font:700 13px/1 var(--font-ui,system-ui);box-shadow:0 1px 4px rgba(0,0,0,.5);}.ag-mp-roh.mez i{background:' + BARVA + ';border-color:#fff;}'
             + '#ag-mp-cip{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:930;display:flex;align-items:center;max-width:calc(100vw - 110px);border:1px solid ' + BARVA + ';border-radius:16px;background:var(--glass-bg,rgba(24,28,33,.9));color:var(--text-color,#eceef2);}'
             + '#ag-mp-cip button{min-height:44px;border:0;background:none;color:inherit;font:600 ' + f(14) + '/1.3 var(--font-ui,system-ui);cursor:pointer;text-align:left;padding:8px 4px 8px 16px;}#ag-mp-cip button+button{min-width:46px;padding:0;text-align:center;font-size:22px;}'
             + 'body:not(.app-started) #ag-mp-cip,body:has(#ag-zm-cip) #ag-mp-cip,body:has(#ag-mp) #ag-mp-cip,body:has(#map-controls.expanded) #ag-mp-cip{display:none;}';
@@ -222,7 +241,7 @@
             _ov.addEventListener('click', klik);
             _ov.addEventListener('submit', function (e) { e.preventDefault(); hledej(q('input').value); });
         }
-        document.body.appendChild(_ov); API.armed = true;
+        document.body.appendChild(_ov); API.armed = true; if (_p.length && !_mz) meze();
         try { document.getElementById('map-controls').classList.remove('expanded'); if (!visSettings.showKatastr) { toggleKatastr(); _kat = true; } if (viewMode === 'ar') rezim('map'); } catch (e) { swallow(e, 'otevri'); }
         vykresli(kde || (_p.length ? 'pozemek' : 'hledat')); kresli(); if (_p.length) ukazVse();
     }
@@ -238,6 +257,7 @@
         return 'Dobrý den, potřebuji vytyčit hranici pozemku.\nParcela: ' + _p.map(function (x) { return x.cislo; }).join(', ') + '\nKatastrální území: ' + (p.kuNazev || '') + ' (' + p.ku + ')'
             + '\nVýměra: ' + v.toLocaleString('cs-CZ') + ' m², rohů: ' + rohy().length + '\nKolik by to stálo a kdy by to šlo?';
     }
+    function ukmJe() { return _p.some(function (x) { return x.zdroj === 2; }); }
     function vykresli(s) {
         _stav = s; var h = '<button type="button" class="x" data-a="zavri" aria-label="' + T('Zavřít') + '">×</button>';
         if (s === 'hledat') {
@@ -245,11 +265,12 @@
                 + '<form><input type="search" autocomplete="off" enterkeyhint="search" aria-label="' + T('Adresa nebo parcela') + '" placeholder="' + (cesko() ? T('Lhota 12, nebo 123/4 Lhota') : T('Ulice a obec')) + '"><button type="submit" class="btn btn-primary">' + T('Najít') + '</button></form><div class="s" role="status"></div>'
                 + btn('tady', T('Stojím na něm'));
         } else if (s === 'pozemek') {
-            var v = _p.reduce(function (a, x) { return a + x.vymera; }, 0), n = nejblizsi(), p = _p[0], ukm = _p.some(function (x) { return x.zdroj === 2; });
+            var v = _p.reduce(function (a, x) { return a + x.vymera; }, 0), n = nejblizsi(true) || nejblizsi(), rs = rohy(), mezn = rs.filter(function (r) { return r.mez; }).length, slova = window.AGMezniky && !ukmJe() ? AGMezniky.slovaHranice(rs.map(function (r) { return r.acc; })) : '', bre = _mz ? AGMezniky.slovaBremena(_mz.bre) : '', p = _p[0], ukm = _p.some(function (x) { return x.zdroj === 2; });
             h += '<h3>' + esc((_p.length > 1 ? T('Parcely {c}', { c: _p.map(function (x) { return x.cislo; }).join(', ') }) : T('Parcela {c}', { c: p.cislo }))) + '</h3>'
                 + '<p class="t">' + esc(p.kuNazev || '') + (p.kuNazev ? ' · ' : '') + v.toLocaleString('cs-CZ') + ' m²<br>' + T('Zahrada nebo dvorek vedle? Klepni na ně v mapě a přidají se.') + '</p>'
-                + (n ? btn('roh', T('Doveď mě na nejbližší roh ({d})', { d: m(n.d) }), 'btn-primary') : '') + btn('kamera', T('Ukázat hranici v kameře'))
-                + '<p class="t" style="margin-top:14px;">' + (ukm ? T('Katastr je tu z papírové mapy, hranice může být o metry vedle.') : T('Hranice je z digitální mapy katastru. Telefon ji ukáže posunutou o chybu GPS, obvykle o pár metrů.')) + '</p>'
+                + (_mz && _mz.zn ? '<p>' + (mezn ? T('Mezníky v katastru: {n} z {c} rohů. V mapě jsou plně vybarvené.', { n: mezn, c: rs.length }) : T('Mezníky tu katastr u žádného rohu nevede.')) + '</p>' : '')
+                + (n ? btn('roh', T(n.mez ? 'Doveď mě na nejbližší mezník ({d})' : 'Doveď mě na nejbližší roh ({d})', { d: m(n.d) }), 'btn-primary') : '') + btn('kamera', T('Ukázat hranici v kameře'))
+                + '<p class="t" style="margin-top:14px;">' + (ukm ? T('Katastr je tu z papírové mapy, hranice může být o metry vedle.') : slova ? slova + ' ' + T('Telefon k tomu přidá svou chybu, obvykle pár metrů.') : T('Hranice je z digitální mapy katastru. Telefon ji ukáže posunutou o chybu GPS, obvykle o pár metrů.')) + (rs.length && cesko() && window.AGMezniky ? ' ' + T('Klepni na číslo rohu v mapě a najdeš ho pásmem.') : '') + '</p>' + (bre ? '<p class="t">' + bre + '</p>' : '')
                 + '<div class="r">' + (cesko() ? btn('geodet', T('Chci to přesně')) : '') + btn('jina', T('Jiný pozemek')) + btn('sundat', T('Sundat z mapy')) + '</div>';
         } else {
             h += '<h3>' + T('Přesnou hranici vytyčí geodet') + '</h3><p>' + T('Než postavíš plot nebo se začneš bavit se sousedem, telefon nestačí. Geodet rohy označí v terénu a sepíše protokol, který musí ověřit autorizovaný zeměměřický inženýr.') + '</p>'
@@ -277,7 +298,7 @@
     function pridej(p) {
         var i = _p.findIndex(function (x) { return x.id === p.id; });
         if (i >= 0) { if (_p.length > 1) _p.splice(i, 1); } else _p.push(p);
-        uloz(); kresli(); vykresli('pozemek');
+        uloz(); meze(); kresli(); vykresli('pozemek');
         try { var h = mapa().getBounds(); if (_p.length > 1 && i < 0 && !p.rings[0].every(function (v) { return h.contains([v.lat, v.lng]); })) ukazVse(); } catch (e) { swallow(e, 'pridej'); }
     }
     // klepnutí do mapy (js/grafika.js, když je karta otevřená), výsledek hledání, „stojím na něm"
@@ -298,12 +319,12 @@
         if (i) { var r = _ov._r[+i.getAttribute('data-i')]; if (r.p) { _p = []; pridej(r.p); ukazVse(); } else vezmi(r.lat, r.lng, true); return; }
         if (a === 'zavri') zavri();
         else if (a === 'tady') { if (j) vezmi(j.lat, j.lng, true); else rekni(T('Čekám na polohu. Zkus to za chvíli.')); }
-        else if (a === 'roh') { var n = nejblizsi(); if (n) doved(n); }
+        else if (a === 'roh') { var n = nejblizsi(true) || nejblizsi(); if (n) doved(n); }
         else if (a === 'kamera') doKamery();
         else if (a === 'geodet') { pocitej('z:geodet'); vykresli('geodet'); }
         else if (a === 'zpet') vykresli('pozemek');
-        else if (a === 'jina') { _p = []; uloz(); kresli(); vykresli('hledat'); }
-        else if (a === 'sundat') { _p = []; uloz(); zavri(); }
+        else if (a === 'jina') { _p = []; uloz(); meze(); kresli(); vykresli('hledat'); }
+        else if (a === 'sundat') { _p = []; uloz(); meze(); zavri(); }
         else if (a === 'posli') {
             var t = zadani(), kop = function () { navigator.clipboard.writeText(t).then(function () { toast(T('Zadání zkopírované, vlož ho do zprávy.')); }, function (x) { swallow(x, 'kopie'); }); };
             if (navigator.share) navigator.share({ text: t }).catch(function (x) { if (!x || x.name !== 'AbortError') kop(); }); else if (navigator.clipboard) kop();
@@ -347,5 +368,5 @@
         srovnejZakazku(); radky(); cip();
     }, 2000);
 
-    var API = window.AGPozemek = { armed: false, tap: function (lat, lng) { vezmi(lat, lng); }, otevri: otevri, zavri: zavri, vezmi: vezmi, hranice: hranice, rohy: rohy, parcely: function () { return _p; }, cisloParcely: cisloParcely, zadani: zadani };
+    var API = window.AGPozemek = { armed: false, tap: function (lat, lng) { vezmi(lat, lng); }, otevri: otevri, zavri: zavri, vezmi: vezmi, hranice: hranice, rohy: rohy, parcely: function () { return _p; }, cisloParcely: cisloParcely, zadani: zadani, styl: styl, cil: cil };
 })();

@@ -376,7 +376,7 @@
         var m = getMap(); if (!m || !_img || !_imgToWorld || typeof L === 'undefined') { agAlert('Není co zaměřit', 'Nejdřív umísti podklad (≥2 body).'); return; }
         var corners = [[0, 0], [_img.width, 0], [_img.width, _img.height], [0, _img.height]], lls = [];
         for (var i = 0; i < 4; i++) { var w = _imgToWorld(corners[i][0], corners[i][1]); var ll = worldToLatLng(w); if (ll) lls.push([ll.lat, ll.lng]); }
-        if (lls.length) try { m.fitBounds(lls, { padding: [30, 30] }); } catch (e) { self.AG && AG.swallow(e, 'geo-overlay:379'); }
+        if (lls.length) try { agDoObrazu(lls, 30, 21); } catch (e) { self.AG && AG.swallow(e, 'geo-overlay:379'); }
     }
 
     function openTool() {

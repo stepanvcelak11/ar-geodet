@@ -37,6 +37,7 @@
         'dxf-export.js', 'csv-validate.js', 'zaloha.js', 'zaloha-ucet.js', 'cuzk-geodata.js', 'nacrt-na-mapu.js',
         'fotky-export.js', 'nez-odjedes.js', 'nahlasit-bod.js', // v452: fotky podle čísel bodů, Než odjedeš, hlášení zničeného bodu
         'oprava-bodu.js',                                       // v448: přepočet bodů uložených starší verzí
+        'mezniky.js',                                           // v462: mezníky z katastru, hledání pásmem, přesnost hranice slovy
         'muj-pozemek.js',                                       // v448: Můj pozemek, Hranice v kameře, najít geodeta
         'novy-bod.js', 'zmerit-presneji.js', 'host-zaloha.js',   // v448: Nový bod na jedno klepnutí, měření 3× s odstupem, nabídka účtu
         // dohledání bodu: cíl navigace na hraně displeje, kruh nejistoty, úřední body v cizině

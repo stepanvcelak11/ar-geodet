@@ -285,7 +285,7 @@
         var lls = [];
         _design.segs.forEach(function (s) { if (layerOn(s.layer)) { lls.push([s.a.lat, s.a.lng], [s.b.lat, s.b.lng]); } });
         _design.points.forEach(function (q) { if (layerOn(q.layer)) lls.push([q.lat, q.lng]); });
-        if (lls.length) { try { m.fitBounds(L.latLngBounds(lls).pad(0.2)); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'project-import:fitMap'); } }
+        if (lls.length) { try { agDoObrazu(lls, 50, 20); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'project-import:fitMap'); } }
     }
 
     // ---- render: AR (vlastní SVG overlay + lehká rAF smyčka) ------------------

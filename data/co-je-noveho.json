@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 462,
+   "datum": "2027-01-02",
+   "nadpis": "Mezníky z katastru a hledání pásmem",
+   "body": [
+    "<b>Mezníky z katastru.</b> Zapni Katastr, přibliž mapu a uvidíš, kde má být označený roh. Klepni na něj a appka tě tam dovede.",
+    "<b>Najdi roh pásmem.</b> Můj pozemek → klepni na číslo rohu → Najít ho pásmem. Dostaneš dvě délky od rohů domů, takže trefíš místo přesněji než s GPS. Funguje i bez signálu, když máš pozemek uložený.",
+    "<b>Přesnost hranice slovy:</b> u pozemku vidíš, jestli je hranice zaměřená na decimetry, nebo převzatá ze staré mapy.",
+    "U parcely nově poznáš zakreslené věcné břemeno, třeba cestu nebo vedení.",
+    "<b>Opraveno:</b> Můj pozemek a Ukázat cíl se teď vejdou na displej celé."
+   ]
+  },
+  {
    "v": 461,
    "datum": "2027-01-02",
    "nadpis": "Opravy z terénu a zabezpečení účtu",

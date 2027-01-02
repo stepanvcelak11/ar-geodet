@@ -2,6 +2,18 @@
   "_": "Notas de versión de QTRIG en español — se cargan en lugar de co-je-noveho.json cuando la app va en español. Misma estructura (v, datum, nadpis, body); v debe coincidir con SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Mojones y búsqueda con cinta",
+     "body": [
+      "<b>Mojones del catastro (Chequia).</b> Activa Catastro, acerca el mapa y verás qué esquinas deberían estar marcadas. Toca una y la app te lleva.",
+      "<b>Encuentra una esquina con cinta.</b> Mi terreno → toca el número → Buscarlo con cinta. Recibes dos medidas desde esquinas de casas y aciertas mejor que con GPS. Funciona sin cobertura si tu terreno está guardado.",
+      "<b>Precisión en palabras:</b> verás si el límite está medido al decímetro o viene de un mapa antiguo.",
+      "La ficha de la parcela muestra ahora una servidumbre registrada, como un camino o una conducción.",
+      "<b>Corregido:</b> Mi terreno y Mostrar destino caben ahora enteros en la pantalla."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Arreglos de campo y seguridad de la cuenta",

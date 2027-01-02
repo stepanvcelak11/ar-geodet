@@ -2,6 +2,18 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Marcos e procura com a fita",
+     "body": [
+      "<b>Marcos do cadastro (Chéquia).</b> Liga Cadastro, aproxima o mapa e vê que cantos deviam estar marcados. Toca num e a app leva-te lá.",
+      "<b>Encontra um canto com a fita.</b> O meu terreno → toca no número → Encontrar com a fita. Recebes duas medidas a partir de cantos de casas e acertas melhor do que com GPS. Funciona sem sinal se o terreno estiver guardado.",
+      "<b>Precisão em palavras:</b> vês se o limite foi medido ao decímetro ou veio de um mapa antigo.",
+      "A ficha da parcela mostra agora uma servidão registada, como um caminho ou uma conduta.",
+      "<b>Corrigido:</b> O meu terreno e Mostrar destino cabem agora inteiros no ecrã."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Correções de campo e segurança da conta",

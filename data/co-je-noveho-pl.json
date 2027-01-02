@@ -2,6 +2,18 @@
   "_": "Polskie informacje o wydaniach QTRIG — ładowane zamiast co-je-noveho.json, gdy aplikacja działa po polsku. Ta sama struktura (v, datum, nadpis, body); v musi odpowiadać SHELL_CACHE.",
   "verze": [
     {
+     "v": 462,
+     "datum": "2027-01-02",
+     "nadpis": "Znaki graniczne i szukanie taśmą",
+     "body": [
+      "<b>Znaki graniczne z katastru (Czechy).</b> Włącz Kataster, przybliż mapę i zobacz, które rogi powinny być oznaczone. Dotknij znaku, a aplikacja cię zaprowadzi.",
+      "<b>Znajdź róg taśmą.</b> Moja działka → dotknij numeru rogu → Znajdź taśmą. Dostaniesz dwie długości od rogów domów i trafisz dokładniej niż z GPS. Działa też bez zasięgu, gdy działka jest zapisana.",
+      "<b>Dokładność granicy słowami:</b> widać, czy granicę pomierzono co do decymetrów, czy przejęto ze starej mapy.",
+      "Karta działki pokazuje teraz zaznaczoną służebność, np. drogę lub przewody.",
+      "<b>Naprawiono:</b> Moja działka i Pokaż cel mieszczą się teraz w całości na ekranie."
+     ]
+    },
+    {
      "v": 461,
      "datum": "2027-01-02",
      "nadpis": "Poprawki z terenu i bezpieczeństwo konta",
