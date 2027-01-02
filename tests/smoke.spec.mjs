@@ -590,7 +590,7 @@ test('REGRESE: opakované otevření okna nehromadí posluchače', async ({ page
 //      zámek po každém dalším nezdaru — a k úspěchu se nemohl dostat, protože
 //      appka odmítla i správné heslo dřív, než se zeptala serveru.
 const FIRMA_TEST = {
-    enabled: true, cloud: true, api: 'https://api.test.invalid',
+    enabled: true, cloud: true, api: 'https://ar-geodet-api.ar-geodet.workers.dev',   // v461: jiný server appka nepustí (seznam povolených adres); odpovědi jsou podvržené
     code: 'TESTFIRMA', name: 'Testovaci',
     users: [{ id: 'u1', name: 'Stepan', role: 'vedeni' }],
 };
@@ -608,8 +608,9 @@ async function bootLogin(page, context, failZaznam, odpoved) {
     }, [FIRMA_TEST, failZaznam]);
 
     let dotazu = 0;
-    if (odpoved) {
-        await context.route(/^https:\/\/api\.test\.invalid\/.*/, (route) => {
+    {
+        await context.route(/^https:\/\/ar-geodet-api\.ar-geodet\.workers\.dev\/.*/, (route) => {
+            if (!odpoved) return route.abort();   // nic nesmí dojít na skutečný server
             dotazu++;
             route.fulfill({
                 status: odpoved.status, contentType: 'application/json',
