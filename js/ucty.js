@@ -588,7 +588,7 @@
         var hotovo = function () {
             var q = _oknaFronta; _oknaFronta = null;
             if (!window.AGUctyOkna) { toast('Okno se nenačetlo — zkontroluj připojení a zkus to znovu.'); return; }
-            _okna = window.AGUctyOkna({ DEFAULT_API: DEFAULT_API, LS_ACC: LS_ACC, LS_FIRM: LS_FIRM, LS_IDCUR: LS_IDCUR, LS_LAST: LS_LAST, LS_OFF: LS_OFF, LS_SPACES: LS_SPACES, LS_SYNC: LS_SYNC, LS_TOK: LS_TOK, LS_TRUST: LS_TRUST, adoptLogin: adoptLogin, aktualniProstor: aktualniProstor, applyPerms: applyPerms, brandHtml: brandHtml, bustFirm: bustFirm, cloudFetch: cloudFetch, ensureLib: ensureLib, enterApp: enterApp, esc: esc, failClear: failClear, fillMark: fillMark, getFirm: getFirm, getProstory: getProstory, getTok: getTok, getUcet: getUcet, injectStyles: injectStyles, listProfiles: listProfiles, lsKontakt: lsKontakt, maProstory: maProstory, prepniProstor: prepniProstor, profileKeyOf: profileKeyOf, removeProfile: removeProfile, setProstory: setProstory, setSess: setSess, showGate: showGate, startLive: startLive, switchProfile: switchProfile, terrainHtml: terrainHtml, tick: tick, usageLog: usageLog });
+            _okna = window.AGUctyOkna({ DEFAULT_API: DEFAULT_API, LS_ACC: LS_ACC, LS_FIRM: LS_FIRM, LS_IDCUR: LS_IDCUR, LS_LAST: LS_LAST, LS_OFF: LS_OFF, LS_SPACES: LS_SPACES, LS_SYNC: LS_SYNC, LS_TOK: LS_TOK, LS_TRUST: LS_TRUST, adoptLogin: adoptLogin, aktualniProstor: aktualniProstor, applyPerms: applyPerms, brandHtml: brandHtml, bustFirm: bustFirm, cloudFetch: cloudFetch, ensureLib: ensureLib, enterApp: enterApp, esc: esc, failClear: failClear, fillMark: fillMark, getFirm: getFirm, getProstory: getProstory, getTok: getTok, getUcet: getUcet, injectStyles: injectStyles, listProfiles: listProfiles, lsKontakt: lsKontakt, makeOffline: makeOffline, setTok: setTok, maProstory: maProstory, prepniProstor: prepniProstor, profileKeyOf: profileKeyOf, removeProfile: removeProfile, setProstory: setProstory, setSess: setSess, showGate: showGate, startLive: startLive, switchProfile: switchProfile, terrainHtml: terrainHtml, tick: tick, usageLog: usageLog });
             q.forEach(function (f) { try { f(_okna); } catch (e) { window.AG && AG.swallow && AG.swallow(e, 'ucty:okna'); } });
         };
         var nacti = function () { var s = document.createElement('script'); s.src = 'js/ucty-okna.js'; s.onload = hotovo; s.onerror = hotovo; document.head.appendChild(s); };
@@ -2972,6 +2972,7 @@
 
     function showObnova() { var a = arguments; okna(function (O) { O.showObnova.apply(null, a); }); }   // → js/ucty-okna.js
 
+    function showZabezpeceni() { var a = arguments; okna(function (O) { O.showZabezpeceni.apply(null, a); }); }   // → js/ucty-okna.js
     function showNovyObnovovaciKod() { var a = arguments; okna(function (O) { O.showNovyObnovovaciKod.apply(null, a); }); }   // → js/ucty-okna.js
 
     function scanFirmQR() { var a = arguments; okna(function (O) { O.scanFirmQR.apply(null, a); }); }   // → js/ucty-okna.js
@@ -3254,6 +3255,7 @@
         lock: lock,
         logout: logout,
         smazatUcet: showSmazaniUctu,   // O aplikaci → Smazat účet (Google Play)
+        zabezpeceni: showZabezpeceni,   // změna hesla, odhlášení ostatních telefonů, klíče (v461)
         obnovovaciKod: showNovyObnovovaciKod,   // O aplikaci → Účet → Nový obnovovací kód (18. 9. 2026, R3)
         // brána + host + profily firem
         showGate: showGate,

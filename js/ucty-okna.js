@@ -27,6 +27,8 @@
         var bustFirm = I.bustFirm;
         var cloudFetch = I.cloudFetch;
         var ensureLib = I.ensureLib;
+        var makeOffline = I.makeOffline;
+        var setTok = I.setTok;
         var enterApp = I.enterApp;
         var esc = I.esc;
         var failClear = I.failClear;
@@ -385,6 +387,96 @@
             };
             setTimeout(function () { try { ov.querySelector('#agrc-pass').focus(); } catch (e) { self.AG && AG.swallow(e, 'ucty-okna:381'); } }, 60);
         }
+        // ---- zabezpečení účtu (v461): změna hesla, odhlášení ostatních telefonů, klíče Face ID ----
+        // Ztracený telefon do té doby nešel od účtu odstřihnout (přihlášení platí 60 dní) a heslo
+        // se v appce nedalo změnit vůbec — jen „zapomenutým heslem".
+        function showZabezpeceni() {
+            var ucet = getUcet(), tok = getTok();
+            if (!ucet || !ucet.code || !tok) { agInfo('Nejdřív se přihlas účtem.'); return; }
+            injectStyles();
+            var old = document.getElementById('ag-zabezp'); if (old) old.remove();
+            var ov = document.createElement('div');
+            ov.id = 'ag-zabezp';
+            ov.className = 'ag-gate-like';
+            ov.innerHTML =
+                '<div class="agl-card">' +
+                '<div class="agl-firm">Zabezpečení účtu</div>' +
+                '<div class="agg-box on">' +
+                '  <div class="agg-note" style="margin:0 0 6px;">Změna hesla. Ostatní telefony a hodinky se tím odhlásí.</div>' +
+                '  <input type="password" id="agz-old" maxlength="64" placeholder="Nynější heslo" autocomplete="current-password">' +
+                '  <input type="password" id="agz-new" maxlength="64" placeholder="Nové heslo (aspoň 8 znaků)" autocomplete="new-password">' +
+                '  <div class="agl-err" id="agz-err" role="status"></div>' +
+                '  <button type="button" class="agl-btn" id="agz-go">Změnit heslo</button>' +
+                '</div>' +
+                '<div class="agg-box on">' +
+                '  <div class="agg-note" style="margin:0 0 6px;">Ztratil se ti telefon, nebo ses přihlásil na cizím? Odhlásíš všechno kromě tohohle telefonu.</div>' +
+                '  <div class="agl-err" id="agz-out-err" role="status"></div>' +
+                '  <button type="button" class="agl-btn" id="agz-out">Odhlásit ostatní telefony</button>' +
+                '</div>' +
+                '<div class="agg-box on" id="agz-klice-box" hidden>' +
+                '  <div class="agg-note" style="margin:0 0 6px;">Přihlášení obličejem nebo otiskem:</div>' +
+                '  <div id="agz-klice"></div>' +
+                '</div>' +
+                '<button type="button" class="agl-ghost" id="agz-zpet">Zpět</button>' +
+                '</div>';
+            document.body.appendChild(ov);
+            var q = function (s) { return ov.querySelector(s); };
+            var ok = function (el, t) { el.style.color = 'var(--accent,#2f9e74)'; el.textContent = t; };
+            var ne = function (el, r) {
+                el.style.color = '';
+                el.textContent = r.status === 0 ? 'Server není dosažitelný — tohle jde jen přes internet.'
+                    : r.status === 404 ? 'Server tohle ještě neumí, zkus to za chvíli.'
+                    : ((r.data && r.data.error) || T('Nepovedlo se ({s}).', { s: r.status }));
+            };
+            // nový přístup pro tenhle telefon; všechny dřív vydané server přestal přijímat
+            var prevezmi = function (r) { if (r.data && r.data.token) setTok({ token: r.data.token, userId: tok.userId }); };
+            q('#agz-zpet').onclick = function () { ov.remove(); };
+            q('#agz-go').onclick = function () {
+                var b = this, err = q('#agz-err'), a = q('#agz-old').value || '', n = q('#agz-new').value || '';
+                err.style.color = '';
+                if (!a) { err.textContent = 'Zadej nynější heslo.'; return; }
+                if (n.length < 8) { err.textContent = 'Nové heslo musí mít aspoň 8 znaků.'; return; }
+                b.disabled = true; err.textContent = 'Měním…';
+                cloudFetch('/password', { method: 'POST', body: { old: a, password: n } }).then(function (r) {
+                    b.disabled = false;
+                    if (!r.ok) { ne(err, r); return; }
+                    prevezmi(r);
+                    makeOffline(tok.userId, n);   // ať nové heslo platí i bez signálu
+                    q('#agz-old').value = q('#agz-new').value = '';
+                    ok(err, 'Heslo je změněné. Ostatní telefony se odhlásily.');
+                });
+            };
+            q('#agz-out').onclick = function () {
+                var b = this, err = q('#agz-out-err');
+                b.disabled = true; err.style.color = ''; err.textContent = 'Odhlašuji…';
+                cloudFetch('/account/odhlasit', { method: 'POST', body: {} }).then(function (r) {
+                    b.disabled = false;
+                    if (!r.ok) { ne(err, r); return; }
+                    prevezmi(r);
+                    ok(err, 'Hotovo. Přihlášený je už jen tenhle telefon.');
+                });
+            };
+            var klice = function () {
+                cloudFetch('/passkey/list').then(function (r) {
+                    var l = (r.ok && r.data && r.data.klice) || [];
+                    if (!ov.isConnected) return;
+                    q('#agz-klice-box').hidden = !l.length;
+                    q('#agz-klice').innerHTML = l.map(function (k) {
+                        var d = new Date(k.used || k.created || 0);
+                        return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0;"><span style="flex:1;text-align:left;">' + esc(k.name || T('Klíč')) +
+                            '<br><small style="opacity:.7;">' + T('naposledy {d}', { d: d.toLocaleDateString() }) + '</small></span>' +
+                            '<button type="button" class="agl-ghost" style="width:auto;margin:0;min-height:44px;" data-klic="' + esc(k.id) + '">Zrušit</button></div>';
+                    }).join('');
+                });
+            };
+            q('#agz-klice').addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('[data-klic]') : null;
+                if (!b) return;
+                b.disabled = true;
+                cloudFetch('/passkey/delete', { method: 'POST', body: { id: b.getAttribute('data-klic') } }).then(klice);
+            });
+            klice();
+        }
         // Kód účtu po registraci. Zůstává na obrazovce, dokud ho člověk neodklikne —
         // je to jediné, čím se příště přihlásí, a heslo mu nikdo neobnoví.
         // recovery = obnovovací kód (18. 9. 2026, R3) — ukazuje se JEDNOU, server ho v čitelné podobě nemá
@@ -424,10 +516,11 @@
                 var kde = p.vlastni ? T('Moje vlastní místo') : (p.nazev || T('Firma'));
                 var pod = p.vlastni
                     ? T('Zůstává ti navždy — sem se nikdo jiný nedostane.')
+                    : p.zablokovan ? T('Čeká na povolení správcem firmy.')
                     : (p.archiv ? T('Archiv — jen ke čtení, do dne odchodu.') : T('Role: {r}', { r: p.role }));
                 var tady = ted && ted.firmId === p.firmId;
                 return '<button type="button" class="agg-prof" data-firm="' + esc(p.firmId) + '"' +
-                    (tady ? ' disabled' : '') + '>' +
+                    (tady || p.zablokovan ? ' disabled' : '') + '>' +
                     '<span class="agg-pt"><b>' + esc(kde) + (tady ? ' · ' + T('tady jsi') : '') + '</b>' +
                     '<span>' + esc(pod) + '</span></span><span class="agg-go">›</span></button>';
             }).join('');
@@ -454,6 +547,7 @@
                 // ven — z appky a z webu (smazani-uctu.html). Sbalené za jedním nenápadným
                 // odkazem, rozbalí se pole na heslo: server (POST /account/delete) ho chce
                 // znovu, aby telefon nechaný na stole nesmazal cizí účet jedním klepnutím.
+                '<button type="button" class="agl-ghost" id="agp-zab-open">Změnit heslo, odhlásit ostatní telefony…</button>' +
                 '<button type="button" class="agl-ghost" id="agp-rec-open">Nový obnovovací kód…</button>' +
                 '<button type="button" class="agl-ghost" id="agp-del-open" style="opacity:.7;">Smazat účet…</button>' +
                 // Odchod je popsaný přesně tak, jak se chová — člověk se musí předem
@@ -482,6 +576,7 @@
                 };
             })();
             ov.querySelector('#agp-del-open').onclick = function () { ov.remove(); showSmazaniUctu(); };
+            ov.querySelector('#agp-zab-open').onclick = function () { showZabezpeceni(); };
             ov.querySelector('#agp-rec-open').onclick = function () { showNovyObnovovaciKod(); };
             ov.addEventListener('click', function (e) {
                 var b = e.target.closest ? e.target.closest('.agg-prof') : null;
@@ -501,6 +596,8 @@
                         err.textContent = '';
                         ov.remove();
                         showProstory();
+                        // firma vpustí nového člověka až po schválení správcem (server v:37)
+                        if (r.data.ceka) agInfo('Žádost je u správce firmy. Jakmile tě v seznamu lidí povolí, firma se ti tu otevře.');
                         return;
                     }
                     err.textContent = (r.data && r.data.error) || T('Připojení selhalo ({s}).', { s: r.status });
@@ -508,6 +605,6 @@
             };
         }
 
-        return { showRegister: showRegister, scanFirmQR: scanFirmQR, showObnova: showObnova, showSmazaniUctu: showSmazaniUctu, showFirmy: showFirmy, showNovyObnovovaciKod: showNovyObnovovaciKod, ukazKodUctu: ukazKodUctu, showProstory: showProstory };
+        return { showRegister: showRegister, scanFirmQR: scanFirmQR, showObnova: showObnova, showSmazaniUctu: showSmazaniUctu, showFirmy: showFirmy, showNovyObnovovaciKod: showNovyObnovovaciKod, showZabezpeceni: showZabezpeceni, ukazKodUctu: ukazKodUctu, showProstory: showProstory };
     };
 })();

@@ -283,7 +283,7 @@
             if (act === 'vlastnik') {
                 var u = nahlizeniUrl(p ? p.lat : NaN, p ? p.lng : NaN);
                 if (!u) { toast(T('Nahlížení do KN se nepodařilo otevřít (převod souřadnic).')); return; }
-                try { window.open(u, '_blank'); } catch (e2) { swallow(e2, 'open'); }
+                try { window.open(u, '_blank', 'noopener'); } catch (e2) { swallow(e2, 'open'); }
             } else if (act === 'kopie' && p) {
                 var t = 'parc. č. ' + (p.stavebni ? 'st. ' : '') + p.cislo + (p.kuNazev ? ', k.ú. ' + p.kuNazev : '') + (p.kuKod ? ' (' + p.kuKod + ')' : '')
                     + (p.vymera ? ', ' + num(p.vymera) + ' m²' : '');

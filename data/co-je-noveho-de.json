@@ -2,6 +2,18 @@
   "_": "Deutsche Versionshinweise von QTRIG — werden statt co-je-noveho.json geladen, wenn die App auf Deutsch läuft. Gleiche Struktur (v, datum, nadpis, body); v muss SHELL_CACHE entsprechen.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Korrekturen aus dem Gelände und Kontosicherheit",
+     "body": [
+      "<b>Osttschechien:</b> Bei Hodonín, Zlín oder Olomouc hielt die App deinen Standort manchmal für Ausland und fand weder Punkte noch Flurstücke. Im ganzen Land behoben.",
+      "<b>Flüssigere Karte und Fenster</b>, die Kamera schaltet beim Schließen wirklich ab, und die Karte ergänzt sich nach einem Funkloch von selbst. Die App sagt jetzt auch, wenn kein Empfang da ist.",
+      "<b>Ehrlichere Genauigkeit:</b> Langes Stehen verspricht nicht mehr, als das GPS im Handy kann.",
+      "<b>Neu: Kontosicherheit.</b> Unter „Über die App“ änderst du das Passwort, meldest ein verlorenes Handy ab und entfernst die Anmeldung per Gesicht.",
+      "Wer einen Firmencode eingibt, wartet jetzt auf die Freigabe des Admins. Die App ist auch besser vor gefälschten Dateien und Links geschützt."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Flurstücke nach Nummer und Katastergebiet",

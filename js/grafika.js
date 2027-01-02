@@ -172,7 +172,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
         function openDronView() {
             var kod = 'CZ';
             try { if (window.AGSour) kod = AGSour.kod(); } catch (e) { self.AG && AG.swallow(e, 'grafika:dronKod'); }
-            if (kod === 'CZ') { window.open('https://dronview.rlp.cz/', '_blank'); return; }
+            if (kod === 'CZ') { window.open('https://dronview.rlp.cz/', '_blank', 'noopener'); return; }
             var t = function (x) { try { return window.AGJazyk ? AGJazyk.t(x) : x; } catch (e) { return x; } };
             var zeme = ''; try { zeme = t(AGSour.aktivni().nazev); } catch (e) { zeme = ''; }
             var msg = t('Mapa dronových zón ŘLP (DronView) pokrývá jen Česko. Zóny pro let dronem v zemi {zeme} najdeš na mapě UAS zón tamního úřadu pro civilní letectví.').replace('{zeme}', zeme || '—');
@@ -235,7 +235,7 @@ function TT(cs, o) { var v = cs; try { if (window.AGJazyk) v = AGJazyk.t(cs); } 
                 + '<div style="opacity:.7;font-size:.9em;">Hranice parcel do mapy i bez signálu: před výjezdem ulož okolí v Nastavení → Zakázka a data → Uložit pro offline.</div></div></div>';
             document.body.appendChild(m);
             m.querySelector('#agk-zpet').onclick = closeKatastr;
-            m.querySelector('#agk-ven').onclick = function () { if (m._agUrl) window.open(m._agUrl, '_blank'); };
+            m.querySelector('#agk-ven').onclick = function () { if (m._agUrl) window.open(m._agUrl, '_blank', 'noopener'); };
             return m;
         }
         function closeKatastr() {

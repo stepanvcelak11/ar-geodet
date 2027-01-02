@@ -2,6 +2,18 @@
   "_": "Nederlandse release-notes van QTRIG — worden automatisch geladen in plaats van co-je-noveho.json wanneer de app in het Nederlands draait. Zelfde structuur (v, datum, nadpis, body); v moet overeenkomen met SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Verbeteringen uit het veld en accountbeveiliging",
+     "body": [
+      "<b>Oost-Tsjechië:</b> bij Hodonín, Zlín of Olomouc dacht de app soms dat je in het buitenland was en vond geen punten of percelen. In het hele land opgelost.",
+      "<b>Soepelere kaart en vensters</b>, de camera gaat bij sluiten echt uit en de kaart vult zichzelf aan na wegvallend bereik. De app zegt nu ook wanneer er geen bereik is.",
+      "<b>Eerlijkere nauwkeurigheid:</b> lang stilstaan belooft niet meer dan de gps in je telefoon kan.",
+      "<b>Nieuw: accountbeveiliging.</b> In ‘Over de app’ wijzig je je wachtwoord, log je een verloren telefoon uit en verwijder je inloggen met je gezicht.",
+      "Wie een bedrijfscode invoert, wacht nu op toestemming van de beheerder. De app is ook beter beschermd tegen vervalste bestanden en links."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Percelen op nummer en kadastraal gebied",

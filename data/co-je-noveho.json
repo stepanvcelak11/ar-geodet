@@ -2,6 +2,18 @@
  "_": "Co je nového — text pro roletku u lišty „Nová verze“ (js/co-je-noveho.js). Ručně psané, NE generované z commitů: uživatele zajímá, co se v appce změnilo, ne jak se jmenovala větev. Nejnovější nahoře. `v` musí odpovídat číslu SHELL_CACHE v sw.js (viz scripts/gen_sw_assets.py).",
  "verze": [
   {
+   "v": 461,
+   "datum": "2027-01-02",
+   "nadpis": "Opravy z terénu a zabezpečení účtu",
+   "body": [
+    "<b>Východ Česka:</b> u Hodonína, Zlína nebo Olomouce appka občas brala tvoji polohu jako cizinu a nenašla body ani parcely. Opraveno v celé republice.",
+    "<b>Plynulejší mapa a okna</b>, kamera se po zavření opravdu vypne a mapa se po výpadku signálu sama doplní. Appka teď taky řekne, že jsi bez signálu.",
+    "<b>Poctivější přesnost:</b> dlouhé stání už neslibuje víc, než GPS v telefonu umí.",
+    "<b>Nové: zabezpečení účtu.</b> V „O aplikaci“ změníš heslo, odhlásíš ztracený telefon a zrušíš přihlášení obličejem.",
+    "Kdo zadá pozvací kód firmy, čeká teď na povolení správce. Appka je i lépe chráněná proti podvrženým souborům a odkazům."
+   ]
+  },
+  {
    "v": 460,
    "datum": "2027-01-01",
    "nadpis": "Parcely se najdou podle čísla a katastru",

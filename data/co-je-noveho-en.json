@@ -2,6 +2,18 @@
   "_": "English release notes of QTRIG — automatically loaded instead of co-je-noveho.json when the app runs in English. Same structure (v, datum, nadpis, body); v must match SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Field fixes and account security",
+     "body": [
+      "<b>Eastern Czechia:</b> near Hodonín, Zlín or Olomouc the app sometimes took you for being abroad and found no points or parcels. Fixed across the country.",
+      "<b>Smoother map and windows</b>, the camera really switches off when closed, and the map fills in by itself after a signal loss. The app now also tells you when there is no signal.",
+      "<b>More honest accuracy:</b> standing still for long no longer promises more than phone GPS can do.",
+      "<b>New: account security.</b> In “About” you can change your password, sign out a lost phone and remove face sign-in.",
+      "Anyone who enters a company invite code now waits for the admin’s approval. The app is also better protected against forged files and links."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Parcels are found by number and cadastral area",

@@ -2,6 +2,18 @@
   "_": "Notes de version françaises de QTRIG — chargées automatiquement à la place de co-je-noveho.json quand l’application tourne en français. Même structure (v, datum, nadpis, body) ; v doit correspondre à SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Corrections de terrain et sécurité du compte",
+     "body": [
+      "<b>Est de la Tchéquie :</b> près de Hodonín, Zlín ou Olomouc, l’application vous croyait parfois à l’étranger et ne trouvait ni points ni parcelles. Corrigé dans tout le pays.",
+      "<b>Carte et fenêtres plus fluides</b>, la caméra s’éteint vraiment à la fermeture et la carte se complète seule après une perte de réseau. L’application signale aussi l’absence de réseau.",
+      "<b>Précision plus honnête :</b> rester longtemps immobile ne promet plus davantage que ce que le GPS du téléphone peut faire.",
+      "<b>Nouveau : sécurité du compte.</b> Dans « À propos », changez le mot de passe, déconnectez un téléphone perdu et retirez la connexion par visage.",
+      "La personne qui saisit le code d’une entreprise attend maintenant l’accord de l’administrateur. L’application est aussi mieux protégée contre les fichiers et liens falsifiés."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Parcelles par numéro et zone cadastrale",

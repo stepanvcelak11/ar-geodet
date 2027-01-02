@@ -2,6 +2,18 @@
   "_": "Notas de versão em português do QTRIG — carregadas automaticamente em vez de co-je-noveho.json quando a aplicação corre em português. Mesma estrutura (v, datum, nadpis, body); v tem de corresponder a SHELL_CACHE.",
   "verze": [
     {
+     "v": 461,
+     "datum": "2027-01-02",
+     "nadpis": "Correções de campo e segurança da conta",
+     "body": [
+      "<b>Leste da Chéquia:</b> perto de Hodonín, Zlín ou Olomouc a app às vezes achava que estavas no estrangeiro e não encontrava pontos nem parcelas. Corrigido em todo o país.",
+      "<b>Mapa e janelas mais fluidos</b>, a câmara desliga-se mesmo ao fechar e o mapa completa-se sozinho depois de uma falha de rede. A app agora também diz quando não há rede.",
+      "<b>Precisão mais honesta:</b> ficar muito tempo parado já não promete mais do que o GPS do telemóvel consegue.",
+      "<b>Novo: segurança da conta.</b> Em «Acerca» mudas a palavra-passe, terminas a sessão de um telemóvel perdido e removes a entrada com o rosto.",
+      "Quem introduz o código de uma empresa espera agora pela autorização do administrador. A app está também mais protegida contra ficheiros e links falsos."
+     ]
+    },
+    {
      "v": 460,
      "datum": "2027-01-01",
      "nadpis": "Parcelas por número e zona cadastral",
